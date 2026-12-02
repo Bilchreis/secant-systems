@@ -1,0 +1,6 @@
+_build/
+deps/
+.elixir_ls/
+.lexical/
+erl_crash.dump
+*.beam
