@@ -10,7 +10,7 @@ defmodule HZB.Systems.MassFlowController do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [field: 1, reads?: 3, runs?: 3]
+  import HZB.Systems.View, only: [field: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.{Regulated, View}
 
@@ -36,7 +36,14 @@ defmodule HZB.Systems.MassFlowController do
     assigns = assign(assigns, :role, View.role(assigns.at, "flow"))
 
     ~H"""
-    <Regulated.panel sys={@sys} role={@role} title={@title} target_label="Set flow" plot={@plot}>
+    <Regulated.panel
+      sys={@sys}
+      role={@role}
+      title={@title}
+      target_label="Set flow"
+      plot={@plot}
+      digits={1}
+    >
       <.field :if={reads?(@sys, @role, "_gastype")} label="Gas">
         <.sv_value sys={@sys} role={@role} param="_gastype" />
         <.sv_choice
@@ -47,7 +54,7 @@ defmodule HZB.Systems.MassFlowController do
         />
       </.field>
       <.field :if={reads?(@sys, @role, "_valveposition")} label="Valve">
-        <.sv_value sys={@sys} role={@role} param="_valveposition" />
+        <.readout sys={@sys} role={@role} param="_valveposition" digits={1} width={7} />
       </.field>
     </Regulated.panel>
     """
@@ -68,15 +75,24 @@ defmodule HZB.Systems.MassFlowController do
         <.sv_value :if={reads?(@sys, @role, "_gastype")} sys={@sys} role={@role} param="_gastype" />
       </td>
       <td class="text-right font-mono tabular-nums">
-        <.sv_value sys={@sys} role={@role} param="value" />
+        <.readout sys={@sys} role={@role} param="value" digits={1} width={13} />
       </td>
       <td class="text-right font-mono tabular-nums">
-        <.sv_value :if={reads?(@sys, @role, "setpoint")} sys={@sys} role={@role} param="setpoint" />
+        <.readout
+          :if={reads?(@sys, @role, "setpoint")}
+          sys={@sys}
+          role={@role}
+          param="setpoint"
+          digits={1}
+          width={13}
+        />
       </td>
-      <td><.sv_input sys={@sys} role={@role} param="target" label="Set" /></td>
-      <td class="whitespace-nowrap">
-        <.sv_status sys={@sys} role={@role} />
-        <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
+      <td style="width: 13rem;"><.sv_input sys={@sys} role={@role} param="target" label="Set" /></td>
+      <td>
+        <div class="flex items-center justify-end gap-2 whitespace-nowrap">
+          <.status sys={@sys} role={@role} />
+          <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
+        </div>
       </td>
     </tr>
     """

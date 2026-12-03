@@ -86,7 +86,9 @@ defmodule HZB.Systems.NodebookTest do
         )
 
       for valve <- valves, do: assert(html =~ valve)
-      assert text(html) =~ "open"
+      # the actual state as a dot per valve
+      open_dots = html |> LazyHTML.from_fragment() |> LazyHTML.query("svg [data-state=open]")
+      assert Enum.count(open_dots) == length(valves)
     end
   end
 
@@ -129,8 +131,8 @@ defmodule HZB.Systems.NodebookTest do
         )
 
       assert text(html) =~ "N2"
-      assert html =~ "78.1 %"
-      assert html =~ "20.9 %"
+      assert html =~ "78.10 %"
+      assert html =~ "20.90 %"
     end
 
     test "shows no table before the first run" do

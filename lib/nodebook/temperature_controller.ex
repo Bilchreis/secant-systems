@@ -31,6 +31,7 @@ defmodule HZB.Systems.TemperatureController do
       title={@title}
       target_label="Set temperature"
       plot={@plot}
+      digits={1}
     />
     """
   end

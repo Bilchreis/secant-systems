@@ -8,7 +8,7 @@ defmodule HZB.Systems.GasChromatograph do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.{Compounds, View}
 
@@ -40,7 +40,7 @@ defmodule HZB.Systems.GasChromatograph do
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command
           :for={command <- ~w(go hold stop)}
           :if={runs?(@sys, @role, command)}

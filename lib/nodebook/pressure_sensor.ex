@@ -23,6 +23,6 @@ defmodule HZB.Systems.PressureSensor do
   @doc "The sensor at `at` as a section."
   def panel(assigns) do
     assigns = assign(assigns, :role, View.role(assigns.at, "pressure"))
-    ~H"<Sensor.panel sys={@sys} role={@role} title={@title} plot={@plot} />"
+    ~H"<Sensor.panel sys={@sys} role={@role} title={@title} plot={@plot} digits={3} />"
   end
 end

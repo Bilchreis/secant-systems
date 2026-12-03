@@ -113,8 +113,9 @@ defmodule HZB.Systems.RockitTest do
         )
 
       doc = LazyHTML.from_fragment(html)
-      states = LazyHTML.query(doc, "svg [data-state]")
-      on = doc |> LazyHTML.query("svg [data-state=open]") |> Enum.count()
+      drawing = ~s(svg[viewBox="0 0 2000 870"])
+      states = LazyHTML.query(doc, drawing <> " [data-state]")
+      on = doc |> LazyHTML.query(drawing <> " [data-state=open]") |> Enum.count()
       # 27 valves and switches, and the three analyzers
       assert Enum.count(states) == 30
       assert on == 1

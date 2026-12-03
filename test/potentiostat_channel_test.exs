@@ -47,7 +47,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
     for mode <- [:live, :historical] do
       html = render_view(PotentiostatChannel, 0, modules(), values: values, mode: mode)
       assert html =~ "CV"
-      assert html =~ "0.45 V"
+      assert html =~ "0.4500 V"
       assert html =~ "Submit"
       assert html =~ "Pending items"
     end

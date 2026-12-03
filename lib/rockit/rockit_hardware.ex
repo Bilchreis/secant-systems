@@ -12,6 +12,8 @@ defmodule HZB.Systems.RockitHardware do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  alias Phoenix.LiveView.JS
+
   alias HZB.Systems.{ReactorCell, RockitGasAnalysis, RockitGasDosing, View}
   alias HZB.Systems.RockitHardware.Synoptic
 
@@ -35,7 +37,7 @@ defmodule HZB.Systems.RockitHardware do
     <div class="flex flex-col gap-6">
       <Synoptic.drawing sys={@sys} />
       <RockitGasAnalysis.panel sys={@sys} at="gas_analysis" plot={false} />
-      <details>
+      <details phx-mounted={JS.ignore_attributes(["open"])}>
         <summary class="text-sm font-semibold uppercase tracking-wide">
           Reactor cell and gas dosing in detail
         </summary>

@@ -8,7 +8,9 @@ defmodule HZB.Systems.SampleChanger do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, grid: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, grid: 1, reads?: 3, runs?: 3, status: 1, readout: 1]
 
   alias HZB.Systems.View
 
@@ -53,7 +55,7 @@ defmodule HZB.Systems.SampleChanger do
     <.grid>
       <.section title="Measurement position">
         <:actions>
-          <.sv_status sys={@sys} role={@position} />
+          <.status sys={@sys} role={@position} />
           <.sv_command
             :if={runs?(@sys, @position, "_next")}
             sys={@sys}
@@ -69,13 +71,13 @@ defmodule HZB.Systems.SampleChanger do
           />
         </:actions>
         <.field label="Mounted">
-          <.sv_value sys={@sys} role={@position} param="value" />
+          <.readout sys={@sys} role={@position} param="value" blank="nothing mounted" />
         </.field>
         <.sv_input sys={@sys} role={@position} param="target" label="Mount" />
       </.section>
       <.section title="Storage">
         <:actions>
-          <.sv_status sys={@sys} role={@storage} />
+          <.status sys={@sys} role={@storage} />
           <.sv_command
             :for={{command, label} <- [{"_load", "Load"}, {"_scan", "Scan"}]}
             :if={runs?(@sys, @storage, command)}
@@ -86,7 +88,7 @@ defmodule HZB.Systems.SampleChanger do
           />
         </:actions>
         <.field :for={slot <- slot_indexes(@slots)} label={"Slot #{slot + 1}"}>
-          <.sv_value sys={@sys} role={@storage} param="value" path={"#{slot}"} />
+          <.readout sys={@sys} role={@storage} param="value" path={"#{slot}"} />
         </.field>
         <.sv_command
           :if={runs?(@sys, @storage, "_unload")}
@@ -98,7 +100,7 @@ defmodule HZB.Systems.SampleChanger do
       </.section>
       <.section :if={present?(@sys, @robot)} title="Robot">
         <:actions>
-          <.sv_status sys={@sys} role={@robot} />
+          <.status sys={@sys} role={@robot} />
           <.sv_command :if={runs?(@sys, @robot, "stop")} sys={@sys} role={@robot} command="stop" />
         </:actions>
         <.field label="State"><.sv_value sys={@sys} role={@robot} param="value" /></.field>

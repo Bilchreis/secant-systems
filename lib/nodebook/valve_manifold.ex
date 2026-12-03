@@ -11,7 +11,7 @@ defmodule HZB.Systems.ValveManifold do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, runs?: 3]
+  import HZB.Systems.View, only: [section: 1, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -34,31 +34,50 @@ defmodule HZB.Systems.ValveManifold do
   attr :sys, :map, required: true
   attr :at, :string, default: nil
   attr :title, :string, default: "Valves"
-  attr :names, :list, default: nil, doc: "the valves to show, in order; default: all of `target`"
 
-  @doc "The valves at `at` as a section."
+  attr :groups, :list,
+    default: nil,
+    doc: "`[{heading, valve names}]` in order; default: all of `target`, ungrouped"
+
+  @doc """
+  The valves at `at` as one section. Each valve shows its actual state as a
+  dot (the colour of `value`: open like an idle status, closed neutral) and
+  a switch for its requested state (`target`), which writes it.
+  """
   def panel(assigns) do
     role = View.role(assigns.at, "valves")
 
     assigns =
       assigns
       |> assign(:role, role)
-      |> assign(:names, assigns.names || View.struct_members(assigns.sys, role, "target"))
+      |> assign(
+        :groups,
+        assigns.groups || [{nil, View.struct_members(assigns.sys, role, "target")}]
+      )
 
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
-      <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
-        <div
-          :for={name <- @names}
-          class="flex items-center justify-between gap-2 rounded-box border px-2 py-1 text-sm"
-        >
-          <span class="font-semibold">{name}</span>
-          <span class="font-mono"><.sv_value sys={@sys} role={@role} param="value" path={name} /></span>
-          <.sv_toggle sys={@sys} role={@role} param="target" path={name} />
+      <div :for={{heading, names} <- @groups} class="flex flex-col gap-1">
+        <h4 :if={heading} class="text-xs uppercase tracking-wide opacity-70">{heading}</h4>
+        <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+          <div
+            :for={name <- names}
+            class="flex items-center justify-between gap-2 rounded-box border px-2 py-1 text-sm"
+          >
+            <span class="flex items-center gap-2 font-semibold">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                <.sv_svg_state sys={@sys} role={@role} param="value" path={name} key="dot">
+                  <circle cx="6" cy="6" r="5" class="sv-shape" />
+                </.sv_svg_state>
+              </svg>
+              {name}
+            </span>
+            <.sv_toggle sys={@sys} role={@role} param="target" path={name} />
+          </div>
         </div>
       </div>
     </.section>

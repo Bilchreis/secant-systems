@@ -12,8 +12,10 @@ defmodule HZB.Systems.FlowCalibration do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  alias Phoenix.LiveView.JS
+
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -50,7 +52,7 @@ defmodule HZB.Systems.FlowCalibration do
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command
           :for={command <- ~w(go stop)}
           :if={runs?(@sys, @role, command)}
@@ -62,7 +64,7 @@ defmodule HZB.Systems.FlowCalibration do
       <.field :if={reads?(@sys, @role, "_calibrate_device_list")} label="Devices">
         <.sv_value sys={@sys} role={@role} param="_calibrate_device_list" />
       </.field>
-      <details :if={@settings != []} class="text-sm" open>
+      <details :if={@settings != []} phx-mounted={JS.ignore_attributes(["open"])} class="text-sm" open>
         <summary class="opacity-70">Settings of the next run</summary>
         <.field :for={{member, info} <- @settings} label={humanize(member)}>
           <.sv_choice

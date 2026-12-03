@@ -27,6 +27,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   alias HZB.Systems.RockitHardware.Piping
   alias HZB.Systems.View
 
+  import HZB.Systems.View, only: [readout: 1]
+
   # MFC n: row centre y, inlet label, its small print
   @rows [
     {1, 45, "Inert", "Purge/Dilution"},
@@ -221,7 +223,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           <.box title={"MFC #{n}"}>
             <:note><.sv_value sys={@sys} role={role} param="_gastype" key="drawing" /></:note>
             <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
-            <b><.sv_value sys={@sys} role={role} param="value" key="drawing" /></b>
+            <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={1} width={12} /></b>
             <.sv_input sys={@sys} role={role} param="target" key="drawing" />
           </.box>
         </foreignObject>
@@ -229,20 +231,21 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         <%!-- the reactor cell --%>
         <foreignObject x="1013" y="327" width="125" height="44">
           <.box title="Reactor in">
-            <.sv_value sys={@sys} role={@r.inlet} param="value" key="drawing" />
+            <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
           </.box>
         </foreignObject>
         <foreignObject x="970" y="392" width="210" height="126">
           <.box title="Reactor temperature">
             <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
-            <b><.sv_value sys={@sys} role={@r.heater} param="value" key="drawing" /></b>
+            <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
             <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
-            <span>Sample: <.sv_value sys={@sys} role={@r.sample} param="value" key="drawing" /></span>
+            <span>Sample:
+            <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
           </.box>
         </foreignObject>
         <foreignObject x="1013" y="537" width="125" height="44">
           <.box title="Reactor out">
-            <.sv_value sys={@sys} role={@r.outlet} param="value" key="drawing" />
+            <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
           </.box>
         </foreignObject>
 
@@ -261,7 +264,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         >
           <.box title={title}>
             <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
-            <b><.sv_value sys={@sys} role={role} param="value" key="drawing" /></b>
+            <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={3} width={9} /></b>
             <.sv_input sys={@sys} role={role} param="target" key="drawing" />
           </.box>
         </foreignObject>
@@ -269,7 +272,14 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         <%!-- the flow calibrator --%>
         <foreignObject x="1210" y="515" width="142" height="66">
           <.box title="Gas flow calibration">
-            <b><.sv_value sys={@sys} role={@r.calibrator} param="value" key="drawing" /></b>
+            <b><.readout
+              sys={@sys}
+              role={@r.calibrator}
+              param="value"
+              key="drawing"
+              digits={1}
+              width={11}
+            /></b>
             <.sv_command sys={@sys} role={@r.calibrator} command="go" key="drawing" />
           </.box>
         </foreignObject>

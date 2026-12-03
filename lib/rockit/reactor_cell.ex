@@ -8,8 +8,7 @@ defmodule HZB.Systems.ReactorCell do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
-  import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, grid: 1]
+  import HZB.Systems.View, only: [grid: 1, readout: 1, tile: 1]
 
   alias HZB.Systems.{PressureSensor, TemperatureController, TemperatureSensor, View}
 
@@ -52,22 +51,52 @@ defmodule HZB.Systems.ReactorCell do
 
     ~H"""
     <div class="flex flex-col gap-3">
-      <.section title="Reactor cell">
-        <.field label="Heater">
-          <.sv_value sys={@sys} role={@heater} param="value" />
-          <span class="opacity-70">→</span>
-          <.sv_value sys={@sys} role={@heater} param="target" key="overview" />
-        </.field>
-        <.field label="Sample">
-          <.sv_value sys={@sys} role={@sample} param="value" key="overview" />
-        </.field>
-        <.field label="Inlet">
-          <.sv_value sys={@sys} role={@inlet} param="value" key="overview" />
-        </.field>
-        <.field label="Outlet">
-          <.sv_value sys={@sys} role={@outlet} param="value" key="overview" />
-        </.field>
-      </.section>
+      <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));">
+        <.tile label="Heater">
+          <.readout
+            sys={@sys}
+            role={@heater}
+            param="value"
+            key="overview"
+            digits={1}
+            width={8}
+            align={:left}
+          />
+        </.tile>
+        <.tile label="Sample">
+          <.readout
+            sys={@sys}
+            role={@sample}
+            param="value"
+            key="overview"
+            digits={1}
+            width={8}
+            align={:left}
+          />
+        </.tile>
+        <.tile label="Inlet">
+          <.readout
+            sys={@sys}
+            role={@inlet}
+            param="value"
+            key="overview"
+            digits={3}
+            width={8}
+            align={:left}
+          />
+        </.tile>
+        <.tile label="Outlet">
+          <.readout
+            sys={@sys}
+            role={@outlet}
+            param="value"
+            key="overview"
+            digits={3}
+            width={8}
+            align={:left}
+          />
+        </.tile>
+      </div>
       <.grid>
         <TemperatureController.panel sys={@sys} at={@heating} title="Heating" plot={@plot} />
         <TemperatureSensor.panel sys={@sys} at={@sample_at} title="Sample temperature" plot={@plot} />

@@ -7,8 +7,12 @@ defmodule HZB.Systems.Regulated do
   """
   use Phoenix.Component
 
+  alias Phoenix.LiveView.JS
+
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   @optional ~w(setpoint ramp _tolerance _value_uncalibrated _target_calibrated)
 
@@ -30,6 +34,7 @@ defmodule HZB.Systems.Regulated do
   attr :subtitle, :string, default: nil
   attr :target_label, :string, default: "Set"
   attr :plot, :boolean, default: true
+  attr :digits, :integer, default: 2, doc: "decimals of the readings"
   slot :inner_block, doc: "extra lines, after the tolerance"
 
   @doc "The regulated quantity at `role` as a section."
@@ -37,17 +42,17 @@ defmodule HZB.Systems.Regulated do
     ~H"""
     <.section title={@title} subtitle={@subtitle}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <span class="text-xl font-semibold font-mono tabular-nums">
-          <.sv_value sys={@sys} role={@role} param="value" />
+          <.readout sys={@sys} role={@role} param="value" digits={@digits} width={12} align={:left} />
         </span>
         <.sv_input sys={@sys} role={@role} param="target" label={@target_label} />
       </div>
       <.field :if={reads?(@sys, @role, "setpoint")} label="Setpoint">
-        <.sv_value sys={@sys} role={@role} param="setpoint" />
+        <.readout sys={@sys} role={@role} param="setpoint" digits={@digits} width={14} />
       </.field>
       <.field :if={reads?(@sys, @role, "ramp")} label="Ramp">
         <.sv_input sys={@sys} role={@role} param="ramp" />
@@ -56,13 +61,17 @@ defmodule HZB.Systems.Regulated do
         <.sv_input sys={@sys} role={@role} param="_tolerance" />
       </.field>
       {render_slot(@inner_block)}
-      <details :if={reads?(@sys, @role, "_value_uncalibrated")} class="text-sm">
+      <details
+        :if={reads?(@sys, @role, "_value_uncalibrated")}
+        phx-mounted={JS.ignore_attributes(["open"])}
+        class="text-sm"
+      >
         <summary class="opacity-70">Calibration</summary>
         <.field label="Uncalibrated reading">
-          <.sv_value sys={@sys} role={@role} param="_value_uncalibrated" />
+          <.readout sys={@sys} role={@role} param="_value_uncalibrated" digits={@digits} />
         </.field>
         <.field :if={reads?(@sys, @role, "_target_calibrated")} label="Calibrated setpoint">
-          <.sv_value sys={@sys} role={@role} param="_target_calibrated" />
+          <.readout sys={@sys} role={@role} param="_target_calibrated" digits={@digits} />
         </.field>
       </details>
       <.sv_plot :if={@plot} sys={@sys} role={@role} height={200} />

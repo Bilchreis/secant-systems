@@ -31,13 +31,10 @@ defmodule HZB.Systems.RockitValveManifold do
 
   @doc "The valve terminal at `at`: valves, then switches."
   def panel(assigns) do
-    assigns = assign(assigns, valves: @valves, switches: @switches)
+    assigns = assign(assigns, :groups, [{"Valves", @valves}, {"Switches", @switches}])
 
     ~H"""
-    <div class="flex flex-col gap-3">
-      <ValveManifold.panel sys={@sys} at={@at} title="Valves" names={@valves} />
-      <ValveManifold.panel sys={@sys} at={@at} title="Switches" names={@switches} />
-    </div>
+    <ValveManifold.panel sys={@sys} at={@at} title="Valve terminal" groups={@groups} />
     """
   end
 end

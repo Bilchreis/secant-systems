@@ -10,7 +10,9 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, grid: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.{Compounds, View}
 
@@ -53,7 +55,7 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
     <.grid>
       <.section title={@title} subtitle="Concentrations">
         <:actions>
-          <.sv_status sys={@sys} role={@concentration} />
+          <.status sys={@sys} role={@concentration} />
           <.sv_command
             :for={command <- ~w(go hold stop)}
             :if={runs?(@sys, @concentration, command)}
@@ -63,10 +65,10 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
           />
         </:actions>
         <.field :if={reads?(@sys, @concentration, "_ftir_temp")} label="Cell temperature">
-          <.sv_value sys={@sys} role={@concentration} param="_ftir_temp" />
+          <.readout sys={@sys} role={@concentration} param="_ftir_temp" digits={1} />
         </.field>
         <.field :if={reads?(@sys, @concentration, "_ftir_pressure")} label="Cell pressure">
-          <.sv_value sys={@sys} role={@concentration} param="_ftir_pressure" />
+          <.readout sys={@sys} role={@concentration} param="_ftir_pressure" digits={1} />
         </.field>
         <Compounds.table
           :if={reads?(@sys, @concentration, "_gas_type")}
@@ -85,7 +87,7 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
       </.section>
       <.section :if={present?(@sys, @spectrum)} title={@title} subtitle="Spectrum">
         <:actions>
-          <.sv_status sys={@sys} role={@spectrum} />
+          <.status sys={@sys} role={@spectrum} />
           <.sv_command
             :for={command <- ~w(go hold stop)}
             :if={runs?(@sys, @spectrum, command)}

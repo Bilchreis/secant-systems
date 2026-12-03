@@ -3,8 +3,7 @@ defmodule HZB.Systems.PressureController do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
-  import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [field: 1, reads?: 3]
+  import HZB.Systems.View, only: [field: 1, readout: 1, reads?: 3]
 
   alias HZB.Systems.{Regulated, View}
 
@@ -29,12 +28,19 @@ defmodule HZB.Systems.PressureController do
     assigns = assign(assigns, :role, View.role(assigns.at, "pressure"))
 
     ~H"""
-    <Regulated.panel sys={@sys} role={@role} title={@title} target_label="Set pressure" plot={@plot}>
+    <Regulated.panel
+      sys={@sys}
+      role={@role}
+      title={@title}
+      target_label="Set pressure"
+      plot={@plot}
+      digits={3}
+    >
       <.field :if={reads?(@sys, @role, "_valveposition")} label="Valve">
-        <.sv_value sys={@sys} role={@role} param="_valveposition" />
+        <.readout sys={@sys} role={@role} param="_valveposition" digits={1} width={7} />
       </.field>
       <.field :if={reads?(@sys, @role, "_capacity")} label="Full scale">
-        <.sv_value sys={@sys} role={@role} param="_capacity" />
+        <.readout sys={@sys} role={@role} param="_capacity" digits={1} />
       </.field>
     </Regulated.panel>
     """

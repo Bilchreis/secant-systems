@@ -13,8 +13,12 @@ defmodule HZB.Systems.PotentiostatChannel do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  alias Phoenix.LiveView.JS
+
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, grid: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -79,7 +83,7 @@ defmodule HZB.Systems.PotentiostatChannel do
     <.grid>
       <.section title={@title} subtitle="Queue">
         <:actions>
-          <.sv_status sys={@sys} role={@queue} />
+          <.status sys={@sys} role={@queue} />
           <.sv_command
             :for={command <- ~w(go hold stop)}
             :if={runs?(@sys, @queue, command)}
@@ -91,7 +95,11 @@ defmodule HZB.Systems.PotentiostatChannel do
         <.field :for={{param, label} <- @queue_info} :if={reads?(@sys, @queue, param)} label={label}>
           <.sv_value sys={@sys} role={@queue} param={param} />
         </.field>
-        <details :if={reads?(@sys, @queue, "_queue")} class="text-sm">
+        <details
+          :if={reads?(@sys, @queue, "_queue")}
+          phx-mounted={JS.ignore_attributes(["open"])}
+          class="text-sm"
+        >
           <summary class="opacity-70">Pending items (JSON)</summary>
           <pre class="font-mono text-xs whitespace-pre-wrap"><.sv_value sys={@sys} role={@queue} param="_queue" /></pre>
         </details>
@@ -118,12 +126,16 @@ defmodule HZB.Systems.PotentiostatChannel do
         />
       </.section>
       <.section title="Cell">
-        <.field label="Potential"><.sv_value sys={@sys} role={@potential} param="value" /></.field>
-        <.field label="Current"><.sv_value sys={@sys} role={@current} param="value" /></.field>
-        <details class="text-sm">
+        <.field label="Potential">
+          <.readout sys={@sys} role={@potential} param="value" digits={4} />
+        </.field>
+        <.field label="Current">
+          <.readout sys={@sys} role={@current} param="value" digits={4} />
+        </.field>
+        <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
           <summary class="opacity-70">Last sample</summary>
           <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
-            <.sv_value sys={@sys} role={role} param="value" />
+            <.readout sys={@sys} role={role} param="value" digits={4} />
           </.field>
         </details>
         <.sv_plot sys={@sys} role={@potential} height={200} />

@@ -7,7 +7,9 @@ defmodule HZB.Systems.GasFlowCalibrator do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -39,7 +41,7 @@ defmodule HZB.Systems.GasFlowCalibrator do
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command
           :for={command <- ~w(go hold stop reset)}
           :if={runs?(@sys, @role, command)}
@@ -49,16 +51,16 @@ defmodule HZB.Systems.GasFlowCalibrator do
         />
       </:actions>
       <span class="text-xl font-semibold font-mono tabular-nums">
-        <.sv_value sys={@sys} role={@role} param="value" />
+        <.readout sys={@sys} role={@role} param="value" digits={1} width={12} align={:left} />
       </span>
       <.field :if={reads?(@sys, @role, "_gastype")} label="Gas">
         <.sv_value sys={@sys} role={@role} param="_gastype" />
       </.field>
       <.field :if={reads?(@sys, @role, "_pressure")} label="Pressure">
-        <.sv_value sys={@sys} role={@role} param="_pressure" />
+        <.readout sys={@sys} role={@role} param="_pressure" digits={1} />
       </.field>
       <.field :if={reads?(@sys, @role, "_temperature")} label="Temperature">
-        <.sv_value sys={@sys} role={@role} param="_temperature" />
+        <.readout sys={@sys} role={@role} param="_temperature" digits={1} />
       </.field>
       <.sv_plot :if={@plot} sys={@sys} role={@role} height={200} />
     </.section>

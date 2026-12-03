@@ -22,7 +22,7 @@ defmodule HZB.Systems.Compounds do
       assign(assigns, :count, max(View.length_of(assigns.sys, assigns.role, "value"), 0))
 
     ~H"""
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" style="max-height: 16rem; overflow-y: auto;">
       <table class="table w-full text-sm">
         <thead>
           <tr>
@@ -33,7 +33,7 @@ defmodule HZB.Systems.Compounds do
           <tr :for={index <- indexes(@count)}>
             <td><.sv_value sys={@sys} role={@role} param={@names} path={"#{index}"} /></td>
             <td class="text-right font-mono tabular-nums">
-              <.sv_value sys={@sys} role={@role} param="value" path={"#{index}"} />
+              <HZB.Systems.View.readout sys={@sys} role={@role} param="value" path={"#{index}"} />
             </td>
           </tr>
         </tbody>

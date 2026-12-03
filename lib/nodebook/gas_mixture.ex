@@ -11,7 +11,7 @@ defmodule HZB.Systems.GasMixture do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, runs?: 3]
+  import HZB.Systems.View, only: [section: 1, field: 1, readout: 1, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -50,7 +50,7 @@ defmodule HZB.Systems.GasMixture do
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@composition} />
+        <.status sys={@sys} role={@composition} />
         <.sv_command
           :if={runs?(@sys, @composition, "stop")}
           sys={@sys}
@@ -75,7 +75,14 @@ defmodule HZB.Systems.GasMixture do
                 <.sv_value sys={@sys} role={@composition} param="value" path={"gas_list.#{index}"} />
               </td>
               <td class="text-right font-mono tabular-nums">
-                <.sv_value sys={@sys} role={@composition} param="value" path={"composition.#{index}"} />
+                <.readout
+                  sys={@sys}
+                  role={@composition}
+                  param="value"
+                  path={"composition.#{index}"}
+                  digits={1}
+                  width={7}
+                />
               </td>
               <td>
                 <.sv_input
@@ -90,7 +97,14 @@ defmodule HZB.Systems.GasMixture do
         </table>
       </div>
       <.field label="Total flow">
-        <.sv_value sys={@sys} role={@composition} param="value" path="total_flow" />
+        <.readout
+          sys={@sys}
+          role={@composition}
+          param="value"
+          path="total_flow"
+          digits={1}
+          width={12}
+        />
         <.sv_input sys={@sys} role={@composition} param="target" path="total_flow" />
       </.field>
       <.sv_plot :if={@plot} sys={@sys} role={@composition} height={200} />

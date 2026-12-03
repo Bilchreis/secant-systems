@@ -9,8 +9,12 @@ defmodule HZB.Systems.MassSpectrometer do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  alias Phoenix.LiveView.JS
+
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+
+  import HZB.Systems.View,
+    only: [section: 1, field: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -52,7 +56,7 @@ defmodule HZB.Systems.MassSpectrometer do
     ~H"""
     <.section title={@title}>
       <:actions>
-        <.sv_status sys={@sys} role={@role} />
+        <.status sys={@sys} role={@role} />
         <.sv_command
           :for={command <- ~w(go hold stop)}
           :if={runs?(@sys, @role, command)}
@@ -68,9 +72,9 @@ defmodule HZB.Systems.MassSpectrometer do
         <.sv_choice sys={@sys} role={@role} param="mode" />
       </.field>
       <.field :if={reads?(@sys, @role, "_vacuum_pressure")} label="Vacuum pressure">
-        <.sv_value sys={@sys} role={@role} param="_vacuum_pressure" />
+        <.readout sys={@sys} role={@role} param="_vacuum_pressure" digits={2} />
       </.field>
-      <details class="text-sm">
+      <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
         <summary class="opacity-70">Scan settings</summary>
         <.field :for={{param, label} <- @settings} :if={reads?(@sys, @role, param)} label={label}>
           <.sv_input sys={@sys} role={@role} param={param} />
