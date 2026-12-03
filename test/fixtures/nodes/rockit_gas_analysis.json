@@ -1,0 +1,857 @@
+{
+ "description": "Gas Analysis\n\nCollection of functionalities needed for the analysis of the gas after and before the catalytic process.",
+ "equipment_id": "sim_gas_analysis",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "ftir_gas_concentration": {
+   "accessibles": {
+    "_background_measurement": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "\"Start background measurement for OMEGA 5 gas analyzer"
+    },
+    "_background_spectrum_intensity": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 200.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum intensity",
+     "readonly": true
+    },
+    "_background_spectrum_wavenumber": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum wavenumber",
+     "readonly": true
+    },
+    "_ftir_pressure": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 1800.0,
+      "type": "double",
+      "unit": "hPa"
+     },
+     "description": "Pressure",
+     "readonly": true
+    },
+    "_ftir_temp": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 800.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Temperature of gas cell",
+     "readonly": true
+    },
+    "_gas_type": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "gas name for each gas compound",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start FTIR gas analyer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "BUSY_BACKGROUND_SPECTRUM": 301,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop FTIR gas analyzer"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 50,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "ppm"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "mixing ratio for each gas compound",
+     "readonly": true
+    }
+   },
+   "description": "Gas concentrations of individual gases measured by the FTIR gas analyzer",
+   "features": [],
+   "group": "ftir",
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_gas_concentration",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "ftir_specturm": {
+   "accessibles": {
+    "_aperture_size": {
+     "datainfo": {
+      "members": {
+       "eight_millimeter": 12,
+       "five_millimeter": 9,
+       "four_millimeter": 8,
+       "half_millimeter": 1,
+       "nine_millimeter": 13,
+       "one_and_half_millimeter": 3,
+       "one_millimeter": 2,
+       "quarter_millimeter": 0,
+       "seven_millimeter": 11,
+       "six_millimeter": 10,
+       "ten_millimeter": 14,
+       "three_and_half_millimeter": 7,
+       "three_millimeter": 6,
+       "twelve_millimeter": 15,
+       "two_and_half_millimeter": 5,
+       "two_millimeter": 4
+      },
+      "type": "enum"
+     },
+     "description": "Aperture_size",
+     "readonly": false
+    },
+    "_overriding_averages_number": {
+     "datainfo": {
+      "max": 200,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "overriding average number for current measurement setting",
+     "readonly": false
+    },
+    "_resolution": {
+     "datainfo": {
+      "max": 20,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "resolution of measurement",
+     "readonly": true
+    },
+    "_scan_cycle": {
+     "datainfo": {
+      "members": {
+       "CONTINUOUS": 1,
+       "SINGLE": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates if in single or continuous cycle mode",
+     "readonly": false
+    },
+    "_wavenumber": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "wavenumber of single channel sample spectra",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Start measurement for OMEGA 5 gas analyzer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop taking measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "max": 10000.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "current value of the module",
+     "readonly": true
+    }
+   },
+   "description": "Full spectrum readout from the OMEGA 5 Gas Analyzer",
+   "features": [],
+   "group": "ftir",
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_spectrum",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "mass_spec": {
+   "accessibles": {
+    "_aquire_time": {
+     "datainfo": {
+      "max": 60.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "time duration for aquisition of spectrum",
+     "readonly": false
+    },
+    "_autorange_high": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "The highest range to which the input device may autorange",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_autorange_low": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "The lowest range to which the input device may autorange",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_cage": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "This is the Ion Source Cage voltage which controls the Ion Energy. The higher the Ion Energy the faster the Ions travel through the Mass Filter to the Detector, this reduces the oscillation effect caused by the RF which is applied to the filter.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_delta_m": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "The low mass peak width/valley adjustment used during set up and maintenance.Can also affect the high masses and should be adjusted in conjunction withthe Resolution",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_dwell": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "Defines the time used to acquire a single point in the scan. Given as apercentage of the default settle time for the current range.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_electron_energy": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "The Electron energy is used to define the filament potential in the Ion Source. This is used to change the Appearance Potential of gasses with similar mass footprints so they can be looked at individually.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_emission": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "A"
+     },
+     "description": "The Emission current is the current which flows from the active filament to the Ion Source Cage. An increase in Emission Current causes an increase in peak intensity, can be used to increase/reduce the peak intensities.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_end_mass": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.4,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "End mass number for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_focus": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": -1000.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "This is the voltage applied to the Focus plate. This is used to extract the positive Ions from the source and into the Mass Filter, and also to block the transmission of electrons.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_mass": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 1000.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "massnumber to corresponding partialpressures",
+     "readonly": true
+    },
+    "_mass_increment": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "Mass increment between scans in a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_mid_descriptor": {
+     "datainfo": {
+      "members": {
+       "device": {
+        "maxlen": 200,
+        "members": {
+         "members": {
+          "FARADAY": 0,
+          "SEM": 1
+         },
+         "type": "enum"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "mass": {
+        "maxlen": 200,
+        "members": {
+         "max": 200.0,
+         "min": 0.4,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Datastructure that describes an MID Scan. (massnumber and measurement device for each massnumber)",
+     "group": "MID_SCAN",
+     "readonly": false
+    },
+    "_multiplier": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "The voltage applied to the SEM detector; with a PIC this should be set so the SEM operates in the Plateau Region. With an Analogue system this should be set to 1000 gain, i.e. a scan in Faraday should be equal height using the SEM detector.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_resolution": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "The high mass peak width/valley adjustment used during set up and maintenance. Can also affect the low masses and should be adjusted in conjunction with the Delta-M.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_scan_cycle": {
+     "datainfo": {
+      "members": {
+       "CONTINUOUS": 1,
+       "SINGLE": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates if in single or continuous cycle mode",
+     "readonly": false
+    },
+    "_settle": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "Defines the time to allow the electronics to settle before the scan isstarted. Given as a percentage of the default settle time for the currentrange.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_signal_measurement_device": {
+     "datainfo": {
+      "members": {
+       "FARADAY": 0,
+       "SEM": 1
+      },
+      "type": "enum"
+     },
+     "description": "Selects the detector for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_start_mass": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.4,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "Start mass number for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_start_range": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "Contains the range used at the start of a scan.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_vacuum_pressure": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 2000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "Pressure inside the measurement chamber",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start acquisition (one spectrum, or repeatedly if scan_cycle is CONTINUOUS)"
+    },
+    "mode": {
+     "datainfo": {
+      "members": {
+       "BAR_SCAN": 1,
+       "MID_SCAN": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates the current scan mode",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "abort the running acquisition (also ends a continuous scan)"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 1000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "mbar"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "partial pressure spectrum",
+     "readonly": true
+    }
+   },
+   "description": "A simulated mass spectrometer ",
+   "features": [],
+   "group": "mass_spec",
+   "implementation": "nodebook.modules.mass_spectrometer.sim.MassSpectrometer",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "micro_gas_chromatograph": {
+   "accessibles": {
+    "_column_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "column temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_injector_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "injector temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_peak_area": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV.s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak area of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_height": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "height of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 100,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak identification list",
+     "readonly": true
+    },
+    "_peak_width": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "width of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_retention_time": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "retention_time of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_run_number": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 500000,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "current run number of measurement",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_slave_address": {
+     "datainfo": {
+      "max": 247,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "Modbus slave address",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start uGC measurement"
+    },
+    "mode": {
+     "datainfo": {
+      "members": {
+       "continous_run": 0,
+       "single_run": 1
+      },
+      "type": "enum"
+     },
+     "description": "running mode of uGC",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "CLEANING": 302,
+         "ERROR": 400,
+         "FLUSHING": 301,
+         "IDLE": 100,
+         "INITIALIZING": 320,
+         "RUNNING": 303,
+         "STABILIZING": 380,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop uGC measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "%"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "ESTD concentration of all peaks in gas chromatograph for channels 1-4",
+     "readonly": true
+    }
+   },
+   "description": "Gas chromatograph simulator module",
+   "features": [],
+   "group": "gas_chromatograph",
+   "implementation": "nodebook.modules.micro_gas_chromatograph.sim.uGC_agilent",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/raw/main/schema/rockit.yaml"
+ ],
+ "systems": {
+  "ftir_system": {
+   "description": "simulated FTIR gas analyzer",
+   "modules": {
+    "concentration": "ftir_gas_concentration",
+    "spectrum": "ftir_specturm"
+   },
+   "system": "FTIRGasAnalyzer"
+  },
+  "gas_analysis": {
+   "description": "simulated gas analysis of the ROCK-IT setup",
+   "modules": {
+    "ftir": "ftir_system",
+    "gas_chromatograph": "micro_gas_chromatograph_system",
+    "mass_spectrometer": "mass_spec_system"
+   },
+   "system": "RockitGasAnalysis"
+  },
+  "mass_spec_system": {
+   "description": "simulated mass spectrometer",
+   "modules": {
+    "spectrum": "mass_spec"
+   },
+   "system": "MassSpectrometer"
+  },
+  "micro_gas_chromatograph_system": {
+   "description": "simulated micro gas chromatograph",
+   "modules": {
+    "concentration": "micro_gas_chromatograph"
+   },
+   "system": "GasChromatograph"
+  }
+ }
+}

@@ -1,0 +1,72 @@
+defmodule HZB.Systems.Regulated do
+  @moduledoc """
+  The panel of a regulated quantity (a `Drivable`, mostly nodebook's
+  `_Calibratable`): its value, target, setpoint, ramp and tolerance, the
+  calibration readings, `stop`, and its plot. `MassFlowController`,
+  `PressureController` and `TemperatureController` build on it.
+  """
+  use Phoenix.Component
+
+  import SecantServiceWeb.SystemView.Widgets
+  import HZB.Systems.View, only: [section: 1, field: 1, reads?: 3, runs?: 3]
+
+  @optional ~w(setpoint ramp _tolerance _value_uncalibrated _target_calibrated)
+
+  @doc """
+  What `panel/1` reads and runs for the module at `role`: value, target and
+  status are required, the rest (`extra` included) optional.
+  """
+  def declarations(role, extra \\ []) do
+    %{
+      required: %{role => ~w(value target status)},
+      optional: %{role => @optional ++ extra},
+      commands: %{role => ~w(stop)}
+    }
+  end
+
+  attr :sys, :map, required: true
+  attr :role, :string, required: true
+  attr :title, :string, required: true
+  attr :subtitle, :string, default: nil
+  attr :target_label, :string, default: "Set"
+  attr :plot, :boolean, default: true
+  slot :inner_block, doc: "extra lines, after the tolerance"
+
+  @doc "The regulated quantity at `role` as a section."
+  def panel(assigns) do
+    ~H"""
+    <.section title={@title} subtitle={@subtitle}>
+      <:actions>
+        <.sv_status sys={@sys} role={@role} />
+        <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
+      </:actions>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="text-xl font-semibold font-mono tabular-nums">
+          <.sv_value sys={@sys} role={@role} param="value" />
+        </span>
+        <.sv_input sys={@sys} role={@role} param="target" label={@target_label} />
+      </div>
+      <.field :if={reads?(@sys, @role, "setpoint")} label="Setpoint">
+        <.sv_value sys={@sys} role={@role} param="setpoint" />
+      </.field>
+      <.field :if={reads?(@sys, @role, "ramp")} label="Ramp">
+        <.sv_input sys={@sys} role={@role} param="ramp" />
+      </.field>
+      <.field :if={reads?(@sys, @role, "_tolerance")} label="Tolerance">
+        <.sv_input sys={@sys} role={@role} param="_tolerance" />
+      </.field>
+      {render_slot(@inner_block)}
+      <details :if={reads?(@sys, @role, "_value_uncalibrated")} class="text-sm">
+        <summary class="opacity-70">Calibration</summary>
+        <.field label="Uncalibrated reading">
+          <.sv_value sys={@sys} role={@role} param="_value_uncalibrated" />
+        </.field>
+        <.field :if={reads?(@sys, @role, "_target_calibrated")} label="Calibrated setpoint">
+          <.sv_value sys={@sys} role={@role} param="_target_calibrated" />
+        </.field>
+      </details>
+      <.sv_plot :if={@plot} sys={@sys} role={@role} height={200} />
+    </.section>
+    """
+  end
+end

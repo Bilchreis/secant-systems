@@ -87,7 +87,32 @@ defmodule SecantSystems.MixProject do
         not String.starts_with?(inspect(module), "SecantSystems.Samples")
       end,
       groups_for_modules: [
-        "System definitions": [~r/^HZB\.Systems/],
+        # by the repository whose schemas they implement
+        "nodebook systems": [
+          HZB.Systems.MassFlowController,
+          HZB.Systems.GasFlowCalibrator,
+          HZB.Systems.PressureController,
+          HZB.Systems.PressureSensor,
+          HZB.Systems.TemperatureController,
+          HZB.Systems.TemperatureSensor,
+          HZB.Systems.ValveManifold,
+          HZB.Systems.MassSpectrometer,
+          HZB.Systems.GasChromatograph,
+          HZB.Systems.FTIRGasAnalyzer,
+          HZB.Systems.SampleChanger,
+          HZB.Systems.GasMixture,
+          HZB.Systems.GasRouting,
+          HZB.Systems.FlowCalibration,
+          HZB.Systems.PotentiostatChannel
+        ],
+        "ROCK-IT systems": [~r/^HZB\.Systems\.(Rockit|ReactorCell)/],
+        "Building blocks": [
+          HZB.Systems.View,
+          HZB.Systems.Regulated,
+          HZB.Systems.Sensor,
+          HZB.Systems.Compounds
+        ],
+        Roles: [~r/^HZB\.Systems\.\w+\.\w+$/],
         Testing: [SecantSystems.ViewCase]
       ]
     ]

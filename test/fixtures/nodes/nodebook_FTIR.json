@@ -1,0 +1,293 @@
+{
+ "description": "FT-IR Gas Analysis\n\nBruker OMEGA 5 high-precision FT-IR gas analyzer for automated, real-time multi-gas monitoring with high spectral resolution and calibration-free quantification.",
+ "equipment_id": "sim_FTIR",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "gas_concentration": {
+   "accessibles": {
+    "_background_measurement": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "\"Start background measurement for OMEGA 5 gas analyzer"
+    },
+    "_background_spectrum_intensity": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 200.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum intensity",
+     "readonly": true
+    },
+    "_background_spectrum_wavenumber": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum wavenumber",
+     "readonly": true
+    },
+    "_ftir_pressure": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 1800.0,
+      "type": "double",
+      "unit": "hPa"
+     },
+     "description": "Pressure",
+     "readonly": true
+    },
+    "_ftir_temp": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 800.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Temperature of gas cell",
+     "readonly": true
+    },
+    "_gas_type": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "gas name for each gas compound",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start FTIR gas analyer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "BUSY_BACKGROUND_SPECTRUM": 301,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop FTIR gas analyzer"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 50,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "ppm"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "mixing ratio for each gas compound",
+     "readonly": true
+    }
+   },
+   "description": "Gas concentrations of individual gases measured by the FTIR gas analyzer",
+   "features": [],
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_gas_concentration",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "spectrum": {
+   "accessibles": {
+    "_aperture_size": {
+     "datainfo": {
+      "members": {
+       "eight_millimeter": 12,
+       "five_millimeter": 9,
+       "four_millimeter": 8,
+       "half_millimeter": 1,
+       "nine_millimeter": 13,
+       "one_and_half_millimeter": 3,
+       "one_millimeter": 2,
+       "quarter_millimeter": 0,
+       "seven_millimeter": 11,
+       "six_millimeter": 10,
+       "ten_millimeter": 14,
+       "three_and_half_millimeter": 7,
+       "three_millimeter": 6,
+       "twelve_millimeter": 15,
+       "two_and_half_millimeter": 5,
+       "two_millimeter": 4
+      },
+      "type": "enum"
+     },
+     "description": "Aperture_size",
+     "readonly": false
+    },
+    "_overriding_averages_number": {
+     "datainfo": {
+      "max": 200,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "overriding average number for current measurement setting",
+     "readonly": false
+    },
+    "_resolution": {
+     "datainfo": {
+      "max": 20,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "resolution of measurement",
+     "readonly": true
+    },
+    "_scan_cycle": {
+     "datainfo": {
+      "members": {
+       "CONTINUOUS": 1,
+       "SINGLE": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates if in single or continuous cycle mode",
+     "readonly": false
+    },
+    "_wavenumber": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "wavenumber of single channel sample spectra",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Start measurement for OMEGA 5 gas analyzer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop taking measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "max": 10000.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "current value of the module",
+     "readonly": true
+    }
+   },
+   "description": "Full spectrum readout from the OMEGA 5 Gas Analyzer",
+   "features": [],
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_spectrum",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "ftir": {
+   "description": "simulated FT-IR gas analyzer",
+   "modules": {
+    "concentration": "gas_concentration",
+    "spectrum": "spectrum"
+   },
+   "system": "FTIRGasAnalyzer"
+  }
+ }
+}

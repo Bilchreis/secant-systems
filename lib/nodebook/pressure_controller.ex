@@ -1,0 +1,42 @@
+defmodule HZB.Systems.PressureController do
+  @moduledoc "nodebook's `PressureController:0`: one regulated gas pressure (`pressure`)."
+  @behaviour SecantServiceWeb.SystemDefinition
+  use Phoenix.Component
+
+  import SecantServiceWeb.SystemView.Widgets
+  import HZB.Systems.View, only: [field: 1, reads?: 3]
+
+  alias HZB.Systems.{Regulated, View}
+
+  def system, do: "PressureController"
+  def versions, do: [0]
+  def roles(0), do: %{}
+  def view(0), do: View.view(declarations(nil), &body/1)
+
+  @doc "What the panel reads and runs, under the subsystem role path `at`."
+  def declarations(at),
+    do: View.at(at, Regulated.declarations("pressure", ~w(_valveposition _capacity)))
+
+  def body(assigns), do: ~H"<.panel sys={@sys} />"
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :title, :string, default: "Pressure controller"
+  attr :plot, :boolean, default: true
+
+  @doc "The controller at `at` as a section."
+  def panel(assigns) do
+    assigns = assign(assigns, :role, View.role(assigns.at, "pressure"))
+
+    ~H"""
+    <Regulated.panel sys={@sys} role={@role} title={@title} target_label="Set pressure" plot={@plot}>
+      <.field :if={reads?(@sys, @role, "_valveposition")} label="Valve">
+        <.sv_value sys={@sys} role={@role} param="_valveposition" />
+      </.field>
+      <.field :if={reads?(@sys, @role, "_capacity")} label="Full scale">
+        <.sv_value sys={@sys} role={@role} param="_capacity" />
+      </.field>
+    </Regulated.panel>
+    """
+  end
+end

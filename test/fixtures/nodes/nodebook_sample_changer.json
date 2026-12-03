@@ -1,0 +1,373 @@
+{
+ "description": "Sample Changer\n\nThis is an demo for a  SECoP (Sample Environment Communication Protocol) sample changer SEC-Node.",
+ "equipment_id": "sim_sample_changer",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "hardware": {
+   "accessibles": {
+    "_is_in_remote_control": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "Control status of robot arm",
+     "group": "Status Info",
+     "readonly": true
+    },
+    "_loaded_prog": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Program that is currently loaded",
+     "readonly": true
+    },
+    "_model": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Model name of the robot",
+     "group": "Robot Info",
+     "readonly": true
+    },
+    "_powerstate": {
+     "datainfo": {
+      "members": {
+       "POWER_OFF": 1,
+       "POWER_ON": 2
+      },
+      "type": "enum"
+     },
+     "description": "Powerstate of robot",
+     "group": "Status Info",
+     "readonly": false
+    },
+    "_program_running": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "Program running status",
+     "group": "Status Info",
+     "readonly": true
+    },
+    "_robotmode": {
+     "datainfo": {
+      "members": {
+       "BACKDRIVE": 7,
+       "BOOTING": 3,
+       "CONFIRM_SAFETY": 2,
+       "DISCONNECTED": 1,
+       "IDLE": 6,
+       "NO_CONTROLLER": 0,
+       "POWER_OFF": 4,
+       "POWER_ON": 5,
+       "RUNNING": 8
+      },
+      "type": "enum"
+     },
+     "description": "Current mode of robot",
+     "group": "Status Info",
+     "readonly": true
+    },
+    "_run_program_by_path": {
+     "datainfo": {
+      "argument": {
+       "maxchars": 40,
+       "type": "string"
+      },
+      "type": "command"
+     },
+     "description": "Runs the requested program on the robot",
+     "group": "control"
+    },
+    "_safetystatus": {
+     "datainfo": {
+      "members": {
+       "AUTOMATIC_MODE_SAFEGUARD_STOP": 9,
+       "FAULT": 8,
+       "NORMAL": 0,
+       "PROTECTIVE_STOP": 2,
+       "RECOVERY": 3,
+       "REDUCED": 1,
+       "ROBOT_EMERGENCY_STOP": 6,
+       "SAFEGUARD_STOP": 4,
+       "SYSTEM_EMERGENCY_STOP": 5,
+       "SYSTEM_THREE_POSITION_ENABLING_STOP": 10,
+       "UNKNOWN": 11,
+       "VIOLATION": 7
+      },
+      "type": "enum"
+     },
+     "description": "Safetystatus: Specifying if a given Safeguard Stop was caused by the permanent safeguard I/O stop,a configurable I/O automatic mode safeguard stop or a configurable I/O three position enabling device stop.",
+     "group": "Status Info",
+     "readonly": true
+    },
+    "_serial": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Serial number of connected robot",
+     "group": "Robot Info",
+     "readonly": true
+    },
+    "_ur_version": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Version number of the UR software installed on the robot",
+     "group": "Robot Info",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "DISABLED": 0,
+         "ERROR": 400,
+         "IDLE": 100,
+         "LOCAL_CONTROL": 403,
+         "LOCKED": 404,
+         "PAUSED": 305,
+         "PREPARING": 340,
+         "STANDBY": 130,
+         "STOPPED": 402,
+         "UNKNOWN": 401,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop execution of program",
+     "group": "control"
+    },
+    "value": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Currently loaded program",
+     "readonly": true
+    }
+   },
+   "description": "The hardware component responsible for physically moving the samples",
+   "features": [],
+   "implementation": "nodebook.modules.sample_changer.sim.hardware.hardware",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "sample_at_measurement_position": {
+   "accessibles": {
+    "_next": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "(removes (if necessary) old sample and mounts next sample, same as setting\nthe target first to '' and then to 'sampleID')"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "DISABLED": 0,
+         "ERROR": 400,
+         "HOLDING_SAMPLE": 101,
+         "IDLE": 100,
+         "LOCAL_CONTROL": 403,
+         "LOCKED": 404,
+         "MOUNTING": 301,
+         "PAUSED": 305,
+         "PREPARING": 340,
+         "STOPPED": 402,
+         "UNKNOWN": 401,
+         "UNLOADING": 304,
+         "UNMOUNTING": 302,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop execution of program"
+    },
+    "target": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "ID of the sample that should be moved to the position ",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "ID of the sample currently present at the position ('' means that the Position is empty)",
+     "readonly": true
+    }
+   },
+   "description": "Sample currently present at the measuerement position",
+   "features": [],
+   "implementation": "nodebook.modules.sample_changer.sim.special_position.Special_Position",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "storage": {
+   "accessibles": {
+    "_load": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "load sample into storage"
+    },
+    "_scan": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Scans every slot in storage"
+    },
+    "_unload": {
+     "datainfo": {
+      "argument": {
+       "maxchars": 50,
+       "type": "string"
+      },
+      "type": "command"
+     },
+     "description": "unload sample from storage"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Reset storage module (removes all samples from storage)",
+     "group": "error_handling"
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "DISABLED": 0,
+         "ERROR": 400,
+         "IDLE": 100,
+         "LOADING": 303,
+         "LOCAL_CONTROL": 403,
+         "LOCKED": 404,
+         "PAUSED": 305,
+         "PREPARING": 340,
+         "STOPPED": 402,
+         "UNLOADING": 304,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop execution of program"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 6,
+      "members": {
+       "maxchars": 100,
+       "type": "string"
+      },
+      "minlen": 6,
+      "type": "array"
+     },
+     "description": "Sample objects in storage",
+     "readonly": true
+    }
+   },
+   "description": "Hardware component that holds a number of samples in sample slots",
+   "features": [],
+   "implementation": "nodebook.modules.sample_changer.sim.storage.Storage",
+   "interface_classes": [
+    "Readable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "sample_changer": {
+   "description": "simulated sample changer",
+   "modules": {
+    "position": "sample_at_measurement_position",
+    "robot": "hardware",
+    "storage": "storage"
+   },
+   "system": "SampleChanger"
+  }
+ }
+}

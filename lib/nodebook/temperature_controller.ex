@@ -1,0 +1,37 @@
+defmodule HZB.Systems.TemperatureController do
+  @moduledoc "nodebook's `TemperatureController:0`: one regulated temperature (`temperature`)."
+  @behaviour SecantServiceWeb.SystemDefinition
+  use Phoenix.Component
+
+  alias HZB.Systems.{Regulated, View}
+
+  def system, do: "TemperatureController"
+  def versions, do: [0]
+  def roles(0), do: %{}
+  def view(0), do: View.view(declarations(nil), &body/1)
+
+  @doc "What the panel reads and runs, under the subsystem role path `at`."
+  def declarations(at), do: View.at(at, Regulated.declarations("temperature"))
+
+  def body(assigns), do: ~H"<.panel sys={@sys} />"
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :title, :string, default: "Temperature controller"
+  attr :plot, :boolean, default: true
+
+  @doc "The controller at `at` as a section."
+  def panel(assigns) do
+    assigns = assign(assigns, :role, View.role(assigns.at, "temperature"))
+
+    ~H"""
+    <Regulated.panel
+      sys={@sys}
+      role={@role}
+      title={@title}
+      target_label="Set temperature"
+      plot={@plot}
+    />
+    """
+  end
+end

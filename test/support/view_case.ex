@@ -28,13 +28,25 @@ defmodule SecantSystems.ViewCase do
   as `[code, text]`), as `{:error, class, message}` for an error report, or
   as `{:error, class, message, value}` for an error after a reading.
 
+  ## Against a node description
+
+  `load_node/1` reads a node description (`test/fixtures/nodes/`), with its
+  `systems` property. `match_node_view/2`, `node_context/3` and
+  `render_node_view/3` then pick the definition of a system entry from
+  `definitions/0` and resolve its role paths with the service's own
+  `SecantService.Systems.resolve/3`, subsystems included, so the test sees
+  the modules a real node binds:
+
+      node = load_node("rockit_reactor_cell")
+      html = render_node_view(node, "reactor_cell_system", values: %{...})
+
   ## Where this differs from the service
 
-  The service resolves role paths through the node's `systems` property;
-  here they are plain keys, so a path into a subsystem is only as right as
-  the test that names it. The plot of a role comes from the view's own
-  definition, or for a subsystem path from the definition given in the
-  `subsystems` option, never from other definitions in use. A view that
+  With sample modules (`render_view/4`), role paths are plain keys, so a
+  path into a subsystem is only as right as the test that names it; prefer
+  a node description where there is one. The plot of a role comes from the
+  view's own definition, or for a subsystem path from the definition given in
+  the `subsystems` option (from `definitions/0` with a node). A view that
   matches here can still fail to load in the service; `check_systems` is the
   final check.
   """
@@ -188,6 +200,200 @@ defmodule SecantSystems.ViewCase do
 
   defp param_names(module), do: Enum.map(module.parameters, & &1.name)
   defp command_names(module), do: Enum.map(module.commands, & &1.name)
+
+  ## Node descriptions
+
+  @fixtures Path.expand("../fixtures/nodes", __DIR__)
+
+  @doc """
+  The node described in `test/fixtures/nodes/<name>.json`, as the service
+  holds it: its modules and its `systems` property.
+  """
+  def load_node(name) do
+    @fixtures
+    |> Path.join(name <> ".json")
+    |> File.read!()
+    |> Jason.decode!()
+    |> node_from_description()
+  end
+
+  @doc "A node from a decoded SECoP description (string keys)."
+  def node_from_description(%{"modules" => modules} = description) do
+    %{
+      modules: Enum.map(modules, fn {name, module} -> node_module(name, module) end),
+      custom_properties: %{"systems" => Map.get(description, "systems", %{})}
+    }
+  end
+
+  defp node_module(name, %{"accessibles" => accessibles}) do
+    {commands, parameters} =
+      Enum.split_with(accessibles, fn {_name, a} -> a["datainfo"]["type"] == "command" end)
+
+    %Module{
+      name: name,
+      parameters:
+        for {pname, a} <- parameters do
+          %Parameter{
+            name: pname,
+            datainfo: a["datainfo"],
+            readonly: Map.get(a, "readonly", true),
+            description: a["description"]
+          }
+        end,
+      commands:
+        for {cname, a} <- commands do
+          %Command{
+            name: cname,
+            datainfo: a["datainfo"],
+            argument: a["datainfo"]["argument"],
+            result: a["datainfo"]["result"],
+            description: a["description"]
+          }
+        end
+    }
+  end
+
+  @doc """
+  `node` without the role `role` of its system entry `local_name`, as a node
+  without that optional part declares it.
+  """
+  def without_role(node, local_name, role) do
+    update_in(node, [:custom_properties, "systems", local_name, "modules"], &Map.delete(&1, role))
+  end
+
+  @doc """
+  The system definitions in `lib/`, as the service would find them in its
+  definitions directory.
+  """
+  def definitions do
+    {:ok, modules} = :application.get_key(:secant_systems, :modules)
+
+    modules
+    |> Enum.filter(&definition?/1)
+    |> Enum.sort()
+  end
+
+  defp definition?(module) do
+    behaviours =
+      if Code.ensure_loaded?(module),
+        do: module.module_info(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten(),
+        else: []
+
+    String.starts_with?(inspect(module), "HZB.") and
+      SecantServiceWeb.SystemDefinition in behaviours
+  end
+
+  @doc """
+  The view match of the system entry `local_name` of `node` (`load_node/1`):
+  `{:ok, definition, match}`, or `{:error, reason}` when no definition in
+  `definitions/0` gives a view for its system and version, or the view does
+  not match.
+  """
+  def match_node_view(node, local_name) do
+    with {:ok, entry} <- entry(node, local_name),
+         {:ok, definition} <- definition_for(entry),
+         {:ok, match} <-
+           match_view(
+             definition,
+             entry.version,
+             resolved_modules(node, local_name, definition, entry)
+           ) do
+      {:ok, definition, match}
+    end
+  end
+
+  @doc """
+  The context `render_node_view/3` renders with; options as for
+  `render_view/4`, without `subsystems` (found on the node).
+  """
+  def node_context(node, local_name, opts \\ []) do
+    {definition, entry} =
+      with {:ok, entry} <- entry(node, local_name),
+           {:ok, definition} <- definition_for(entry) do
+        {definition, entry}
+      else
+        {:error, reason} -> flunk("#{local_name}: #{inspect(reason)}")
+      end
+
+    modules = resolved_modules(node, local_name, definition, entry)
+
+    opts =
+      opts
+      |> Keyword.put_new(:local_name, local_name)
+      |> Keyword.put(:subsystems, subsystems(node, local_name, Map.keys(modules)))
+
+    view_context(definition, entry.version, modules, opts)
+  end
+
+  @doc """
+  Renders the view of the system entry `local_name` of `node` and returns the
+  HTML; fails the test when it does not match. Options as for `render_view/4`.
+  """
+  def render_node_view(node, local_name, opts \\ []) do
+    sys = node_context(node, local_name, opts)
+    {:ok, definition} = node |> entry(local_name) |> then(fn {:ok, e} -> definition_for(e) end)
+    render_body(definition, sys.system.version, sys)
+  end
+
+  defp entry(node, local_name) do
+    case Enum.find(SecantService.Systems.entries(node), &(&1.local_name == local_name)) do
+      nil -> {:error, {:no_entry, local_name}}
+      entry -> {:ok, entry}
+    end
+  end
+
+  defp definition_for(entry) do
+    case Enum.find(definitions(), fn definition ->
+           definition.system() == entry.system and entry.version in definition.versions() and
+             view?(definition)
+         end) do
+      nil -> {:error, {:no_definition, entry.system, entry.version}}
+      definition -> {:ok, definition}
+    end
+  end
+
+  # every role path the view declares, resolved on the node
+  defp resolved_modules(node, local_name, definition, entry) do
+    by_name = Map.new(node.modules, &{&1.name, &1})
+
+    case definition.view(entry.version) do
+      %SystemView{} = view ->
+        for paths <- [view.required, view.optional, view.commands],
+            path <- Map.keys(paths),
+            {:module, name} <- [SecantService.Systems.resolve(node, local_name, path)],
+            into: %{},
+            do: {path, Map.fetch!(by_name, name)}
+
+      _ ->
+        %{}
+    end
+  end
+
+  # the definition and version of the subsystem each role path's prefix
+  # leads to, for role plots
+  defp subsystems(node, local_name, role_paths) do
+    entries = Map.new(SecantService.Systems.entries(node), &{&1.local_name, &1})
+
+    for path <- role_paths,
+        {prefix, [_role]} = path |> SystemView.split_role_path() |> Enum.split(-1),
+        prefix != [],
+        prefix = Enum.join(prefix, "."),
+        {:system, name} <- [SecantService.Systems.resolve(node, local_name, prefix)],
+        entry = Map.fetch!(entries, name),
+        {:ok, definition} <- [definition_for_roles(entry)],
+        into: %{},
+        do: {prefix, {definition, entry.version}}
+  end
+
+  defp definition_for_roles(entry) do
+    case Enum.find(
+           definitions(),
+           &(&1.system() == entry.system and entry.version in &1.versions())
+         ) do
+      nil -> :error
+      definition -> {:ok, definition}
+    end
+  end
 
   @doc """
   Renders the view body of `definition` for `version` against `modules` and

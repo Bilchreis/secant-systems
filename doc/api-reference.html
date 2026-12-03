@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="SECant systems v0.1.0">
+
+
+    <title>API Reference — SECant systems v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-5A815C76.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
+SECant systems
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-extra" id="main" data-type="extras">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of SECant systems</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>API Reference <small class="app-vsn">SECant systems v#0.1.0</small></h1>
+<a href="api-reference.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+      <a href="https://github.com/Bilchreis/secant-systems" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+    <section class="details-list">
+      <h2 id="modules" class="section-heading">Modules</h2>
+      <div class="summary">
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.Compounds.html" translate="no">HZB.<wbr />Systems.<wbr />Compounds</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>A table of compounds and their concentrations: <code class="inline">value</code> is an array of
+numbers, a second array parameter names its elements. Used by
+<code class="inline">GasChromatograph</code> (<code class="inline">_peak_list</code>) and <code class="inline">FTIRGasAnalyzer</code> (<code class="inline">_gas_type</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.FTIRGasAnalyzer.html" translate="no">HZB.<wbr />Systems.<wbr />FTIRGasAnalyzer</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">FTIRGasAnalyzer:0</code>: the concentrations quantified by an FTIR
+(<code class="inline">concentration</code>) and, optionally, its raw spectrum (<code class="inline">spectrum</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.FTIRGasAnalyzer.Concentration.html" translate="no">HZB.<wbr />Systems.<wbr />FTIRGasAnalyzer.<wbr />Concentration</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">concentration</code> role of <a href="HZB.Systems.FTIRGasAnalyzer.html"><code class="inline">HZB.Systems.FTIRGasAnalyzer</code></a>: concentrations labelled by compound.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.FlowCalibration.html" translate="no">HZB.<wbr />Systems.<wbr />FlowCalibration</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">FlowCalibration:0</code>: an automated calibration of flow
+controllers against a reference flow meter (<code class="inline">calibration</code>). <code class="inline">go</code> runs it
+with <code class="inline">_calibration_setting</code>, <code class="inline">value</code> holds the result.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasChromatograph.html" translate="no">HZB.<wbr />Systems.<wbr />GasChromatograph</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">GasChromatograph:0</code>: a (micro) gas chromatograph whose
+acquisition (<code class="inline">concentration</code>) yields one concentration per compound of
+<code class="inline">_peak_list</code> per run.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasChromatograph.Concentration.html" translate="no">HZB.<wbr />Systems.<wbr />GasChromatograph.<wbr />Concentration</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">concentration</code> role of <a href="HZB.Systems.GasChromatograph.html"><code class="inline">HZB.Systems.GasChromatograph</code></a>: concentrations labelled by compound.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasFlowCalibrator.html" translate="no">HZB.<wbr />Systems.<wbr />GasFlowCalibrator</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">GasFlowCalibrator:0</code>: a reference flow meter (<code class="inline">flow</code>, an
+<code class="inline">Acquisition</code>) that measures a flow on <code class="inline">go</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasMixture.html" translate="no">HZB.<wbr />Systems.<wbr />GasMixture</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">GasMixture:0</code>: a gas mixture made by a group of flow
+controllers, set as a composition and a total flow (<code class="inline">composition</code>), and
+optionally chosen from stored mixtures (<code class="inline">preset</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasMixture.Composition.html" translate="no">HZB.<wbr />Systems.<wbr />GasMixture.<wbr />Composition</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">composition</code> role of <a href="HZB.Systems.GasMixture.html"><code class="inline">HZB.Systems.GasMixture</code></a>: the fraction of each
+gas (labelled from <code class="inline">gas_list</code>) and, on the second axis, the total flow.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.GasRouting.html" translate="no">HZB.<wbr />Systems.<wbr />GasRouting</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">GasRouting:0</code>: the operation mode of a gas supply per domain,
+one enum member of the <code class="inline">value</code>/<code class="inline">target</code> struct per domain (<code class="inline">operation</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.MassFlowController.html" translate="no">HZB.<wbr />Systems.<wbr />MassFlowController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">MassFlowController:0</code>: one regulated gas flow (<code class="inline">flow</code>), with
+its gas (<code class="inline">_gastype</code>, selected by <code class="inline">_gastype_select</code>) and control valve.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.MassSpectrometer.html" translate="no">HZB.<wbr />Systems.<wbr />MassSpectrometer</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">MassSpectrometer:0</code>: a mass spectrometer whose acquisition
+(<code class="inline">spectrum</code>) records a spectrum against <code class="inline">_mass</code> on <code class="inline">go</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.MassSpectrometer.Spectrum.html" translate="no">HZB.<wbr />Systems.<wbr />MassSpectrometer.<wbr />Spectrum</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">spectrum</code> role of <a href="HZB.Systems.MassSpectrometer.html"><code class="inline">HZB.Systems.MassSpectrometer</code></a>: the spectrum plotted against <code class="inline">_mass</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">PotentiostatChannel:0</code>: one channel of a potentiostat. A
+queue of techniques (<code class="inline">queue</code>, an <code class="inline">AcquisitionController</code>) records the
+channels <code class="inline">t</code>, <code class="inline">potential</code>, <code class="inline">current</code>, <code class="inline">cycle</code>, <code class="inline">sequence</code> and optionally
+<code class="inline">frequency</code>; two monitors show the present potential and current.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PressureController.html" translate="no">HZB.<wbr />Systems.<wbr />PressureController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">PressureController:0</code>: one regulated gas pressure (<code class="inline">pressure</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PressureSensor.html" translate="no">HZB.<wbr />Systems.<wbr />PressureSensor</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">PressureSensor:0</code>: A pressure gauge or transducer (<code class="inline">pressure</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.ReactorCell.html" translate="no">HZB.<wbr />Systems.<wbr />ReactorCell</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">ReactorCell:0</code>: the heated flow reactor cell, a system of
+systems: its temperature controller (<code class="inline">heating</code>), the temperature at the
+sample (<code class="inline">sample_temperature</code>), and the pressures before and after the cell
+(<code class="inline">inlet_pressure</code>, <code class="inline">outlet_pressure</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.Regulated.html" translate="no">HZB.<wbr />Systems.<wbr />Regulated</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The panel of a regulated quantity (a <code class="inline">Drivable</code>, mostly nodebook's
+<code class="inline">_Calibratable</code>): its value, target, setpoint, ramp and tolerance, the
+calibration readings, <code class="inline">stop</code>, and its plot. <code class="inline">MassFlowController</code>,
+<code class="inline">PressureController</code> and <code class="inline">TemperatureController</code> build on it.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitAbstractionLayer.html" translate="no">HZB.<wbr />Systems.<wbr />RockitAbstractionLayer</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitAbstractionLayer:0</code>: the abstraction layer over the gas
+dosing, a system of systems: the gas operation modes (<code class="inline">gas_operation</code>, a
+<code class="inline">RockitGasRouting</code>), and for each of the three MFC groups its gas mixture
+(<code class="inline">mfc_group_&lt;n&gt;</code>) and its automated flow calibration
+(<code class="inline">mfc_group_&lt;n&gt;_calibration</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitGasAnalysis.html" translate="no">HZB.<wbr />Systems.<wbr />RockitGasAnalysis</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitGasAnalysis:0</code>: the gas analyzers, a system of systems:
+a mass spectrometer, a micro gas chromatograph and an FTIR. Every part is
+required.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitGasDosing.html" translate="no">HZB.<wbr />Systems.<wbr />RockitGasDosing</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitGasDosing:0</code>: the gas dosing hardware, a system of
+systems: ten mass flow controllers (<code class="inline">mfc_1</code> … <code class="inline">mfc_10</code>), two back pressure
+controllers, the valve terminal (<code class="inline">valves</code>, a <code class="inline">RockitValveManifold</code>) and the
+reference flow meter (<code class="inline">flow_calibrator</code>). Every part is required.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitGasRouting.html" translate="no">HZB.<wbr />Systems.<wbr />RockitGasRouting</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitGasRouting:0</code>: nodebook's <code class="inline">GasRouting</code> with the domains
+of the ROCK-IT piping fixed. The modes of each domain follow the module's
+datainfo.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitHardware.html" translate="no">HZB.<wbr />Systems.<wbr />RockitHardware</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitHardware:0</code>: all devices of the setup, as the hardware
+node declares them over its proxies: the gas dosing, the reactor cell and
+the gas analysis.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitValveManifold.html" translate="no">HZB.<wbr />Systems.<wbr />RockitValveManifold</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitValveManifold:0</code>: nodebook's <code class="inline">ValveManifold</code> with the
+valves of the ROCK-IT piping fixed: <code class="inline">V0_1</code> … <code class="inline">V10_2</code> and the switches
+<code class="inline">Switch1</code> … <code class="inline">Switch6</code>, each <code class="inline">closed</code> or <code class="inline">open</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.SampleChanger.html" translate="no">HZB.<wbr />Systems.<wbr />SampleChanger</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">SampleChanger:0</code>: a storage of numbered slots (<code class="inline">storage</code>), the
+measurement position (<code class="inline">position</code>, mounted by setting <code class="inline">target</code> to a sample
+ID) and, optionally, the robot that moves the samples (<code class="inline">robot</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.Sensor.html" translate="no">HZB.<wbr />Systems.<wbr />Sensor</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The panel of a plain reading (a <code class="inline">Readable</code>): value, status and plot.
+<code class="inline">PressureSensor</code> and <code class="inline">TemperatureSensor</code> build on it.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.TemperatureController.html" translate="no">HZB.<wbr />Systems.<wbr />TemperatureController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">TemperatureController:0</code>: one regulated temperature (<code class="inline">temperature</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.TemperatureSensor.html" translate="no">HZB.<wbr />Systems.<wbr />TemperatureSensor</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">TemperatureSensor:0</code>: A temperature sensor (<code class="inline">temperature</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.ValveManifold.html" translate="no">HZB.<wbr />Systems.<wbr />ValveManifold</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>nodebook's <code class="inline">ValveManifold:0</code>: on/off valves switched together, one member
+of the <code class="inline">value</code>/<code class="inline">target</code> struct per valve (<code class="inline">valves</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.View.html" translate="no">HZB.<wbr />Systems.<wbr />View</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Shared building blocks of the definitions in this repository.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="SecantSystems.ViewCase.html" translate="no">SecantSystems.<wbr />ViewCase</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Tests for system views: match a view against sample modules the way the
+service does, and render its body, live or historical, without a node or a
+database.</p></div>
+
+</div>
+
+      </div>
+    </section>
+
+
+</div>
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="SECant systems.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>

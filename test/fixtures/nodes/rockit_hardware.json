@@ -1,0 +1,5273 @@
+{
+ "description": "ROCK-IT hardware\n\nThe simulated gas dosing, reactor cell and gas analysis of the ROCK-IT setup, proxied from their own SEC nodes.",
+ "equipment_id": "sim_hardware",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "backpress_contr1": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "backpress_contr1"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_looptime": {
+     "datainfo": {
+      "max": 10.0,
+      "min": 0.01,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "timestep for simulation",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 1.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "pressure range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 20.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar/min"
+     },
+     "description": "desired ramp (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "internal setpoint of pressure controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 70.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "Desired back pressure",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 70.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "bar"
+       },
+       {
+        "max": 70.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "bar"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 80.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "back pressure reactor section",
+     "readonly": true
+    }
+   },
+   "description": "A simulated pressure controller ",
+   "features": [],
+   "group": "pressure",
+   "implementation": "nodebook.modules.pressure_controller.sim.PressureController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "backpress_contr2": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "backpress_contr2"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_looptime": {
+     "datainfo": {
+      "max": 10.0,
+      "min": 0.01,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "timestep for simulation",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 1.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "pressure range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 20.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar/min"
+     },
+     "description": "desired ramp (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "internal setpoint of pressure controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 70.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "Desired back pressure",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 70.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "bar"
+       },
+       {
+        "max": 70.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "bar"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 80.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "back pressure reactor section",
+     "readonly": true
+    }
+   },
+   "description": "A simulated pressure controller ",
+   "features": [],
+   "group": "pressure",
+   "implementation": "nodebook.modules.pressure_controller.sim.PressureController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "ftir_gas_concentration": {
+   "_origin": {
+    "equipment_id": "sim_gas_analysis",
+    "module": "ftir_gas_concentration"
+   },
+   "accessibles": {
+    "_background_measurement": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "\"Start background measurement for OMEGA 5 gas analyzer"
+    },
+    "_background_spectrum_intensity": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 200.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum intensity",
+     "readonly": true
+    },
+    "_background_spectrum_wavenumber": {
+     "datainfo": {
+      "maxlen": 100000,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "Background spectrum wavenumber",
+     "readonly": true
+    },
+    "_ftir_pressure": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 1800.0,
+      "type": "double",
+      "unit": "hPa"
+     },
+     "description": "Pressure",
+     "readonly": true
+    },
+    "_ftir_temp": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 800.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Temperature of gas cell",
+     "readonly": true
+    },
+    "_gas_type": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "gas name for each gas compound",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start FTIR gas analyer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "BUSY_BACKGROUND_SPECTRUM": 301,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop FTIR gas analyzer"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 50,
+      "members": {
+       "max": 20000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "ppm"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "mixing ratio for each gas compound",
+     "readonly": true
+    }
+   },
+   "description": "Gas concentrations of individual gases measured by the FTIR gas analyzer",
+   "features": [],
+   "group": "ftir",
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_gas_concentration",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "ftir_specturm": {
+   "_origin": {
+    "equipment_id": "sim_gas_analysis",
+    "module": "ftir_specturm"
+   },
+   "accessibles": {
+    "_aperture_size": {
+     "datainfo": {
+      "members": {
+       "eight_millimeter": 12,
+       "five_millimeter": 9,
+       "four_millimeter": 8,
+       "half_millimeter": 1,
+       "nine_millimeter": 13,
+       "one_and_half_millimeter": 3,
+       "one_millimeter": 2,
+       "quarter_millimeter": 0,
+       "seven_millimeter": 11,
+       "six_millimeter": 10,
+       "ten_millimeter": 14,
+       "three_and_half_millimeter": 7,
+       "three_millimeter": 6,
+       "twelve_millimeter": 15,
+       "two_and_half_millimeter": 5,
+       "two_millimeter": 4
+      },
+      "type": "enum"
+     },
+     "description": "Aperture_size",
+     "readonly": false
+    },
+    "_overriding_averages_number": {
+     "datainfo": {
+      "max": 200,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "overriding average number for current measurement setting",
+     "readonly": false
+    },
+    "_resolution": {
+     "datainfo": {
+      "max": 20,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "resolution of measurement",
+     "readonly": true
+    },
+    "_scan_cycle": {
+     "datainfo": {
+      "members": {
+       "CONTINUOUS": 1,
+       "SINGLE": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates if in single or continuous cycle mode",
+     "readonly": false
+    },
+    "_wavenumber": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "type": "double",
+       "unit": "cm^-1"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "wavenumber of single channel sample spectra",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Start measurement for OMEGA 5 gas analyzer"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop taking measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 350000,
+      "members": {
+       "max": 10000.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "current value of the module",
+     "readonly": true
+    }
+   },
+   "description": "Full spectrum readout from the OMEGA 5 Gas Analyzer",
+   "features": [],
+   "group": "ftir",
+   "implementation": "nodebook.modules.fourier_transform_infrared_gas_analyzer.sim.FTIR_spectrum",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "gasflow_calibrator": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "gasflow_calibrator"
+   },
+   "accessibles": {
+    "_No_average": {
+     "datainfo": {
+      "max": 100,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "number of flow measurement for average",
+     "readonly": false
+    },
+    "_calibrated_coff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "calibrated coefficients for gas",
+     "readonly": true
+    },
+    "_pressure": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "kPa"
+     },
+     "description": "gas pressure",
+     "readonly": true
+    },
+    "_temperature": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "K"
+     },
+     "description": "temperature of gas flow at calibrator position",
+     "readonly": true
+    },
+    "_version": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "Version of gasflow calibrator",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Start new flow measurement"
+    },
+    "reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset the flow calibrator"
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop flow measurement (the previous value is kept)"
+    },
+    "value": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "ml/min"
+     },
+     "description": "calibrated gas flow",
+     "readonly": true
+    }
+   },
+   "description": "simualted gas flow calibrator",
+   "features": [],
+   "group": "flow_calibrator",
+   "implementation": "nodebook.modules.gas_flow_calibrator.sim.Gasflow_calibrator",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "mass_spec": {
+   "_origin": {
+    "equipment_id": "sim_gas_analysis",
+    "module": "mass_spec"
+   },
+   "accessibles": {
+    "_aquire_time": {
+     "datainfo": {
+      "max": 60.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "time duration for aquisition of spectrum",
+     "readonly": false
+    },
+    "_autorange_high": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "The highest range to which the input device may autorange",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_autorange_low": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "The lowest range to which the input device may autorange",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_cage": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "This is the Ion Source Cage voltage which controls the Ion Energy. The higher the Ion Energy the faster the Ions travel through the Mass Filter to the Detector, this reduces the oscillation effect caused by the RF which is applied to the filter.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_delta_m": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "The low mass peak width/valley adjustment used during set up and maintenance.Can also affect the high masses and should be adjusted in conjunction withthe Resolution",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_dwell": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "Defines the time used to acquire a single point in the scan. Given as apercentage of the default settle time for the current range.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_electron_energy": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "The Electron energy is used to define the filament potential in the Ion Source. This is used to change the Appearance Potential of gasses with similar mass footprints so they can be looked at individually.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_emission": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "A"
+     },
+     "description": "The Emission current is the current which flows from the active filament to the Ion Source Cage. An increase in Emission Current causes an increase in peak intensity, can be used to increase/reduce the peak intensities.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_end_mass": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.4,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "End mass number for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_focus": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": -1000.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "This is the voltage applied to the Focus plate. This is used to extract the positive Ions from the source and into the Mass Filter, and also to block the transmission of electrons.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_mass": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 1000.0,
+       "min": 0.0,
+       "type": "double"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "massnumber to corresponding partialpressures",
+     "readonly": true
+    },
+    "_mass_increment": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "Mass increment between scans in a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_mid_descriptor": {
+     "datainfo": {
+      "members": {
+       "device": {
+        "maxlen": 200,
+        "members": {
+         "members": {
+          "FARADAY": 0,
+          "SEM": 1
+         },
+         "type": "enum"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "mass": {
+        "maxlen": 200,
+        "members": {
+         "max": 200.0,
+         "min": 0.4,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Datastructure that describes an MID Scan. (massnumber and measurement device for each massnumber)",
+     "group": "MID_SCAN",
+     "readonly": false
+    },
+    "_multiplier": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "The voltage applied to the SEM detector; with a PIC this should be set so the SEM operates in the Plateau Region. With an Analogue system this should be set to 1000 gain, i.e. a scan in Faraday should be equal height using the SEM detector.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_resolution": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "The high mass peak width/valley adjustment used during set up and maintenance. Can also affect the low masses and should be adjusted in conjunction with the Delta-M.",
+     "group": "global_residual_gas_analysis_parameters",
+     "readonly": true
+    },
+    "_scan_cycle": {
+     "datainfo": {
+      "members": {
+       "CONTINUOUS": 1,
+       "SINGLE": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates if in single or continuous cycle mode",
+     "readonly": false
+    },
+    "_settle": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "Defines the time to allow the electronics to settle before the scan isstarted. Given as a percentage of the default settle time for the currentrange.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_signal_measurement_device": {
+     "datainfo": {
+      "members": {
+       "FARADAY": 0,
+       "SEM": 1
+      },
+      "type": "enum"
+     },
+     "description": "Selects the detector for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_start_mass": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.4,
+      "type": "double",
+      "unit": "amu"
+     },
+     "description": "Start mass number for a bar scan",
+     "group": "BAR_SCAN",
+     "readonly": false
+    },
+    "_start_range": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "Contains the range used at the start of a scan.",
+     "group": "acquisition_range",
+     "readonly": true
+    },
+    "_vacuum_pressure": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 2000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mbar"
+     },
+     "description": "Pressure inside the measurement chamber",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start acquisition (one spectrum, or repeatedly if scan_cycle is CONTINUOUS)"
+    },
+    "mode": {
+     "datainfo": {
+      "members": {
+       "BAR_SCAN": 1,
+       "MID_SCAN": 0
+      },
+      "type": "enum"
+     },
+     "description": "indicates the current scan mode",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "abort the running acquisition (also ends a continuous scan)"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 1000.0,
+       "min": 0.0,
+       "type": "double",
+       "unit": "mbar"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "partial pressure spectrum",
+     "readonly": true
+    }
+   },
+   "description": "A simulated mass spectrometer ",
+   "features": [],
+   "group": "mass_spec",
+   "implementation": "nodebook.modules.mass_spectrometer.sim.MassSpectrometer",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "massflow_contr1": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr1"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr10": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr10"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr2": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr2"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr3": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr3"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr4": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr4"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr5": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr5"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr6": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr6"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr7": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr7"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr8": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr8"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "massflow_contr9": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "massflow_contr9"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_control_mode": {
+     "datainfo": {
+      "members": {
+       "RS232": 0,
+       "fully_closed": 8,
+       "fully_open": 3
+      },
+      "type": "enum"
+     },
+     "description": "control mode of massflow controller",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_gastype": {
+     "datainfo": {
+      "maxchars": 50,
+      "type": "string"
+     },
+     "description": "chemical formula of gas type handled by flow controller",
+     "readonly": true
+    },
+    "_gastype_select": {
+     "datainfo": {
+      "members": {
+       "CO": 2,
+       "CO2": 3,
+       "H2": 1,
+       "He": 5,
+       "N2": 6,
+       "O2": 4
+      },
+      "type": "enum"
+     },
+     "description": "enum of gastype",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_test_cmd": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        },
+        "name": {
+         "type": "string"
+        },
+        "sort": {
+         "type": "bool"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "result": {
+       "max": 16777216,
+       "min": -16777216,
+       "type": "int"
+      },
+      "type": "command"
+     },
+     "description": "testing with ophyd secop integration"
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "flow range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "_valveposition": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "%"
+     },
+     "description": "valveposition",
+     "group": "control parameter",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min^2"
+     },
+     "description": "desired ramp speed for gas flow of gas (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "setpoint of massflow controller",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 200.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Desired mass flow of gas",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       },
+       {
+        "max": 200.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "mln/min"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "mln/min"
+     },
+     "description": "Mass flow of gas",
+     "readonly": true
+    }
+   },
+   "description": "A simulated massflow controller ",
+   "features": [],
+   "group": "massflow",
+   "implementation": "nodebook.modules.mass_flow_controller.sim.MassflowController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "micro_gas_chromatograph": {
+   "_origin": {
+    "equipment_id": "sim_gas_analysis",
+    "module": "micro_gas_chromatograph"
+   },
+   "accessibles": {
+    "_column_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "column temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_injector_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "injector temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_peak_area": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV.s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak area of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_height": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "height of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 100,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak identification list",
+     "readonly": true
+    },
+    "_peak_width": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "width of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_retention_time": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "retention_time of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_run_number": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 500000,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "current run number of measurement",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_slave_address": {
+     "datainfo": {
+      "max": 247,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "Modbus slave address",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start uGC measurement"
+    },
+    "mode": {
+     "datainfo": {
+      "members": {
+       "continous_run": 0,
+       "single_run": 1
+      },
+      "type": "enum"
+     },
+     "description": "running mode of uGC",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "CLEANING": 302,
+         "ERROR": 400,
+         "FLUSHING": 301,
+         "IDLE": 100,
+         "INITIALIZING": 320,
+         "RUNNING": 303,
+         "STABILIZING": 380,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop uGC measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "%"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "ESTD concentration of all peaks in gas chromatograph for channels 1-4",
+     "readonly": true
+    }
+   },
+   "description": "Gas chromatograph simulator module",
+   "features": [],
+   "group": "gas_chromatograph",
+   "implementation": "nodebook.modules.micro_gas_chromatograph.sim.uGC_agilent",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  },
+  "pressure_inlet": {
+   "_origin": {
+    "equipment_id": "sim_reactor_cell",
+    "module": "pressure_inlet"
+   },
+   "accessibles": {
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "Pressure inlet/outlet at reactor cell",
+     "readonly": true
+    }
+   },
+   "description": "A simulated Pressure Sensor ",
+   "features": [],
+   "group": "press_sens",
+   "implementation": "nodebook.modules.pressure_sensor.sim.Pressure_sensor",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "pressure_outlet": {
+   "_origin": {
+    "equipment_id": "sim_reactor_cell",
+    "module": "pressure_outlet"
+   },
+   "accessibles": {
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "bar"
+     },
+     "description": "Pressure inlet/outlet at reactor cell",
+     "readonly": true
+    }
+   },
+   "description": "A simulated Pressure Sensor ",
+   "features": [],
+   "group": "press_sens",
+   "implementation": "nodebook.modules.pressure_sensor.sim.Pressure_sensor",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "temperature_reg": {
+   "_origin": {
+    "equipment_id": "sim_reactor_cell",
+    "module": "temperature_reg"
+   },
+   "accessibles": {
+    "_D_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Derivative const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_I_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Integral const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_P_value": {
+     "datainfo": {
+      "max": 20000.0,
+      "min": 0.0,
+      "type": "double"
+     },
+     "description": "Proportional const for controller",
+     "group": "control parameter",
+     "readonly": false
+    },
+    "_factory_reset": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "reset to values from config / default values"
+    },
+    "_forward_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Forward calibration polynomial coefficients for target Parameter",
+     "readonly": false
+    },
+    "_inverse_calib_coeff": {
+     "datainfo": {
+      "maxlen": 5,
+      "members": {
+       "max": 100000.0,
+       "min": -1000000.0,
+       "type": "double"
+      },
+      "minlen": 2,
+      "type": "array"
+     },
+     "description": "Inverse calibration polynomial coefficients for value Parameter",
+     "readonly": false
+    },
+    "_target_calibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "calibrated target that is written to the hardware",
+     "readonly": true
+    },
+    "_tolerance": {
+     "datainfo": {
+      "max": 100.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Temperature range for stability checking",
+     "readonly": false
+    },
+    "_value_uncalibrated": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "type": "double"
+     },
+     "description": "uncalibrated readback directly from the hardware",
+     "readonly": true
+    },
+    "ramp": {
+     "datainfo": {
+      "max": 1000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C/min"
+     },
+     "description": "desired ramp speed for the heater temperature (0: no ramp)",
+     "readonly": false
+    },
+    "setpoint": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "setpoint of temperature controller at reactor cell",
+     "readonly": true
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Stop ramping: the current setpoint becomes the new target"
+    },
+    "target": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "desired heater temperature at reactor cell",
+     "readonly": false
+    },
+    "target_limits": {
+     "datainfo": {
+      "members": [
+       {
+        "max": 5000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "°C"
+       },
+       {
+        "max": 5000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "°C"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "limits for the target",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Heater temperature at reactor cell",
+     "readonly": true
+    }
+   },
+   "description": "A simulated temperature controller ",
+   "features": [],
+   "group": "temp control",
+   "implementation": "nodebook.modules.temperature_controller.sim.TemperatureController",
+   "interface_classes": [
+    "_Calibratable",
+    "Drivable"
+   ]
+  },
+  "temperature_sam": {
+   "_origin": {
+    "equipment_id": "sim_reactor_cell",
+    "module": "temperature_sam"
+   },
+   "accessibles": {
+    "_heat_flux": {
+     "datainfo": {
+      "max": 20.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "1/s"
+     },
+     "description": "heat exchange rate between heater and sample (inverse time constant)",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 5000.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Temperature at the sample position",
+     "readonly": true
+    }
+   },
+   "description": "A simulated Temperature Sensor ",
+   "features": [],
+   "group": "temp_sens",
+   "implementation": "nodebook.modules.temperature_sensor.sim.TemperatureSensor",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "valve_controller": {
+   "_origin": {
+    "equipment_id": "sim_gas_dosing",
+    "module": "valve_controller"
+   },
+   "accessibles": {
+    "_domains_to_extract": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "members": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "type": "tuple"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "Domains to extract from the CSV file",
+     "readonly": true
+    },
+    "_host": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "IP address of the Festo valve controller",
+     "readonly": true
+    },
+    "_port": {
+     "datainfo": {
+      "max": 65535,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Port number of the Festo valve controller",
+     "readonly": true
+    },
+    "_terminal_values": {
+     "datainfo": {
+      "members": {
+       "Terminal_0": {
+        "maxlen": 8,
+        "members": {
+         "max": 1,
+         "min": 0,
+         "type": "int"
+        },
+        "minlen": 8,
+        "type": "array"
+       },
+       "Terminal_1": {
+        "maxlen": 8,
+        "members": {
+         "max": 1,
+         "min": 0,
+         "type": "int"
+        },
+        "minlen": 8,
+        "type": "array"
+       },
+       "Terminal_2": {
+        "maxlen": 8,
+        "members": {
+         "max": 1,
+         "min": 0,
+         "type": "int"
+        },
+        "minlen": 8,
+        "type": "array"
+       },
+       "Terminal_3": {
+        "maxlen": 8,
+        "members": {
+         "max": 1,
+         "min": 0,
+         "type": "int"
+        },
+        "minlen": 8,
+        "type": "array"
+       },
+       "Terminal_4": {
+        "maxlen": 8,
+        "members": {
+         "max": 1,
+         "min": 0,
+         "type": "int"
+        },
+        "minlen": 8,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Terminal values for each valve block",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "Switch1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch4": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch5": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch6": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_4": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V10_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V10_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V1_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V2_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V3_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V3_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V4_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V4_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V5_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V6_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V7_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V7_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V8_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V8_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "desired status of each valve and switch",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "Switch1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch4": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch5": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "Switch6": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V0_4": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V10_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V10_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V1_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V2_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V3_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V3_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V4_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V4_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V5_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V6_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V7_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V7_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V8_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V8_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_1": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_2": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       },
+       "V9_3": {
+        "members": {
+         "closed": 0,
+         "open": 1
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "status of each valve and switch",
+     "readonly": true
+    }
+   },
+   "description": "simualted valve controller ",
+   "features": [],
+   "implementation": "nodebook.modules.valve_controller.sim.ValveController",
+   "interface_classes": [
+    "Drivable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/raw/main/schema/rockit.yaml"
+ ],
+ "systems": {
+  "backpress_contr1_system": {
+   "description": "simulated back pressure controller backpress_contr1",
+   "modules": {
+    "pressure": "backpress_contr1"
+   },
+   "system": "PressureController"
+  },
+  "backpress_contr2_system": {
+   "description": "simulated back pressure controller backpress_contr2",
+   "modules": {
+    "pressure": "backpress_contr2"
+   },
+   "system": "PressureController"
+  },
+  "ftir_system": {
+   "description": "simulated FTIR gas analyzer",
+   "modules": {
+    "concentration": "ftir_gas_concentration",
+    "spectrum": "ftir_specturm"
+   },
+   "system": "FTIRGasAnalyzer"
+  },
+  "gas_analysis": {
+   "description": "simulated gas analysis of the ROCK-IT setup",
+   "modules": {
+    "ftir": "ftir_system",
+    "gas_chromatograph": "micro_gas_chromatograph_system",
+    "mass_spectrometer": "mass_spec_system"
+   },
+   "system": "RockitGasAnalysis"
+  },
+  "gas_dosing": {
+   "description": "simulated gas dosing of the ROCK-IT setup",
+   "modules": {
+    "back_pressure_1": "backpress_contr1_system",
+    "back_pressure_2": "backpress_contr2_system",
+    "flow_calibrator": "gasflow_calibrator_system",
+    "mfc_1": "massflow_contr1_system",
+    "mfc_10": "massflow_contr10_system",
+    "mfc_2": "massflow_contr2_system",
+    "mfc_3": "massflow_contr3_system",
+    "mfc_4": "massflow_contr4_system",
+    "mfc_5": "massflow_contr5_system",
+    "mfc_6": "massflow_contr6_system",
+    "mfc_7": "massflow_contr7_system",
+    "mfc_8": "massflow_contr8_system",
+    "mfc_9": "massflow_contr9_system",
+    "valves": "valve_controller_system"
+   },
+   "system": "RockitGasDosing"
+  },
+  "gasflow_calibrator_system": {
+   "description": "simulated gas flow calibrator",
+   "modules": {
+    "flow": "gasflow_calibrator"
+   },
+   "system": "GasFlowCalibrator"
+  },
+  "hardware": {
+   "description": "simulated hardware of the ROCK-IT setup",
+   "modules": {
+    "gas_analysis": "gas_analysis",
+    "gas_dosing": "gas_dosing",
+    "reactor_cell": "reactor_cell"
+   },
+   "system": "RockitHardware"
+  },
+  "mass_spec_system": {
+   "description": "simulated mass spectrometer",
+   "modules": {
+    "spectrum": "mass_spec"
+   },
+   "system": "MassSpectrometer"
+  },
+  "massflow_contr10_system": {
+   "description": "simulated mass flow controller massflow_contr10",
+   "modules": {
+    "flow": "massflow_contr10"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr1_system": {
+   "description": "simulated mass flow controller massflow_contr1",
+   "modules": {
+    "flow": "massflow_contr1"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr2_system": {
+   "description": "simulated mass flow controller massflow_contr2",
+   "modules": {
+    "flow": "massflow_contr2"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr3_system": {
+   "description": "simulated mass flow controller massflow_contr3",
+   "modules": {
+    "flow": "massflow_contr3"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr4_system": {
+   "description": "simulated mass flow controller massflow_contr4",
+   "modules": {
+    "flow": "massflow_contr4"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr5_system": {
+   "description": "simulated mass flow controller massflow_contr5",
+   "modules": {
+    "flow": "massflow_contr5"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr6_system": {
+   "description": "simulated mass flow controller massflow_contr6",
+   "modules": {
+    "flow": "massflow_contr6"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr7_system": {
+   "description": "simulated mass flow controller massflow_contr7",
+   "modules": {
+    "flow": "massflow_contr7"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr8_system": {
+   "description": "simulated mass flow controller massflow_contr8",
+   "modules": {
+    "flow": "massflow_contr8"
+   },
+   "system": "MassFlowController"
+  },
+  "massflow_contr9_system": {
+   "description": "simulated mass flow controller massflow_contr9",
+   "modules": {
+    "flow": "massflow_contr9"
+   },
+   "system": "MassFlowController"
+  },
+  "micro_gas_chromatograph_system": {
+   "description": "simulated micro gas chromatograph",
+   "modules": {
+    "concentration": "micro_gas_chromatograph"
+   },
+   "system": "GasChromatograph"
+  },
+  "pressure_inlet_system": {
+   "description": "simulated inlet pressure",
+   "modules": {
+    "pressure": "pressure_inlet"
+   },
+   "system": "PressureSensor"
+  },
+  "pressure_outlet_system": {
+   "description": "simulated outlet pressure",
+   "modules": {
+    "pressure": "pressure_outlet"
+   },
+   "system": "PressureSensor"
+  },
+  "reactor_cell": {
+   "description": "simulated reactor cell",
+   "modules": {
+    "heating": "temperature_reg_system",
+    "inlet_pressure": "pressure_inlet_system",
+    "outlet_pressure": "pressure_outlet_system",
+    "sample_temperature": "temperature_sam_system"
+   },
+   "system": "ReactorCell"
+  },
+  "temperature_reg_system": {
+   "description": "simulated reactor cell heating",
+   "modules": {
+    "temperature": "temperature_reg"
+   },
+   "system": "TemperatureController"
+  },
+  "temperature_sam_system": {
+   "description": "simulated temperature at the sample",
+   "modules": {
+    "temperature": "temperature_sam"
+   },
+   "system": "TemperatureSensor"
+  },
+  "valve_controller_system": {
+   "description": "simulated valve terminal",
+   "modules": {
+    "valves": "valve_controller"
+   },
+   "system": "RockitValveManifold"
+  }
+ }
+}

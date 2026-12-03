@@ -1,0 +1,18 @@
+# Sim node descriptions
+
+The descriptions (`describe` replies, pretty-printed) of the simulated SEC
+nodes of the repositories whose systems `lib/` defines, with their `systems`
+property. `SecantSystems.ViewCase.load_node/1` reads them, so the views are
+tested against what the nodes declare, role paths resolved as the service
+resolves them.
+
+| Files | Repository | Commit |
+|---|---|---|
+| `nodebook_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/nodebook> | `394518b` (2026-12-01) |
+| `rockit_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it> | `ee441f3` (2026-12-01) |
+
+Each was captured by starting the sim node the way that repository's
+`test/test_secop_systems.py` does (with the device nodes it needs) and
+reading its description with frappy's `SecopClient`. To refresh them, run
+those repositories' sim nodes again and replace the files; the tests then
+show which views no longer match.

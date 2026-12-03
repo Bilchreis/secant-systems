@@ -1,0 +1,240 @@
+{
+ "description": "Simualted uGC for simulated gas chromatograhical measurement.",
+ "equipment_id": "sim_gas_analysis_gc",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "gas_chromatograph": {
+   "accessibles": {
+    "_column_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "column temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_injector_temperature": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "°C"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "injector temperature for channel 1-4",
+     "group": "method information",
+     "readonly": true
+    },
+    "_peak_area": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV.s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak area of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_height": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "10 nV"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "height of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_peak_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 100,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "peak identification list",
+     "readonly": true
+    },
+    "_peak_width": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "width of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_retention_time": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "s"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "retention_time of all named peaks at channel 1-4",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_run_number": {
+     "_signal_format": "HINTED_SIGNAL",
+     "datainfo": {
+      "max": 500000,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "current run number of measurement",
+     "group": "peak info",
+     "readonly": true
+    },
+    "_slave_address": {
+     "datainfo": {
+      "max": 247,
+      "min": 1,
+      "type": "int"
+     },
+     "description": "Modbus slave address",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start uGC measurement"
+    },
+    "mode": {
+     "datainfo": {
+      "members": {
+       "continous_run": 0,
+       "single_run": 1
+      },
+      "type": "enum"
+     },
+     "description": "running mode of uGC",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "CLEANING": 302,
+         "ERROR": 400,
+         "FLUSHING": 301,
+         "IDLE": 100,
+         "INITIALIZING": 320,
+         "RUNNING": 303,
+         "STABILIZING": 380,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop uGC measurement"
+    },
+    "value": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "max": 10000.0,
+       "min": -10000.0,
+       "type": "double",
+       "unit": "%"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "ESTD concentration of all peaks in gas chromatograph for channels 1-4",
+     "readonly": true
+    }
+   },
+   "description": "Gas chromatograph simulator module",
+   "features": [],
+   "implementation": "nodebook.modules.micro_gas_chromatograph.sim.uGC_agilent",
+   "interface_classes": [
+    "Acquisition",
+    "Readable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "gas_chromatograph_system": {
+   "description": "simulated micro gas chromatograph",
+   "modules": {
+    "concentration": "gas_chromatograph"
+   },
+   "system": "GasChromatograph"
+  }
+ }
+}

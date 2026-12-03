@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="SECant systems v0.1.0">
+
+
+    <title>SecantSystems.ViewCase — SECant systems v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-5A815C76.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
+SECant systems
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of SECant systems</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">SecantSystems.<wbr />ViewCase</span> 
+      <small class="app-vsn" translate="no">(SECant systems v0.1.0)</small>
+
+    </h1>
+
+<a href="SecantSystems.ViewCase.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+
+      <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Tests for system views: match a view against sample modules the way the
+service does, and render its body, live or historical, without a node or a
+database.</p><pre><code class="makeup elixir" translate="no"><span class="kn">use</span><span class="w"> </span><span class="nc">SecantSystems.ViewCase</span><span class="w">
+
+</span><span class="na">@modules</span><span class="w"> </span><span class="p" data-group-id="group-1">%{</span><span class="w">
+  </span><span class="s">&quot;current&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w">
+    </span><span class="n">module</span><span class="p" data-group-id="group-2">(</span><span class="s">&quot;magcur&quot;</span><span class="p">,</span><span class="w">
+      </span><span class="ss">parameters</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">%{</span><span class="w">
+        </span><span class="s">&quot;value&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">double</span><span class="p" data-group-id="group-4">(</span><span class="ss">unit</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;A&quot;</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;target&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">double</span><span class="p" data-group-id="group-5">(</span><span class="ss">unit</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;A&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">readonly</span><span class="p">:</span><span class="w"> </span><span class="no">false</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;status&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">status</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="w">
+      </span><span class="p" data-group-id="group-3">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">commands</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-7">[</span><span class="s">&quot;stop&quot;</span><span class="p" data-group-id="group-7">]</span><span class="w">
+    </span><span class="p" data-group-id="group-2">)</span><span class="w">
+</span><span class="p" data-group-id="group-1">}</span><span class="w">
+
+</span><span class="n">test</span><span class="w"> </span><span class="s">&quot;shows the current&quot;</span><span class="w"> </span><span class="k" data-group-id="group-8">do</span><span class="w">
+  </span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">render_view</span><span class="p" data-group-id="group-9">(</span><span class="nc">HZB.Systems.PowerSupply</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="na">@modules</span><span class="p">,</span><span class="w"> </span><span class="ss">values</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-10">%{</span><span class="p" data-group-id="group-11">{</span><span class="s">&quot;current&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;value&quot;</span><span class="p" data-group-id="group-11">}</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="mf">1.5</span><span class="p" data-group-id="group-10">}</span><span class="p" data-group-id="group-9">)</span><span class="w">
+  </span><span class="n">assert</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="o">=~</span><span class="w"> </span><span class="s">&quot;1.5 A&quot;</span><span class="w">
+</span><span class="k" data-group-id="group-8">end</span></code></pre><p>A module is keyed by its role path (<code class="inline">&quot;current&quot;</code>, <code class="inline">&quot;mfc_1.flow&quot;</code>). Values
+are keyed by <code class="inline">{role_path, parameter}</code> and given as plain values (a status
+as <code class="inline">[code, text]</code>), as <code class="inline">{:error, class, message}</code> for an error report, or
+as <code class="inline">{:error, class, message, value}</code> for an error after a reading.</p><h2 id="module-against-a-node-description" class="section-heading"><a href="#module-against-a-node-description" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Against a node description</span></h2><p><a href="#load_node/1"><code class="inline">load_node/1</code></a> reads a node description (<code class="inline">test/fixtures/nodes/</code>), with its
+<code class="inline">systems</code> property. <a href="#match_node_view/2"><code class="inline">match_node_view/2</code></a>, <a href="#node_context/3"><code class="inline">node_context/3</code></a> and
+<a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> then pick the definition of a system entry from
+<a href="#definitions/0"><code class="inline">definitions/0</code></a> and resolve its role paths with the service's own
+<a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantService.Systems.html#resolve/3"><code class="inline">SecantService.Systems.resolve/3</code></a>, subsystems included, so the test sees
+the modules a real node binds:</p><pre><code class="makeup elixir" translate="no"><span class="n">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">load_node</span><span class="p" data-group-id="group-1">(</span><span class="s">&quot;rockit_reactor_cell&quot;</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">render_node_view</span><span class="p" data-group-id="group-2">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;reactor_cell_system&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">values</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">%{</span><span class="n">...</span><span class="p" data-group-id="group-3">}</span><span class="p" data-group-id="group-2">)</span></code></pre><h2 id="module-where-this-differs-from-the-service" class="section-heading"><a href="#module-where-this-differs-from-the-service" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Where this differs from the service</span></h2><p>With sample modules (<a href="#render_view/4"><code class="inline">render_view/4</code></a>), role paths are plain keys, so a
+path into a subsystem is only as right as the test that names it; prefer
+a node description where there is one. The plot of a role comes from the
+view's own definition, or for a subsystem path from the definition given in
+the <code class="inline">subsystems</code> option (from <a href="#definitions/0"><code class="inline">definitions/0</code></a> with a node). A view that
+matches here can still fail to load in the service; <code class="inline">check_systems</code> is the
+final check.</p>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#array_of/2" data-no-tooltip="" translate="no">array_of(members, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>An array datainfo of <code class="inline">members</code>; <code class="inline">minlen</code>, <code class="inline">maxlen</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#bool/1" data-no-tooltip="" translate="no">bool(opts \\ [])</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#definitions/0" data-no-tooltip="" translate="no">definitions()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The system definitions in <code class="inline">lib/</code>, as the service would find them in its
+definitions directory.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#double/1" data-no-tooltip="" translate="no">double(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A double datainfo; <code class="inline">readonly: false</code> makes it writable. Other options go into the datainfo (<code class="inline">unit</code>, <code class="inline">min</code>, <code class="inline">max</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#enum/2" data-no-tooltip="" translate="no">enum(members, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>An enum datainfo from <code class="inline">%{&quot;name&quot; =&gt; code}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#int/1" data-no-tooltip="" translate="no">int(opts \\ [])</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#load_node/1" data-no-tooltip="" translate="no">load_node(name)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The node described in <code class="inline">test/fixtures/nodes/&lt;name&gt;.json</code>, as the service
+holds it: its modules and its <code class="inline">systems</code> property.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#match_node_view/2" data-no-tooltip="" translate="no">match_node_view(node, local_name)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The view match of the system entry <code class="inline">local_name</code> of <code class="inline">node</code> (<a href="#load_node/1"><code class="inline">load_node/1</code></a>):
+<code class="inline">{:ok, definition, match}</code>, or <code class="inline">{:error, reason}</code> when no definition in
+<a href="#definitions/0"><code class="inline">definitions/0</code></a> gives a view for its system and version, or the view does
+not match.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#match_view/3" data-no-tooltip="" translate="no">match_view(definition, version, modules)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The view <code class="inline">definition</code> gives for <code class="inline">version</code>, matched against <code class="inline">modules</code> like
+the service matches a node: <code class="inline">{:ok, match}</code> with the reads and commands the
+context gets, or <code class="inline">{:error, reason}</code>: <code class="inline">:version_not_handled</code> (not in
+<code class="inline">versions/0</code>), <code class="inline">:no_view</code> (no <code class="inline">view/1</code>, or nil for the version), or a list
+of missing required roles and parameters.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#module/2" data-no-tooltip="" translate="no">module(name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A sample module. <code class="inline">parameters</code> maps names to datainfo (see <a href="#double/1"><code class="inline">double/1</code></a> and
+friends); <code class="inline">commands</code> is a list of names, or a map of names to the argument's
+datainfo (nil for none).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#node_context/3" data-no-tooltip="" translate="no">node_context(node, local_name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The context <a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> renders with; options as for
+<a href="#render_view/4"><code class="inline">render_view/4</code></a>, without <code class="inline">subsystems</code> (found on the node).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#node_from_description/1" data-no-tooltip="" translate="no">node_from_description(description)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A node from a decoded SECoP description (string keys).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_node_view/3" data-no-tooltip="" translate="no">render_node_view(node, local_name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Renders the view of the system entry <code class="inline">local_name</code> of <code class="inline">node</code> and returns the
+HTML; fails the test when it does not match. Options as for <a href="#render_view/4"><code class="inline">render_view/4</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_view/4" data-no-tooltip="" translate="no">render_view(definition, version, modules, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Renders the view body of <code class="inline">definition</code> for <code class="inline">version</code> against <code class="inline">modules</code> and
+returns the HTML. Fails the test when the view does not match.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#status/1" data-no-tooltip="" translate="no">status(extra \\ %{})</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The standard SECoP status datainfo (IDLE, WARN, BUSY, ERROR and more).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#string/1" data-no-tooltip="" translate="no">string(opts \\ [])</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#struct_of/2" data-no-tooltip="" translate="no">struct_of(members, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A struct datainfo from <code class="inline">%{&quot;member&quot; =&gt; datainfo}</code>; <code class="inline">optional: [names]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#view_context/4" data-no-tooltip="" translate="no">view_context(definition, version, modules, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The <a href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html"><code class="inline">SecantServiceWeb.SystemView.Context</code></a> <a href="#render_view/4"><code class="inline">render_view/4</code></a> renders with.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#without_role/3" data-no-tooltip="" translate="no">without_role(node, local_name, role)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">node</code> without the role <code class="inline">role</code> of its system entry <code class="inline">local_name</code>, as a node
+without that optional part declares it.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="array_of/2">
+
+    <span id="array_of/1"></span>
+
+  <div class="detail-header">
+    <a href="#array_of/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">array_of(members, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>An array datainfo of <code class="inline">members</code>; <code class="inline">minlen</code>, <code class="inline">maxlen</code>.</p>
+  </section>
+</section>
+<section class="detail" id="bool/1">
+
+    <span id="bool/0"></span>
+
+  <div class="detail-header">
+    <a href="#bool/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">bool(opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="definitions/0">
+
+  <div class="detail-header">
+    <a href="#definitions/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">definitions()</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The system definitions in <code class="inline">lib/</code>, as the service would find them in its
+definitions directory.</p>
+  </section>
+</section>
+<section class="detail" id="double/1">
+
+    <span id="double/0"></span>
+
+  <div class="detail-header">
+    <a href="#double/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">double(opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A double datainfo; <code class="inline">readonly: false</code> makes it writable. Other options go into the datainfo (<code class="inline">unit</code>, <code class="inline">min</code>, <code class="inline">max</code>).</p>
+  </section>
+</section>
+<section class="detail" id="enum/2">
+
+    <span id="enum/1"></span>
+
+  <div class="detail-header">
+    <a href="#enum/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum(members, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>An enum datainfo from <code class="inline">%{&quot;name&quot; =&gt; code}</code>.</p>
+  </section>
+</section>
+<section class="detail" id="int/1">
+
+    <span id="int/0"></span>
+
+  <div class="detail-header">
+    <a href="#int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">int(opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="load_node/1">
+
+  <div class="detail-header">
+    <a href="#load_node/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">load_node(name)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The node described in <code class="inline">test/fixtures/nodes/&lt;name&gt;.json</code>, as the service
+holds it: its modules and its <code class="inline">systems</code> property.</p>
+  </section>
+</section>
+<section class="detail" id="match_node_view/2">
+
+  <div class="detail-header">
+    <a href="#match_node_view/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">match_node_view(node, local_name)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The view match of the system entry <code class="inline">local_name</code> of <code class="inline">node</code> (<a href="#load_node/1"><code class="inline">load_node/1</code></a>):
+<code class="inline">{:ok, definition, match}</code>, or <code class="inline">{:error, reason}</code> when no definition in
+<a href="#definitions/0"><code class="inline">definitions/0</code></a> gives a view for its system and version, or the view does
+not match.</p>
+  </section>
+</section>
+<section class="detail" id="match_view/3">
+
+  <div class="detail-header">
+    <a href="#match_view/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">match_view(definition, version, modules)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The view <code class="inline">definition</code> gives for <code class="inline">version</code>, matched against <code class="inline">modules</code> like
+the service matches a node: <code class="inline">{:ok, match}</code> with the reads and commands the
+context gets, or <code class="inline">{:error, reason}</code>: <code class="inline">:version_not_handled</code> (not in
+<code class="inline">versions/0</code>), <code class="inline">:no_view</code> (no <code class="inline">view/1</code>, or nil for the version), or a list
+of missing required roles and parameters.</p>
+  </section>
+</section>
+<section class="detail" id="module/2">
+
+    <span id="module/1"></span>
+
+  <div class="detail-header">
+    <a href="#module/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">module(name, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A sample module. <code class="inline">parameters</code> maps names to datainfo (see <a href="#double/1"><code class="inline">double/1</code></a> and
+friends); <code class="inline">commands</code> is a list of names, or a map of names to the argument's
+datainfo (nil for none).</p>
+  </section>
+</section>
+<section class="detail" id="node_context/3">
+
+    <span id="node_context/2"></span>
+
+  <div class="detail-header">
+    <a href="#node_context/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_context(node, local_name, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L309" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The context <a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> renders with; options as for
+<a href="#render_view/4"><code class="inline">render_view/4</code></a>, without <code class="inline">subsystems</code> (found on the node).</p>
+  </section>
+</section>
+<section class="detail" id="node_from_description/1">
+
+  <div class="detail-header">
+    <a href="#node_from_description/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_from_description(description)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L221" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A node from a decoded SECoP description (string keys).</p>
+  </section>
+</section>
+<section class="detail" id="render_node_view/3">
+
+    <span id="render_node_view/2"></span>
+
+  <div class="detail-header">
+    <a href="#render_node_view/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_node_view(node, local_name, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Renders the view of the system entry <code class="inline">local_name</code> of <code class="inline">node</code> and returns the
+HTML; fails the test when it does not match. Options as for <a href="#render_view/4"><code class="inline">render_view/4</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="render_view/4">
+
+    <span id="render_view/3"></span>
+
+  <div class="detail-header">
+    <a href="#render_view/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_view(definition, version, modules, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L412" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Renders the view body of <code class="inline">definition</code> for <code class="inline">version</code> against <code class="inline">modules</code> and
+returns the HTML. Fails the test when the view does not match.</p><p>Options:</p><ul><li><code class="inline">values</code>: <code class="inline">%{{role_path, parameter} =&gt; value}</code>;</li><li><code class="inline">mode</code>: <code class="inline">:live</code> (default) or <code class="inline">:historical</code>;</li><li><code class="inline">at</code>: the time shown in a historical view (Unix ms);</li><li><code class="inline">writable?</code>: whether writes can be sent (default: true when live);</li><li><code class="inline">system</code>: the system name shown (default: the definition's);</li><li><code class="inline">subsystems</code>: <code class="inline">%{role_path =&gt; {definition, version}}</code>, the definitions
+of the subsystems that role paths lead into, for their role plots;</li><li><code class="inline">plots</code>: <code class="inline">%{role_path =&gt; plot}</code>, overriding the role plots.</li></ul>
+  </section>
+</section>
+<section class="detail" id="status/1">
+
+    <span id="status/0"></span>
+
+  <div class="detail-header">
+    <a href="#status/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">status(extra \\ %{})</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The standard SECoP status datainfo (IDLE, WARN, BUSY, ERROR and more).</p>
+  </section>
+</section>
+<section class="detail" id="string/1">
+
+    <span id="string/0"></span>
+
+  <div class="detail-header">
+    <a href="#string/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">string(opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="struct_of/2">
+
+    <span id="struct_of/1"></span>
+
+  <div class="detail-header">
+    <a href="#struct_of/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct_of(members, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A struct datainfo from <code class="inline">%{&quot;member&quot; =&gt; datainfo}</code>; <code class="inline">optional: [names]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="view_context/4">
+
+    <span id="view_context/3"></span>
+
+  <div class="detail-header">
+    <a href="#view_context/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">view_context(definition, version, modules, opts \\ [])</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L419" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The <a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html"><code class="inline">SecantServiceWeb.SystemView.Context</code></a> <a href="#render_view/4"><code class="inline">render_view/4</code></a> renders with.</p>
+  </section>
+</section>
+<section class="detail" id="without_role/3">
+
+  <div class="detail-header">
+    <a href="#without_role/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">without_role(node, local_name, role)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p><code class="inline">node</code> without the role <code class="inline">role</code> of its system entry <code class="inline">local_name</code>, as a node
+without that optional part declares it.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="SECant systems.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>
