@@ -121,7 +121,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         dashed: @dashed,
         flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
         connections: connections(assigns.sys, roles.valves),
-        routes: routes(assigns.sys, roles.valves)
+        routes: routes(assigns.sys, roles.valves),
+        open_sides: open_sides(assigns.sys, roles.valves)
       )
 
     ~H"""
@@ -213,9 +214,15 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
             stroke="currentColor"
           />
           <path
+            :for={side <- [:left, :up, :down]}
             :if={kind == :way3}
-            d={three_way_path(x, y)}
-            fill="var(--color-base-100)"
+            d={triangle(x, y, side)}
+            fill={
+              if(side in Map.get(@open_sides, name, []),
+                do: "var(--color-st-idle)",
+                else: "var(--color-base-100)"
+              )
+            }
             stroke="currentColor"
           />
           <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
@@ -407,10 +414,24 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   defp valve_label(x, y, :v), do: [x: x + 20, y: y + 5]
 
   # three triangles meeting at the centre: left, up and down
-  defp three_way_path(x, y) do
-    "M#{x} #{y} L#{x - 26} #{y - 14} V#{y + 14} Z " <>
-      "M#{x} #{y} L#{x - 14} #{y - 26} H#{x + 14} Z " <>
-      "M#{x} #{y} L#{x - 14} #{y + 26} H#{x + 14} Z"
+  # one triangle of a three-way switch, its tip at the centre
+  defp triangle(x, y, :left), do: "M#{x} #{y} L#{x - 26} #{y - 14} V#{y + 14} Z"
+  defp triangle(x, y, :up), do: "M#{x} #{y} L#{x - 14} #{y - 26} H#{x + 14} Z"
+  defp triangle(x, y, :down), do: "M#{x} #{y} L#{x - 14} #{y + 26} H#{x + 14} Z"
+
+  # the sides of each switch on its current route (value): the triangles of
+  # a three-way switch filled like an open valve
+  defp open_sides(sys, valves_role) do
+    Map.new(Piping.switches(), fn {name, _} ->
+      position = Piping.position(View.current(sys, valves_role, "value", name))
+
+      sides =
+        if position,
+          do: Enum.flat_map(Piping.connections(name, position), &Tuple.to_list/1),
+          else: []
+
+      {name, sides}
+    end)
   end
 
   defp label("Switch" <> n), do: "Switch " <> n

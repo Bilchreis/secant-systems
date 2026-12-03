@@ -134,6 +134,23 @@ defmodule HZB.Systems.RockitTest do
       assert routed =~ "Through the reactor"
     end
 
+    test "a three-way switch fills the triangles of its current route" do
+      html =
+        render_node_view(load_node("rockit_hardware"), "hardware",
+          values: %{{"gas_dosing.valves.valves", "value"} => %{"Switch1" => 1}}
+        )
+
+      green =
+        html
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s|svg path[fill="var(--color-st-idle)"]|)
+        |> Enum.map(&LazyHTML.attribute(&1, "d"))
+        |> List.flatten()
+
+      # Switch 1 at 1: gas supply 2 (left) down to switch 2; Switch 6 unknown
+      assert green == ["M657 500 L631 486 V514 Z", "M657 500 L643 526 H671 Z"]
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 
