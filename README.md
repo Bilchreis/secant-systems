@@ -8,6 +8,11 @@ Each definition tells the service what to do with one SECoP system schema
 dashboard cards and plots per role, and a live and historical view of the
 whole system.
 
+Documentation: <https://bilchreis.github.io/secant-systems/>, with the
+[Writing systems](https://bilchreis.github.io/secant-systems/writing-systems.html)
+guide and the API reference of the definitions here and of the test helpers
+(`mix docs` builds it locally into `doc/`).
+
 How definitions and views are written is documented in secant-service:
 
 - [System definitions](https://github.com/Bilchreis/secant-service/blob/main/guides/system-definitions.md)
