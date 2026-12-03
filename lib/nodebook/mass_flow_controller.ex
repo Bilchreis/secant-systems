@@ -2,6 +2,8 @@ defmodule HZB.Systems.MassFlowController do
   @moduledoc """
   nodebook's `MassFlowController:0`: one regulated gas flow (`flow`), with
   its gas (`_gastype`, selected by `_gastype_select`) and control valve.
+  The role (`HZB.Systems.MassFlowController.Flow`) gives the flow module a
+  dashboard card with its gas and a plot with the valve opening.
 
   Besides the system's own view, `row/1` shows one controller as a table row,
   for systems of systems with many of them (`RockitGasDosing`).
@@ -16,7 +18,7 @@ defmodule HZB.Systems.MassFlowController do
 
   def system, do: "MassFlowController"
   def versions, do: [0]
-  def roles(0), do: %{}
+  def roles(0), do: %{"flow" => HZB.Systems.MassFlowController.Flow}
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel and the row read and run, under the subsystem role path `at`."

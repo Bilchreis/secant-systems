@@ -95,6 +95,26 @@ defmodule HZB.Systems.RockitHardware.Piping do
   @doc "The port pairs `switch` connects in `state` (0 or 1)."
   def connections(switch, state), do: get_in(@connections, [switch, state]) || []
 
+  # what each position routes where, in words (Operation Modes_V2.csv)
+  @routes %{
+    "Switch1" => {"Gas supply 2 joins gas supply 1", "Gas supply 2 on its own to switch 2"},
+    "Switch2" => {"GS1 → reactor, GS2 → exhaust", "GS1 → exhaust, GS2 → reactor"},
+    "Switch3" => {"Bypassing the reactor", "Through the reactor"},
+    "Switch4" =>
+      {"Loop to reactor, MS dilution to V0_2", "MS dilution purges reactor, loop to V0_2"},
+    "Switch5" => {"Straight on", "Through the flow calibrator"},
+    "Switch6" => {"To pump and ambient exhaust", "To the FTIR"}
+  }
+
+  @doc "What `switch` routes where in `state` (0 or 1), in words; nil for an unknown state."
+  def route(switch, state) when state in [0, 1],
+    do: @routes |> Map.fetch!(switch) |> elem(state)
+
+  def route(_switch, _state), do: nil
+
+  @doc "The position (0 or 1) of a switch reading, nil when unknown."
+  def position(reading), do: state(reading)
+
   @doc "The position of a switch port in the drawing."
   def port(switch, side) do
     {x, y, _} = Map.fetch!(@switches, switch)

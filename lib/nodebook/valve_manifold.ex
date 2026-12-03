@@ -37,12 +37,18 @@ defmodule HZB.Systems.ValveManifold do
 
   attr :groups, :list,
     default: nil,
-    doc: "`[{heading, valve names}]` in order; default: all of `target`, ungrouped"
+    doc: """
+    `[{heading, valve names}]` in order, or `{heading, names, route}` for a group
+    of routing valves (switches): `route.(name, position)` names what the
+    position (0, 1 or nil) routes where. Default: all of `target`, ungrouped.
+    """
 
   @doc """
   The valves at `at` as one section. Each valve shows its actual state as a
   dot (the colour of `value`: open like an idle status, closed neutral) and
-  a switch for its requested state (`target`), which writes it.
+  a switch for its requested state (`target`), which writes it. A routing
+  valve is not open or closed: it shows the route of its current position
+  (`value`) in words instead, beside its switch.
   """
   def panel(assigns) do
     role = View.role(assigns.at, "valves")
@@ -52,7 +58,13 @@ defmodule HZB.Systems.ValveManifold do
       |> assign(:role, role)
       |> assign(
         :groups,
-        assigns.groups || [{nil, View.struct_members(assigns.sys, role, "target")}]
+        Enum.map(
+          assigns.groups || [{nil, View.struct_members(assigns.sys, role, "target")}],
+          fn
+            {heading, names} -> {heading, names, nil}
+            {heading, names, route} -> {heading, names, route}
+          end
+        )
       )
 
     ~H"""
@@ -61,11 +73,27 @@ defmodule HZB.Systems.ValveManifold do
         <.status sys={@sys} role={@role} />
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
-      <div :for={{heading, names} <- @groups} class="flex flex-col gap-1">
+      <div :for={{heading, names, route} <- @groups} class="flex flex-col gap-1">
         <h4 :if={heading} class="text-xs uppercase tracking-wide opacity-70">{heading}</h4>
         <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
           <div
             :for={name <- names}
+            :if={route}
+            class="flex items-center gap-2 rounded-box border px-2 py-1 text-sm min-w-0"
+          >
+            <span class="font-semibold">{name}</span>
+            <.sv_toggle
+              sys={@sys}
+              role={@role}
+              param="target"
+              path={name}
+              label={route.(name, View.current(@sys, @role, "value", name))}
+              class="min-w-0 truncate"
+            />
+          </div>
+          <div
+            :for={name <- names}
+            :if={!route}
             class="flex items-center justify-between gap-2 rounded-box border px-2 py-1 text-sm"
           >
             <span class="flex items-center gap-2 font-semibold">

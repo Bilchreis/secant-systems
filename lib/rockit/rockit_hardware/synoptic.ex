@@ -7,7 +7,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   (2000 × 870).
 
   Valves and switches are `sv_svg_state` groups on the valve terminal's
-  `target`: they show the requested state and a click switches it. The pipe
+  `target`: a valve shows its requested state and a click switches it. A
+  switch does not open or close but routes: it is drawn neutral, with the
+  ports its current position connects drawn solid and those of its other
+  position faint; its tooltip names the route, and a click switches it. The pipe
   sections carrying flow (`HZB.Systems.RockitHardware.Piping`, from the
   terminal's `value` and the MFC flows) are drawn thick and coloured, and
   each switch shows the ports it connects now. Device
@@ -117,7 +120,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
         dashed: @dashed,
         flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
-        connections: connections(assigns.sys, roles.valves)
+        connections: connections(assigns.sys, roles.valves),
+        routes: routes(assigns.sys, roles.valves)
       )
 
     ~H"""
@@ -197,19 +201,34 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           path={name}
           key="drawing"
         >
-          <title>{name}: {purpose}</title>
-          <circle :if={kind == :way4} cx={x} cy={y} r="25" class="sv-shape" stroke="currentColor" />
-          <path :if={kind == :way3} d={three_way_path(x, y)} class="sv-shape" stroke="currentColor" />
+          <title>
+            {label(name)} ({purpose}): {@routes[name] || "position unknown"}. Click to switch.
+          </title>
+          <circle
+            :if={kind == :way4}
+            cx={x}
+            cy={y}
+            r="25"
+            fill="var(--color-base-100)"
+            stroke="currentColor"
+          />
+          <path
+            :if={kind == :way3}
+            d={three_way_path(x, y)}
+            fill="var(--color-base-100)"
+            stroke="currentColor"
+          />
           <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
         </.sv_svg_state>
 
-        <%!-- what each switch connects now (its value) --%>
+        <%!-- the switches route: what each connects now (its value), and,
+             faint, what its other position would connect --%>
         <path
-          :for={{name, pair, d} <- @connections}
+          :for={{name, pair, d, active?} <- @connections}
           d={d}
           fill="none"
           pointer-events="none"
-          {pipe_style(MapSet.member?(@flow, {:switch, name, pair}), false)}
+          {switch_style(active?, MapSet.member?(@flow, {:switch, name, pair}))}
         />
 
         <%!-- the MFCs --%>
@@ -345,18 +364,38 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   defp dash(true), do: "6 4"
   defp dash(false), do: nil
 
-  # the port pairs each switch connects in its current state (value), as
-  # curves through its centre
+  # the port pairs of both positions of each switch, as curves through its
+  # centre, marked active for its current position (value); with the
+  # position unknown, none is active
   defp connections(sys, valves_role) do
     for {name, {x, y, _}} <- Piping.switches(),
-        state = View.current(sys, valves_role, "value", name),
-        state in [0, 1],
+        position = Piping.position(View.current(sys, valves_role, "value", name)),
+        state <- [0, 1],
         {a, b} = pair <- Piping.connections(name, state) do
       {ax, ay} = Piping.port(name, a)
       {bx, by} = Piping.port(name, b)
-      {name, pair, "M#{ax} #{ay} Q#{x} #{y} #{bx} #{by}"}
+      {name, pair, "M#{ax} #{ay} Q#{x} #{y} #{bx} #{by}", state == position}
     end
+    # the inactive routes first, so the active ones are drawn over them
+    |> Enum.sort_by(&elem(&1, 3))
   end
+
+  # what each switch routes now, in words
+  defp routes(sys, valves_role) do
+    Map.new(Piping.switches(), fn {name, _} ->
+      {name, Piping.route(name, Piping.position(View.current(sys, valves_role, "value", name)))}
+    end)
+  end
+
+  defp switch_style(true, flow?), do: pipe_style(flow?, false)
+
+  defp switch_style(false, _flow?),
+    do: [
+      stroke: "currentColor",
+      "stroke-width": "1.5",
+      "stroke-dasharray": "3 3",
+      opacity: "0.35"
+    ]
 
   defp valve_path(x, y, :h),
     do: "M#{x - 27} #{y - 14} L#{x + 27} #{y + 14} V#{y - 14} L#{x - 27} #{y + 14} Z"

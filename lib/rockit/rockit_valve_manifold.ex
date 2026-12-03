@@ -8,6 +8,7 @@ defmodule HZB.Systems.RockitValveManifold do
   use Phoenix.Component
 
   alias HZB.Systems.{ValveManifold, View}
+  alias HZB.Systems.RockitHardware.Piping
 
   @valves ~w(V0_1 V0_2 V0_3 V0_4 V1_1 V2_1 V3_1 V3_2 V4_1 V4_2 V5_1 V6_1 V7_1 V7_2
              V8_1 V8_2 V9_1 V9_2 V9_3 V10_1 V10_2)
@@ -31,10 +32,21 @@ defmodule HZB.Systems.RockitValveManifold do
 
   @doc "The valve terminal at `at`: valves, then switches."
   def panel(assigns) do
-    assigns = assign(assigns, :groups, [{"Valves", @valves}, {"Switches", @switches}])
+    assigns =
+      assign(assigns, :groups, [
+        {"Valves", @valves},
+        {"Switches: their routes", @switches, &switch_route/2}
+      ])
 
     ~H"""
     <ValveManifold.panel sys={@sys} at={@at} title="Valve terminal" groups={@groups} />
     """
+  end
+
+  defp switch_route(name, reading) do
+    case Piping.position(reading) do
+      nil -> "position unknown"
+      position -> "#{position}: #{Piping.route(name, position)}"
+    end
   end
 end

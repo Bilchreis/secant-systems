@@ -120,8 +120,18 @@ defmodule HZB.Systems.RockitTest do
       assert Enum.count(states) == 30
       assert on == 1
 
-      for name <- RockitValveManifold.names(),
-          do: assert(html =~ "<title>#{name}:")
+      for name <- RockitValveManifold.names() do
+        title = String.replace(name, ~r/^Switch(\d)$/, "Switch \\1 (")
+        assert html =~ ~r/<title>\s*#{Regex.escape(title)}/, name
+      end
+
+      # a switch names its route in words, from its value
+      routed =
+        render_node_view(load_node("rockit_hardware"), "hardware",
+          values: %{{"gas_dosing.valves.valves", "value"} => %{"Switch3" => 1}}
+        )
+
+      assert routed =~ "Through the reactor"
     end
 
     test "role plots of subsystems come from their definitions" do
