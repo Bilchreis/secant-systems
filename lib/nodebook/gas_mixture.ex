@@ -4,8 +4,11 @@ defmodule HZB.Systems.GasMixture do
   controllers, set as a composition and a total flow (`composition`), and
   optionally chosen from stored mixtures (`preset`).
 
-  The composition table has one row per gas of the current `value`; each
-  fraction and the total flow write one member of `target`.
+  The panel shows the mixture's plot (the fractions stacked, the total flow
+  below) above one form for the whole `target`: the composition table has
+  one row per gas of the current `value`, and the fractions and the total
+  flow are sent together with one Set button, since the node checks them
+  together.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
@@ -36,7 +39,7 @@ defmodule HZB.Systems.GasMixture do
   attr :title, :string, default: "Gas mixture"
   attr :plot, :boolean, default: true
 
-  @doc "The gas mixture at `at` as a section."
+  @doc "The gas mixture at `at` as a section: its plot above the form that sets it."
   def panel(assigns) do
     composition = View.role(assigns.at, "composition")
 
@@ -44,7 +47,7 @@ defmodule HZB.Systems.GasMixture do
       assign(assigns,
         composition: composition,
         preset: View.role(assigns.at, "preset"),
-        gases: View.length_of(assigns.sys, composition, "value", "gas_list")
+        gases: gases(assigns.sys, composition)
       )
 
     ~H"""
@@ -62,54 +65,80 @@ defmodule HZB.Systems.GasMixture do
         <.sv_value sys={@sys} role={@preset} param="value" />
         <.sv_choice sys={@sys} role={@preset} param="target" />
       </.field>
-      <div class="overflow-x-auto">
-        <table class="table w-full text-sm">
-          <thead>
-            <tr>
-              <th>Gas</th><th class="text-right">Fraction</th><th>Set</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={index <- indexes(@gases)}>
-              <td>
-                <.sv_value sys={@sys} role={@composition} param="value" path={"gas_list.#{index}"} />
-              </td>
-              <td class="text-right font-mono tabular-nums">
-                <.readout
-                  sys={@sys}
-                  role={@composition}
-                  param="value"
-                  path={"composition.#{index}"}
-                  digits={1}
-                  width={7}
-                />
-              </td>
-              <td>
-                <.sv_input
-                  sys={@sys}
-                  role={@composition}
-                  param="target"
-                  path={"composition.#{index}"}
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <.field label="Total flow">
-        <.readout
-          sys={@sys}
-          role={@composition}
-          param="value"
-          path="total_flow"
-          digits={1}
-          width={12}
-        />
-        <.sv_input sys={@sys} role={@composition} param="target" path="total_flow" />
-      </.field>
-      <.sv_plot :if={@plot} sys={@sys} role={@composition} height={200} />
+      <.sv_plot :if={@plot} sys={@sys} role={@composition} height={340} />
+      <.sv_form sys={@sys} role={@composition} param="target" label="Set mixture">
+        <div class="overflow-x-auto">
+          <table class="table table-sm w-full text-sm">
+            <thead>
+              <tr>
+                <th>Gas</th><th class="text-right">Now</th><th>New</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={index <- indexes(@gases)}>
+                <td>
+                  <.sv_value
+                    sys={@sys}
+                    role={@composition}
+                    param="value"
+                    path={"gas_list.#{index}"}
+                  />
+                </td>
+                <td class="text-right font-mono tabular-nums">
+                  <.readout
+                    sys={@sys}
+                    role={@composition}
+                    param="value"
+                    path={"composition.#{index}"}
+                    digits={1}
+                    width={7}
+                  />
+                </td>
+                <td>
+                  <.sv_field
+                    sys={@sys}
+                    role={@composition}
+                    param="target"
+                    path={"composition.#{index}"}
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td class="font-semibold">Total flow</td>
+                <td class="text-right font-mono tabular-nums">
+                  <.readout
+                    sys={@sys}
+                    role={@composition}
+                    param="value"
+                    path="total_flow"
+                    digits={1}
+                    width={12}
+                  />
+                </td>
+                <td>
+                  <.sv_field sys={@sys} role={@composition} param="target" path="total_flow" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </.sv_form>
     </.section>
     """
+  end
+
+  # one row per gas of the current value, else of the target's fixed length
+  defp gases(sys, composition) do
+    case View.length_of(sys, composition, "value", "gas_list") do
+      0 ->
+        case View.member_info(sys, composition, "target", "gas_list") do
+          %{"maxlen" => n, "minlen" => n} when is_integer(n) -> n
+          _ -> 0
+        end
+
+      n ->
+        n
+    end
   end
 
   defp indexes(0), do: []

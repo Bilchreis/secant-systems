@@ -5,7 +5,8 @@ defmodule HZB.Systems.GasRouting do
 
   The panel lists the domains of the module's `target` datainfo, or the
   `domains` given (`RockitGasRouting` fixes them), each with its mode and a
-  select that writes that one member of `target`.
+  select; the selects are sent together, as one `target`, with one Set
+  button.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
@@ -54,24 +55,26 @@ defmodule HZB.Systems.GasRouting do
         <.status sys={@sys} role={@role} />
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
-      <div class="overflow-x-auto">
-        <table class="table w-full text-sm">
-          <thead>
-            <tr>
-              <th>Domain</th><th>Mode</th><th>Set</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={domain <- @domains}>
-              <td class="whitespace-nowrap font-semibold">{humanize(domain)}</td>
-              <td class="font-mono">
-                <.sv_value sys={@sys} role={@role} param="value" path={domain} />
-              </td>
-              <td><.sv_choice sys={@sys} role={@role} param="target" path={domain} /></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <.sv_form sys={@sys} role={@role} param="target" label="Set modes">
+        <div class="overflow-x-auto">
+          <table class="table table-sm w-full text-sm">
+            <thead>
+              <tr>
+                <th>Domain</th><th>Mode</th><th>New</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={domain <- @domains}>
+                <td class="whitespace-nowrap font-semibold">{humanize(domain)}</td>
+                <td class="font-mono">
+                  <.sv_value sys={@sys} role={@role} param="value" path={domain} />
+                </td>
+                <td><.sv_field sys={@sys} role={@role} param="target" path={domain} /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </.sv_form>
     </.section>
     """
   end
