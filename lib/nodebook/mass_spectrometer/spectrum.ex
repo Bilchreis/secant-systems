@@ -1,10 +1,9 @@
 defmodule HZB.Systems.MassSpectrometer.Spectrum do
   @moduledoc """
   The `spectrum` role of `HZB.Systems.MassSpectrometer`, for the dashboard:
-  a card with the scan settings that matter while measuring (scan cycle,
-  mode, vacuum pressure) and go/stop, in place of the generic card's value,
-  which for a spectrum is a long array; and the spectrum plotted against
-  `_mass`.
+  a card with the vacuum pressure, the scan cycle and mode as readback, the
+  latest spectrum as a small chart, and go/stop; and the spectrum plotted
+  against `_mass`.
   """
   @behaviour SecantServiceWeb.SystemRole
   use Phoenix.Component
@@ -16,7 +15,7 @@ defmodule HZB.Systems.MassSpectrometer.Spectrum do
   def required_parameters, do: ~w(value _mass)
 
   def card,
-    do: %{body: &body/1, shown_parameters: ~w(_scan_cycle mode _vacuum_pressure)}
+    do: %{body: &body/1, shown_parameters: ~w(value _scan_cycle mode _vacuum_pressure)}
 
   def plot,
     do: %ArrayPlot{labels: %LabelSource{param: "_mass", template: "m/z {}"}, axis_name: "m/z"}
@@ -28,12 +27,22 @@ defmodule HZB.Systems.MassSpectrometer.Spectrum do
       <.row label="Vacuum pressure">
         <.card_param node={@node} module={@module} location={@location} name="_vacuum_pressure" />
       </.row>
+      <%!-- scan cycle and mode as readback only: the hero variant is the one
+           without a set form --%>
       <.row label="Scan">
-        <.card_param node={@node} module={@module} location={@location} name="_scan_cycle" />
+        <.card_param
+          node={@node}
+          module={@module}
+          location={@location}
+          name="_scan_cycle"
+          variant={:hero}
+        />
       </.row>
       <.row label="Mode">
-        <.card_param node={@node} module={@module} location={@location} name="mode" />
+        <.card_param node={@node} module={@module} location={@location} name="mode" variant={:hero} />
       </.row>
+      <%!-- the latest spectrum as the generic card draws an array value --%>
+      <.card_param node={@node} module={@module} location={@location} name="value" variant={:hero} />
       <div class="flex flex-wrap gap-2">
         <.card_command node={@node} module={@module} location={@location} name="go" />
         <.card_command node={@node} module={@module} location={@location} name="stop" />
