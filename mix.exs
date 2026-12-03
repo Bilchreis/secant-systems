@@ -14,6 +14,10 @@ defmodule SecantSystems.MixProject do
       deps: deps(),
       aliases: aliases(),
       usage_rules: usage_rules(),
+      name: "SECant systems",
+      source_url: "https://github.com/Bilchreis/secant-systems",
+      homepage_url: "https://bilchreis.github.io/secant-systems/",
+      docs: docs(),
       hex: [
         # the same advisory secant-service ignores, for the same reason (a
         # Sign in with Apple flaw in a strategy it doesn't use); see its mix.exs
@@ -22,7 +26,8 @@ defmodule SecantSystems.MixProject do
     ]
   end
 
-  def cli, do: [preferred_envs: [precommit: :test]]
+  # docs in test, so the API reference includes the test helpers
+  def cli, do: [preferred_envs: [precommit: :test, docs: :test]]
 
   # no application callback: nothing here is started, here or in the service
   def application, do: [extra_applications: [:logger]]
@@ -42,7 +47,9 @@ defmodule SecantSystems.MixProject do
       {:phoenix_live_view, ">= 0.0.0", runtime: false},
       {:lazy_html, ">= 0.0.0", only: :test},
       # test too: `mix precommit` (test env) runs usage_rules.sync
-      {:usage_rules, "~> 1.3", only: [:dev, :test], runtime: false}
+      {:usage_rules, "~> 1.3", only: [:dev, :test], runtime: false},
+      # already required by secant_service; listed for `mix docs`
+      {:ex_doc, "~> 0.40", runtime: false}
     ]
   end
 
@@ -56,6 +63,32 @@ defmodule SecantSystems.MixProject do
         "usage_rules.sync --yes",
         "format",
         "test"
+      ]
+    ]
+  end
+
+  # The documentation, built by `mix docs` (in the test environment, for
+  # SecantSystems.ViewCase) and published to GitHub Pages by
+  # .github/workflows/docs.yml.
+  defp docs do
+    [
+      main: "readme",
+      source_ref: "main",
+      extras: [
+        "README.md": [title: "Overview"],
+        "guides/writing-systems.md": [title: "Writing systems"]
+      ],
+      groups_for_extras: [Guides: ~r"guides/"],
+      # links to secant-service modules (behaviours, widgets, structs) go to
+      # its own documentation
+      deps: [secant_service: "https://bilchreis.github.io/secant-service"],
+      # the helpers' own sample definitions are test fixtures, not API
+      filter_modules: fn module, _meta ->
+        not String.starts_with?(inspect(module), "SecantSystems.Samples")
+      end,
+      groups_for_modules: [
+        "System definitions": [~r/^HZB\.Systems/],
+        Testing: [SecantSystems.ViewCase]
       ]
     ]
   end

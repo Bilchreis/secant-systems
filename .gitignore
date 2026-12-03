@@ -4,3 +4,4 @@ deps/
 .lexical/
 erl_crash.dump
 *.beam
+/doc/
