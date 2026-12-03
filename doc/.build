@@ -21,6 +21,7 @@ HZB.Systems.RockitAbstractionLayer.html
 HZB.Systems.RockitGasAnalysis.html
 HZB.Systems.RockitGasDosing.html
 HZB.Systems.RockitGasRouting.html
+HZB.Systems.RockitHardware.Synoptic.html
 HZB.Systems.RockitHardware.html
 HZB.Systems.RockitValveManifold.html
 HZB.Systems.SampleChanger.html
@@ -38,8 +39,8 @@ dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-B49B22DB.js
-dist/sidebar_items-5A815C76.js
+dist/search_data-B71DCC88.js
+dist/sidebar_items-171F171D.js
 index.html
 readme.html
 search.html

@@ -104,6 +104,25 @@ defmodule HZB.Systems.RockitTest do
       assert html =~ "Mass spectrometer"
     end
 
+    test "draws every valve and switch of the terminal in the synoptic, by its target" do
+      valves = Map.new(RockitValveManifold.names(), &{&1, if(&1 == "V3_2", do: 1, else: 0)})
+
+      html =
+        render_node_view(load_node("rockit_hardware"), "hardware",
+          values: %{{"gas_dosing.valves.valves", "target"} => valves}
+        )
+
+      doc = LazyHTML.from_fragment(html)
+      states = LazyHTML.query(doc, "svg [data-state]")
+      on = doc |> LazyHTML.query("svg [data-state=open]") |> Enum.count()
+      # 27 valves and switches, and the three analyzers
+      assert Enum.count(states) == 30
+      assert on == 1
+
+      for name <- RockitValveManifold.names(),
+          do: assert(html =~ "<title>#{name}:")
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 

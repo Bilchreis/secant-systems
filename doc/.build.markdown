@@ -20,6 +20,7 @@ HZB.Systems.RockitAbstractionLayer.md
 HZB.Systems.RockitGasAnalysis.md
 HZB.Systems.RockitGasDosing.md
 HZB.Systems.RockitGasRouting.md
+HZB.Systems.RockitHardware.Synoptic.md
 HZB.Systems.RockitHardware.md
 HZB.Systems.RockitValveManifold.md
 HZB.Systems.SampleChanger.md

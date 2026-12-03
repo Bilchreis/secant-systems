@@ -1,0 +1,367 @@
+defmodule HZB.Systems.RockitHardware.Synoptic do
+  @moduledoc """
+  The piping of the ROCK-IT setup as one drawing, after the user interface
+  mockup ("User Interface_V2"): the ten gas lines with their valves and
+  MFCs, the switches, the reactor cell, the back pressure controllers, the
+  flow calibrator and the analyzers, in the mockup's coordinates
+  (2000 × 870).
+
+  Valves and switches are `sv_svg_state` groups on the valve terminal's
+  `target`: they show the requested state and a click switches it. Device
+  boxes hold the usual widgets in a `foreignObject`. The analyzers show
+  their status; their settings are in the panels below the drawing.
+
+  The roles are those of `RockitHardware` (`gas_dosing.mfc_1.flow`, ...);
+  `at` puts them under another role path. Which back pressure controller
+  sits where follows `Operation Modes_V2.csv`: PIC 1 (`back_pressure_1`)
+  regulates the reactor, PIC 2 (`back_pressure_2`) the line before the
+  vacuum pump.
+  """
+  use Phoenix.Component
+
+  import SecantServiceWeb.SystemView.Widgets
+
+  alias HZB.Systems.View
+
+  # MFC n: row centre y, inlet label, its small print
+  @rows [
+    {1, 45, "Inert", "Purge/Dilution"},
+    {2, 125, "Inert", "Tracer"},
+    {3, 207, "Reaction gas 1", nil},
+    {4, 287, "Reaction gas 2", nil},
+    {5, 393, "Inert", "Purge/Dilution"},
+    {6, 473, "Inert", "Tracer"},
+    {7, 553, "Reaction gas 1", nil},
+    {8, 635, "Reaction gas 2", nil},
+    {9, 741, "Inert", "MS dilution"},
+    {10, 821, "Inert", "FTIR dilution"}
+  ]
+
+  # valve: centre, :h(orizontal) or :v(ertical), purpose (Operation Modes_V2.csv)
+  @valves [
+    {"V1_1", 181, 45, :h, "GS1 inert purge/dilution"},
+    {"V2_1", 181, 125, :h, "GS1 inert tracer"},
+    {"V3_1", 181, 207, :h, "GS1 reaction gas 1"},
+    {"V4_1", 181, 287, :h, "GS1 reaction gas 2"},
+    {"V5_1", 181, 393, :h, "GS2 inert purge/dilution"},
+    {"V6_1", 181, 473, :h, "GS2 inert tracer"},
+    {"V7_1", 181, 553, :h, "GS2 reaction gas 1"},
+    {"V8_1", 181, 635, :h, "GS2 reaction gas 2"},
+    {"V9_1", 181, 741, :h, "Inert purge/dilution MS"},
+    {"V10_1", 181, 821, :h, "Inert dilution FTIR"},
+    {"V3_2", 542, 207, :h, "GS1 reaction gas 1"},
+    {"V4_2", 542, 287, :h, "GS1 reaction gas 2"},
+    {"V7_2", 542, 553, :h, "GS2 reaction gas 1"},
+    {"V8_2", 542, 635, :h, "GS2 reaction gas 2"},
+    {"V0_1", 730, 380, :v, "Exhaust after switch 2"},
+    {"V0_2", 916, 220, :v, "Evacuation reactor loop"},
+    {"V9_2", 850, 380, :v, "Inert purge/dilution MS"},
+    {"V9_3", 1425, 690, :v, "Inert purge/dilution MS"},
+    {"V10_2", 1532, 742, :v, "Inert dilution FTIR"},
+    {"V0_3", 1572, 515, :h, "Exhaust vacuum pump"},
+    {"V0_4", 1572, 567, :h, "Exhaust ambient"}
+  ]
+
+  # switch: centre, :way4 (circle) or :way3 (three triangles), purpose, label position
+  @switches [
+    {"Switch1", 657, 500, :way3, "3-way, mix/parallel", {675, 505}},
+    {"Switch2", 783, 635, :way4, "Switch GS1/GS2", {795, 680}},
+    {"Switch3", 916, 635, :way4, "Reactor bypass", {945, 612}},
+    {"Switch4", 916, 315, :way4, "Reactor loop purge/evacuation", {945, 292}},
+    {"Switch5", 1277, 635, :way4, "Volume calibrator", {1305, 612}},
+    {"Switch6", 1505, 635, :way3, "3-way FTIR", {1522, 640}}
+  ]
+
+  @pipes [
+    # gas supply 1 (MFC 1–4) to switch 2, jumping the exhaust line at x 730
+    "M493 45 H595 M493 125 H595 M493 207 H515 M569 207 H595 M493 287 H515 M569 287 H595",
+    "M595 45 V287 H715 A15 15 0 0 1 745 287 H783 V610",
+    "M663 287 V475 M663 525 V687 H783 V660",
+    # gas supply 2 (MFC 5–8) to switch 1
+    "M493 393 H595 M493 473 H595 M493 553 H515 M569 553 H595 M493 635 H515 M569 635 H595",
+    "M595 393 V635 H622 V500 H637",
+    # exhaust after switch 2, over the top to the pump line
+    "M758 635 H730 V407 M730 353 V167 H1197 V475 H1625 V515",
+    "M916 167 V193 M916 247 V290",
+    # MS dilution line (MFC 9) up to switch 4 and over to switch 6
+    "M850 315 H891 M850 315 V353 M850 407 V741",
+    "M493 741 H1425 V717 M1425 663 V635",
+    # FTIR dilution line (MFC 10)
+    "M493 821 H1532 V769 M1532 715 V687",
+    # switch 2 to switch 3, jumping the MS dilution line at x 850
+    "M808 635 H835 A15 15 0 0 1 865 635 H891",
+    # reactor loop: switch 4, pressure in, reactor, pressure out, switch 3
+    "M941 315 H1073 V327 M1073 370 V392 M1073 517 V537 M1073 580 V635 H941",
+    "M916 340 V610",
+    # reactor pressure controller (PIC 1) to switch 5
+    "M916 660 V687 H970 M1165 687 H1277 V660",
+    # switch 5 to switch 6, the analyzers on the way
+    "M1302 635 H1480 M1383 580 V635 M1450 580 V635",
+    # switch 6 to the pump, the ambient exhaust and the FTIR
+    "M1505 610 V515 H1545 M1599 515 H1650 M1845 515 H1935",
+    "M1505 567 H1545 M1599 567 H1935",
+    "M1505 660 V687 H1650 M1715 687 H1935"
+  ]
+
+  # the flow calibrator's line, drawn apart in the mockup
+  @calibrator_pipe "M1252 635 H1197 V550 H1210"
+
+  @doc "The roles the drawing shows, under `at`."
+  def roles(at) do
+    role = &View.role(at, &1)
+
+    %{
+      valves: role.("gas_dosing.valves.valves"),
+      mfc: fn n -> role.("gas_dosing.mfc_#{n}.flow") end,
+      pic_reactor: role.("gas_dosing.back_pressure_1.pressure"),
+      pic_pump: role.("gas_dosing.back_pressure_2.pressure"),
+      calibrator: role.("gas_dosing.flow_calibrator.flow"),
+      heater: role.("reactor_cell.heating.temperature"),
+      sample: role.("reactor_cell.sample_temperature.temperature"),
+      inlet: role.("reactor_cell.inlet_pressure.pressure"),
+      outlet: role.("reactor_cell.outlet_pressure.pressure"),
+      ms: role.("gas_analysis.mass_spectrometer.spectrum"),
+      gc: role.("gas_analysis.gas_chromatograph.concentration"),
+      ftir: role.("gas_analysis.ftir.concentration")
+    }
+  end
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+
+  @doc "The drawing, scrolling sideways on narrow screens."
+  def drawing(assigns) do
+    roles = roles(assigns.at)
+
+    assigns =
+      assign(assigns,
+        r: roles,
+        mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
+        valves: @valves,
+        switches: @switches,
+        pipes: @pipes,
+        calibrator_pipe: @calibrator_pipe
+      )
+
+    ~H"""
+    <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
+      <style>
+        .rk-box form { display: inline-flex; gap: 2px; margin: 0; }
+        .rk-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
+        .rk-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
+      </style>
+      <svg viewBox="0 0 2000 870" style="min-width: 1400px; width: 100%;" font-size="16">
+        <%!-- heating box --%>
+        <rect
+          x="877"
+          y="596"
+          width="720"
+          height="239"
+          fill="none"
+          stroke="currentColor"
+          stroke-dasharray="8 6"
+          opacity="0.5"
+        />
+        <text x="1588" y="828" font-size="14" text-anchor="end" fill="currentColor" opacity="0.7">
+          Heating box
+        </text>
+
+        <path
+          :for={pipe <- @pipes}
+          d={pipe}
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <path
+          d={@calibrator_pipe}
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-dasharray="6 4"
+        />
+
+        <%!-- inlets and outlets --%>
+        <g :for={{_n, y, gas, note, _role} <- @mfcs}>
+          <path
+            d={"M8 #{y - 16} H128 L146 #{y} L128 #{y + 16} H8 Z"}
+            fill="none"
+            stroke="currentColor"
+          />
+          <text x="13" y={y + 5} font-size="14" fill="currentColor">
+            {gas}
+            <tspan :if={note} font-size="10" dx="3">{note}</tspan>
+          </text>
+          <path d={"M146 #{y} H154 M208 #{y} H245"} stroke="currentColor" stroke-width="2" />
+        </g>
+        <g :for={{label, y} <- [{"Pump", 515}, {"Vent", 567}, {"Vent", 687}]}>
+          <path
+            d={"M1935 #{y - 16} V#{y + 16} L1975 #{y} Z"}
+            fill="none"
+            stroke="currentColor"
+          />
+          <text x="1932" y={y - 20} font-size="14" text-anchor="end" fill="currentColor">
+            {label}
+          </text>
+        </g>
+
+        <%!-- valves and switches --%>
+        <.sv_svg_state
+          :for={{name, x, y, dir, purpose} <- @valves}
+          sys={@sys}
+          role={@r.valves}
+          param="target"
+          path={name}
+          key="drawing"
+        >
+          <title>{name}: {purpose}</title>
+          <path d={valve_path(x, y, dir)} class="sv-shape" stroke="currentColor" />
+          <text {valve_label(x, y, dir)} font-size="14" fill="currentColor">{label(name)}</text>
+        </.sv_svg_state>
+        <.sv_svg_state
+          :for={{name, x, y, kind, purpose, {lx, ly}} <- @switches}
+          sys={@sys}
+          role={@r.valves}
+          param="target"
+          path={name}
+          key="drawing"
+        >
+          <title>{name}: {purpose}</title>
+          <circle :if={kind == :way4} cx={x} cy={y} r="25" class="sv-shape" stroke="currentColor" />
+          <path :if={kind == :way3} d={three_way_path(x, y)} class="sv-shape" stroke="currentColor" />
+          <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
+        </.sv_svg_state>
+
+        <%!-- the MFCs --%>
+        <foreignObject
+          :for={{n, y, _gas, _note, role} <- @mfcs}
+          x="245"
+          y={y - 32}
+          width="250"
+          height="66"
+        >
+          <.box title={"MFC #{n}"}>
+            <:note><.sv_value sys={@sys} role={role} param="_gastype" key="drawing" /></:note>
+            <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
+            <b><.sv_value sys={@sys} role={role} param="value" key="drawing" /></b>
+            <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+          </.box>
+        </foreignObject>
+
+        <%!-- the reactor cell --%>
+        <foreignObject x="1013" y="327" width="125" height="44">
+          <.box title="Reactor in">
+            <.sv_value sys={@sys} role={@r.inlet} param="value" key="drawing" />
+          </.box>
+        </foreignObject>
+        <foreignObject x="970" y="392" width="210" height="126">
+          <.box title="Reactor temperature">
+            <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
+            <b><.sv_value sys={@sys} role={@r.heater} param="value" key="drawing" /></b>
+            <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
+            <span>Sample: <.sv_value sys={@sys} role={@r.sample} param="value" key="drawing" /></span>
+          </.box>
+        </foreignObject>
+        <foreignObject x="1013" y="537" width="125" height="44">
+          <.box title="Reactor out">
+            <.sv_value sys={@sys} role={@r.outlet} param="value" key="drawing" />
+          </.box>
+        </foreignObject>
+
+        <%!-- the back pressure controllers --%>
+        <foreignObject
+          :for={
+            {title, role, x, y} <- [
+              {"PIC 1 reactor", @r.pic_reactor, 970, 656},
+              {"PIC 2 pump", @r.pic_pump, 1650, 483}
+            ]
+          }
+          x={x}
+          y={y}
+          width="197"
+          height="66"
+        >
+          <.box title={title}>
+            <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
+            <b><.sv_value sys={@sys} role={role} param="value" key="drawing" /></b>
+            <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+          </.box>
+        </foreignObject>
+
+        <%!-- the flow calibrator --%>
+        <foreignObject x="1210" y="515" width="142" height="66">
+          <.box title="Gas flow calibration">
+            <b><.sv_value sys={@sys} role={@r.calibrator} param="value" key="drawing" /></b>
+            <.sv_command sys={@sys} role={@r.calibrator} command="go" key="drawing" />
+          </.box>
+        </foreignObject>
+
+        <%!-- the analyzers, coloured by their status --%>
+        <.sv_svg_state
+          :for={
+            {label, role, x, y, w} <- [
+              {"GC", @r.gc, 1356, 553, 54},
+              {"MS", @r.ms, 1423, 553, 54},
+              {"FTIR", @r.ftir, 1650, 673, 65}
+            ]
+          }
+          sys={@sys}
+          role={role}
+          param="status"
+          key="drawing"
+        >
+          <title>{label}: see its panel below</title>
+          <rect x={x} y={y} width={w} height="27" class="sv-shape" stroke="currentColor" />
+          <text x={x + w / 2} y={y + 19} text-anchor="middle" font-size="15" fill="currentColor">
+            {label}
+          </text>
+        </.sv_svg_state>
+      </svg>
+    </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  slot :note
+  slot :status
+  slot :inner_block, required: true
+
+  # A device box of the drawing: HTML in a foreignObject, small type.
+  defp box(assigns) do
+    ~H"""
+    <div
+      xmlns="http://www.w3.org/1999/xhtml"
+      class="rk-box h-full rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+    >
+      <div class="flex items-center justify-between gap-1">
+        <span class="truncate">
+          <span class="font-semibold">{@title}</span> {render_slot(@note)}
+        </span>
+        {render_slot(@status)}
+      </div>
+      <div class="flex flex-wrap items-center gap-1 mt-1 font-mono tabular-nums">
+        {render_slot(@inner_block)}
+      </div>
+    </div>
+    """
+  end
+
+  defp valve_path(x, y, :h),
+    do: "M#{x - 27} #{y - 14} L#{x + 27} #{y + 14} V#{y - 14} L#{x - 27} #{y + 14} Z"
+
+  defp valve_path(x, y, :v),
+    do: "M#{x - 14} #{y - 27} L#{x + 14} #{y + 27} H#{x - 14} L#{x + 14} #{y - 27} Z"
+
+  defp valve_label(x, y, :h), do: [x: x, y: y - 20, "text-anchor": "middle"]
+  defp valve_label(x, y, :v), do: [x: x + 20, y: y + 5]
+
+  # three triangles meeting at the centre: left, up and down
+  defp three_way_path(x, y) do
+    "M#{x} #{y} L#{x - 26} #{y - 14} V#{y + 14} Z " <>
+      "M#{x} #{y} L#{x - 14} #{y - 26} H#{x + 14} Z " <>
+      "M#{x} #{y} L#{x - 14} #{y + 26} H#{x + 14} Z"
+  end
+
+  defp label("Switch" <> n), do: "Switch " <> n
+  defp label(name), do: name
+end

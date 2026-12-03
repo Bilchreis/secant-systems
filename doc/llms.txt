@@ -74,6 +74,11 @@ datainfo.
   - [HZB.Systems.RockitHardware](HZB.Systems.RockitHardware.md): ROCK-IT's `RockitHardware:0`: all devices of the setup, as the hardware
 node declares them over its proxies: the gas dosing, the reactor cell and
 the gas analysis.
+  - [HZB.Systems.RockitHardware.Synoptic](HZB.Systems.RockitHardware.Synoptic.md): The piping of the ROCK-IT setup as one drawing, after the user interface
+mockup ("User Interface_V2"): the ten gas lines with their valves and
+MFCs, the switches, the reactor cell, the back pressure controllers, the
+flow calibrator and the analyzers, in the mockup's coordinates
+(2000 × 870).
   - [HZB.Systems.RockitValveManifold](HZB.Systems.RockitValveManifold.md): ROCK-IT's `RockitValveManifold:0`: nodebook's `ValveManifold` with the
 valves of the ROCK-IT piping fixed: `V0_1` … `V10_2` and the switches
 `Switch1` … `Switch6`, each `closed` or `open`.
