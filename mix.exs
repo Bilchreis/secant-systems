@@ -14,9 +14,6 @@ defmodule SecantSystems.MixProject do
       deps: deps(),
       aliases: aliases(),
       usage_rules: usage_rules(),
-      # the service release consolidates protocols; so do we, to catch
-      # implementations it would ignore
-      consolidate_protocols: true,
       hex: [
         # the same advisory secant-service ignores, for the same reason (a
         # Sign in with Apple flaw in a strategy it doesn't use); see its mix.exs
@@ -54,6 +51,8 @@ defmodule SecantSystems.MixProject do
       # Run before committing. CI runs the same checks in check-only mode.
       precommit: [
         "compile --warnings-as-errors",
+        # without test/support and test-only deps, as the service sees lib/
+        "cmd env MIX_ENV=prod mix compile --warnings-as-errors",
         "usage_rules.sync --yes",
         "format",
         "test"

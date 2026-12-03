@@ -1,42 +1,12 @@
 defmodule SecantSystems.ViewCaseTest do
   @moduledoc """
-  The test helper itself, against a small view defined here: matching,
-  rendering live and historical values, errors and missing roles.
+  The test helper itself, against `SecantSystems.Samples.Sample`: matching,
+  rendering live and historical values, errors, role plots and missing roles.
   """
   use SecantSystems.ViewCase, async: true
 
-  defmodule Sample do
-    @behaviour SecantServiceWeb.SystemDefinition
-    use Phoenix.Component
-
-    import SecantServiceWeb.SystemView.Widgets
-
-    def system, do: "Sample"
-    def versions, do: [0]
-    def roles(0), do: %{}
-
-    def view(0) do
-      %SecantServiceWeb.SystemView{
-        required: %{"current" => ["value", "target", "status"]},
-        optional: %{"voltage" => ["value"]},
-        commands: %{"current" => ["stop"]},
-        body: &body/1
-      }
-    end
-
-    def body(assigns) do
-      ~H"""
-      <div>
-        <.sv_status sys={@sys} role="current" />
-        <span id="current"><.sv_value sys={@sys} role="current" param="value" /></span>
-        <.sv_input sys={@sys} role="current" param="target" label="Set current" />
-        <span id="voltage"><.sv_value sys={@sys} role="voltage" param="value" /></span>
-        <.sv_command sys={@sys} role="current" command="stop" />
-        <.sv_plot sys={@sys} role="current" />
-      </div>
-      """
-    end
-  end
+  alias SecantService.PlotDB.ArrayPlot
+  alias SecantSystems.Samples.{NoView, Sample}
 
   defp current do
     module("magcur",
@@ -47,6 +17,16 @@ defmodule SecantSystems.ViewCaseTest do
       },
       commands: ["stop"]
     )
+  end
+
+  defp spectrometer(params \\ ["intensity", "_mass"]) do
+    all = %{
+      "intensity" => array_of(double(), maxlen: 1000),
+      "_mass" => array_of(double(), maxlen: 1000),
+      "status" => status()
+    }
+
+    module("ms1", parameters: Map.take(all, ["status" | params]))
   end
 
   test "renders live values, status and an absent optional role" do
@@ -71,7 +51,17 @@ defmodule SecantSystems.ViewCaseTest do
     assert html =~ "HardwareError: sensor broken"
   end
 
-  test "does not match without a required parameter" do
+  test "an error after a reading keeps the reading next to the error" do
+    sys =
+      view_context(Sample, 0, %{"current" => current()},
+        values: %{{"current", "value"} => {:error, "HardwareError", "sensor broken", 1.5}}
+      )
+
+    assert %{data_report: [1.5, _], error_report: ["HardwareError" | _]} =
+             sys.values[{"current", "value"}]
+  end
+
+  test "does not match without a required parameter, a view or the version" do
     modules = %{"current" => module("magcur", parameters: %{"value" => double()})}
 
     assert {:error, [{:missing_parameters, "current", missing}]} =
@@ -79,6 +69,9 @@ defmodule SecantSystems.ViewCaseTest do
 
     assert Enum.sort(missing) == ["status", "target"]
     assert {:error, [{:missing_role, "current"}]} = match_view(Sample, 0, %{})
+    assert {:error, :no_view} = match_view(Sample, 1, %{"current" => current()})
+    assert {:error, :version_not_handled} = match_view(Sample, 7, %{"current" => current()})
+    assert {:error, :no_view} = match_view(NoView, 0, %{})
   end
 
   test "reads only what the view declares and the modules have" do
@@ -87,5 +80,26 @@ defmodule SecantSystems.ViewCaseTest do
     assert {:ok, match} = match_view(Sample, 0, %{"current" => current(), "voltage" => voltage})
     assert match.reads["voltage"] == ["value"]
     assert match.commands == %{"current" => ["stop"]}
+  end
+
+  test "refuses values for parameters the view does not read" do
+    voltage = module("magvolt", parameters: %{"value" => double(), "extra" => double()})
+    modules = %{"current" => current(), "voltage" => voltage}
+
+    assert_raise ExUnit.AssertionError, ~r/voltage.extra/, fn ->
+      view_context(Sample, 0, modules, values: %{{"voltage", "extra"} => 1.0})
+    end
+  end
+
+  test "takes a role's plot from its role definition when the module has its parameters" do
+    with_plot = %{"current" => current(), "spectrum" => spectrometer()}
+    assert %ArrayPlot{} = view_context(Sample, 0, with_plot).plots["spectrum"]
+    assert view_context(Sample, 0, with_plot).plots["current"] == nil
+
+    without = %{"current" => current(), "spectrum" => spectrometer(["intensity"])}
+    assert view_context(Sample, 0, without).plots["spectrum"] == nil
+
+    overridden = view_context(Sample, 0, without, plots: %{"spectrum" => :mine})
+    assert overridden.plots["spectrum"] == :mine
   end
 end

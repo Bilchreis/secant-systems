@@ -47,7 +47,7 @@ versions as secant-service:
 asdf install
 mix deps.get
 mix test
-mix precommit   # before committing: compile, rules sync, format, test
+mix precommit   # before committing: compile (test and prod), rules sync, format, test
 ```
 
 The first compile builds secant-service and its dependencies and takes a
@@ -56,7 +56,12 @@ couple of minutes.
 Rules for `lib/`, because the service compiles it on its own:
 
 - use only other files in `lib/` and secant-service's modules, never
-  anything from `test/` or a dependency the service doesn't have;
+  anything from `test/`, `Mix`, or a dependency the service doesn't have.
+  `mix precommit` compiles in prod, without `test/support` and test-only
+  dependencies, to catch this;
+- no protocol implementations (`defimpl`): the service's release consolidates
+  its protocols, so an implementation from `lib/` has no effect there, though
+  it works in a local `mix test`. `test/lib_rules_test.exs` refuses them;
 - no application module, supervised processes, Ash resources or migrations.
 
 `mix.lock` starts as secant-service's own lock plus the `secant_service`
@@ -96,15 +101,25 @@ end
 
 A body that raises fails the test, which `check_systems` alone would not
 catch: it checks that `view/1` returns a well-formed view, not that the body
-renders.
+renders. Role plots come from the definition's roles; for role paths into
+subsystems, pass their definitions as `subsystems:`. Role paths are plain
+keys here, not resolved through a node's `systems` property, so the
+moduledoc of `SecantSystems.ViewCase` lists where it can differ from the
+service.
 
 ## Checking
 
-CI runs the tests above and also loads `lib/` the way the service does,
-using the service image:
+CI runs the tests above and also loads `lib/` the way the service does, in
+the service image built from the secant-service commit locked in `mix.lock`
+(tag `sha-<first 7 characters>`):
 
 ```sh
-docker run --rm -v "$PWD/lib:/systems:ro" ghcr.io/bilchreis/secant-service:main /app/bin/check_systems /systems
+docker run --rm -v "$PWD/lib:/systems:ro" ghcr.io/bilchreis/secant-service:sha-55e2d7e /app/bin/check_systems /systems
 ```
 
-It exits with status 0 only if every definition loads and keeps its contract.
+`check_systems` exits with status 0 when every definition loads and keeps
+its contract, but also when the compiler only warned: calls to modules the
+service doesn't have and protocol implementations it ignores are warnings
+that fail at run time. CI therefore also fails on any `warning:` in its
+output. A manual run of the workflow can name another image tag, e.g. the
+one a deployment runs.

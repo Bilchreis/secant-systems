@@ -25,7 +25,18 @@ defmodule SecantSystems.ViewCase do
 
   A module is keyed by its role path (`"current"`, `"mfc_1.flow"`). Values
   are keyed by `{role_path, parameter}` and given as plain values (a status
-  as `[code, text]`) or as `{:error, class, message}` for an error report.
+  as `[code, text]`), as `{:error, class, message}` for an error report, or
+  as `{:error, class, message, value}` for an error after a reading.
+
+  ## Where this differs from the service
+
+  The service resolves role paths through the node's `systems` property;
+  here they are plain keys, so a path into a subsystem is only as right as
+  the test that names it. The plot of a role comes from the view's own
+  definition, or for a subsystem path from the definition given in the
+  `subsystems` option, never from other definitions in use. A view that
+  matches here can still fail to load in the service; `check_systems` is the
+  final check.
   """
 
   use ExUnit.CaseTemplate
@@ -111,15 +122,22 @@ defmodule SecantSystems.ViewCase do
   @doc """
   The view `definition` gives for `version`, matched against `modules` like
   the service matches a node: `{:ok, match}` with the reads and commands the
-  context gets, or `{:error, reason}` when a required role or parameter is
-  missing.
+  context gets, or `{:error, reason}`: `:version_not_handled` (not in
+  `versions/0`), `:no_view` (no `view/1`, or nil for the version), or a list
+  of missing required roles and parameters.
   """
   def match_view(definition, version, modules) do
-    case definition.view(version) do
-      %SystemView{} = view -> resolve(view, modules)
-      nil -> {:error, :no_view}
+    cond do
+      version not in definition.versions() -> {:error, :version_not_handled}
+      not view?(definition) -> {:error, :no_view}
+      true -> resolve(definition.view(version), modules)
     end
   end
+
+  defp view?(definition),
+    do: Code.ensure_loaded?(definition) and function_exported?(definition, :view, 1)
+
+  defp resolve(nil, _modules), do: {:error, :no_view}
 
   defp resolve(view, modules) do
     missing =
@@ -180,7 +198,10 @@ defmodule SecantSystems.ViewCase do
     * `mode`: `:live` (default) or `:historical`;
     * `at`: the time shown in a historical view (Unix ms);
     * `writable?`: whether writes can be sent (default: true when live);
-    * `system`: the system name shown (default: the definition's).
+    * `system`: the system name shown (default: the definition's);
+    * `subsystems`: `%{role_path => {definition, version}}`, the definitions
+      of the subsystems that role paths lead into, for their role plots;
+    * `plots`: `%{role_path => plot}`, overriding the role plots.
   """
   def render_view(definition, version, modules, opts \\ []) do
     definition
@@ -212,8 +233,8 @@ defmodule SecantSystems.ViewCase do
       modules: match.modules,
       reads: match.reads,
       commands: match.commands,
-      plots: Map.new(match.modules, fn {role, _} -> {role, nil} end),
-      values: values(Keyword.get(opts, :values, %{}), match.modules),
+      plots: plots(definition, version, match.modules, opts),
+      values: values(Keyword.get(opts, :values, %{}), match),
       mode: mode,
       at: at,
       span: if(mode == :historical, do: {0, max(at, 1) * 2}),
@@ -235,25 +256,76 @@ defmodule SecantSystems.ViewCase do
     })
   end
 
-  defp values(values, modules) do
-    Map.new(values, fn {{role, param} = key, value} ->
-      datainfo = datainfo_of(modules, role, param)
+  # The plot of each role as the service picks it: the role definition the
+  # last role of the path names in its owner's definition, when the module
+  # has the role's required parameters.
+  defp plots(definition, version, modules, opts) do
+    subsystems = Keyword.get(opts, :subsystems, %{})
 
-      report =
-        case value do
-          {:error, class, message} ->
-            {:error_report, [class, message, %{}]}
+    modules
+    |> Map.new(fn {role_path, module} ->
+      {prefix, [role]} = role_path |> SystemView.split_role_path() |> Enum.split(-1)
 
-          value ->
-            [value, %{t: 1.0}]
+      owner =
+        case prefix do
+          [] -> {definition, version}
+          _ -> Map.get(subsystems, Enum.join(prefix, "."))
         end
 
-      {key, SecantService.NodeValues.process_data_report(param, report, datainfo)}
+      {role_path, role_plot(owner, role, module)}
+    end)
+    |> Map.merge(Keyword.get(opts, :plots, %{}))
+  end
+
+  defp role_plot({definition, version}, role, module) do
+    with true <- version in definition.versions(),
+         role_module when role_module != nil <- Map.get(definition.roles(version), role),
+         true <- Enum.all?(role_module.required_parameters(), &(&1 in param_names(module))) do
+      role_module.plot()
+    else
+      _ -> nil
+    end
+  end
+
+  defp role_plot(nil, _role, _module), do: nil
+
+  # Only declared parameters the module has get values, as in the service.
+  defp values(values, match) do
+    Map.new(values, fn {{role, param} = key, value} ->
+      datainfo = datainfo_of(match, role, param)
+
+      processed =
+        case value do
+          {:error, class, message} ->
+            error(param, class, message, datainfo)
+
+          {:error, class, message, last} ->
+            param
+            |> reading(last, datainfo)
+            |> Map.merge(error(param, class, message, datainfo))
+
+          value ->
+            reading(param, value, datainfo)
+        end
+
+      {key, processed}
     end)
   end
 
-  defp datainfo_of(modules, role, param) do
-    with %{parameters: params} <- Map.get(modules, role),
+  defp reading(param, value, datainfo),
+    do: SecantService.NodeValues.process_data_report(param, [value, %{t: 1.0}], datainfo)
+
+  defp error(param, class, message, datainfo) do
+    SecantService.NodeValues.process_data_report(
+      param,
+      {:error_report, [class, message, %{}]},
+      datainfo
+    )
+  end
+
+  defp datainfo_of(match, role, param) do
+    with true <- param in Map.get(match.reads, role, []),
+         %{parameters: params} <- Map.get(match.modules, role),
          %{datainfo: info} <- Enum.find(params, &(&1.name == param)) do
       info
     else
