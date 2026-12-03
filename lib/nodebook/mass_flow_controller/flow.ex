@@ -1,7 +1,7 @@
 defmodule HZB.Systems.MassFlowController.Flow do
   @moduledoc """
   The `flow` role of `HZB.Systems.MassFlowController`, for the dashboard: a
-  card with the gas as a badge beside the status, the flow, the target and
+  card with the selected gas as its coloured badge beside the status, the flow, the target and
   the setpoint the controller regulates to now, and a module plot of flow, target and
   setpoint, with the control valve's opening on a second axis (hidden at
   first).
@@ -18,7 +18,7 @@ defmodule HZB.Systems.MassFlowController.Flow do
   def card,
     do: %{
       body: &body/1,
-      shown_parameters: ~w(value target setpoint _gastype)
+      shown_parameters: ~w(value target setpoint _gastype_select)
     }
 
   def plot do
@@ -36,16 +36,18 @@ defmodule HZB.Systems.MassFlowController.Flow do
   def body(assigns) do
     ~H"""
     <div class="flex flex-col gap-1.5">
-      <style>
-        .hzb-gas-badge span { font-size: 0.95rem; font-weight: 600; line-height: 1.4; }
-      </style>
       <div class="flex items-start justify-between gap-2">
         <.card_status node={@node} module={@module} node_state={@node_state} />
-        <span
-          class="hzb-gas-badge shrink-0 rounded-box border bg-base-200 px-2"
-          title="Gas the controller is set up for"
-        >
-          <.card_param node={@node} module={@module} location={@location} name="_gastype" />
+        <%!-- the selected gas as its coloured enum badge: the hero variant is
+             the one without a set form --%>
+        <span class="shrink-0" title="Gas the controller is set up for">
+          <.card_param
+            node={@node}
+            module={@module}
+            location={@location}
+            name="_gastype_select"
+            variant={:hero}
+          />
         </span>
       </div>
       <.card_param node={@node} module={@module} location={@location} name="value" variant={:hero} />
