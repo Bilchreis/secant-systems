@@ -24,7 +24,7 @@ defmodule HZB.Systems.MassFlowController do
     View.at(at, Regulated.declarations("flow", ~w(_gastype _gastype_select _valveposition)))
   end
 
-  def body(assigns), do: ~H"<.panel sys={@sys} />"
+  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil

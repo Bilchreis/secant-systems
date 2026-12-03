@@ -38,25 +38,27 @@ defmodule HZB.Systems.RockitAbstractionLayer do
     assigns = assign(assigns, :groups, Enum.to_list(@groups))
 
     ~H"""
-    <div class="flex flex-col gap-6">
-      <RockitGasRouting.panel sys={@sys} at="gas_operation" />
-      <.grid class="lg:grid-cols-3">
-        <GasMixture.panel
-          :for={n <- @groups}
-          sys={@sys}
-          at={"mfc_group_#{n}"}
-          title={"MFC group #{n}"}
-        />
-      </.grid>
-      <.grid class="lg:grid-cols-3">
-        <FlowCalibration.panel
-          :for={n <- @groups}
-          sys={@sys}
-          at={"mfc_group_#{n}_calibration"}
-          title={"Calibration, group #{n}"}
-        />
-      </.grid>
-    </div>
+    <View.root>
+      <div class="flex flex-col gap-6">
+        <RockitGasRouting.panel sys={@sys} at="gas_operation" />
+        <.grid class="lg:grid-cols-3">
+          <GasMixture.panel
+            :for={n <- @groups}
+            sys={@sys}
+            at={"mfc_group_#{n}"}
+            title={"MFC group #{n}"}
+          />
+        </.grid>
+        <.grid class="lg:grid-cols-3">
+          <FlowCalibration.panel
+            :for={n <- @groups}
+            sys={@sys}
+            at={"mfc_group_#{n}_calibration"}
+            title={"Calibration, group #{n}"}
+          />
+        </.grid>
+      </div>
+    </View.root>
     """
   end
 end

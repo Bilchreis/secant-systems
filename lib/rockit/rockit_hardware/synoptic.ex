@@ -215,6 +215,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         <%!-- the MFCs --%>
         <foreignObject
           :for={{n, y, _gas, _note, role} <- @mfcs}
+          overflow="visible"
           x="245"
           y={y - 32}
           width="250"
@@ -229,12 +230,12 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         </foreignObject>
 
         <%!-- the reactor cell --%>
-        <foreignObject x="1013" y="327" width="125" height="44">
+        <foreignObject overflow="visible" x="1013" y="327" width="125" height="44">
           <.box title="Reactor in">
             <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
           </.box>
         </foreignObject>
-        <foreignObject x="970" y="392" width="210" height="126">
+        <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
           <.box title="Reactor temperature">
             <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
             <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
@@ -243,7 +244,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
             <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
           </.box>
         </foreignObject>
-        <foreignObject x="1013" y="537" width="125" height="44">
+        <foreignObject overflow="visible" x="1013" y="537" width="125" height="44">
           <.box title="Reactor out">
             <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
           </.box>
@@ -257,6 +258,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
               {"PIC 2 pump", @r.pic_pump, 1650, 483}
             ]
           }
+          overflow="visible"
           x={x}
           y={y}
           width="197"
@@ -270,7 +272,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         </foreignObject>
 
         <%!-- the flow calibrator --%>
-        <foreignObject x="1210" y="515" width="142" height="66">
+        <foreignObject overflow="visible" x="1210" y="515" width="142" height="66">
           <.box title="Gas flow calibration">
             <b><.readout
               sys={@sys}

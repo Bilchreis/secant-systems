@@ -256,6 +256,39 @@ defmodule HZB.Systems.View do
 
   ## Layout
 
+  # The widgets' feedback (an invalid draft, "Accepted: …", the node's
+  # error) is a line under their field, which would grow the panel and move
+  # everything below it: show it floating under the field instead, and let an
+  # accepted write fade. Ids and classes are the widgets' own; Tailwind does
+  # not scan this repository, so this is plain CSS.
+
+  slot :inner_block, required: true
+
+  @doc """
+  The root of every view body here: carries the styles the bodies share
+  (widget feedback floats under its field instead of taking a line).
+  """
+  def root(assigns) do
+    ~H"""
+    <div class="hzb-view">
+      <style>
+        .hzb-view :is(form, span):has(> [id$="-feedback"], > [id$="-feedback-draft"]) {
+        position: relative;
+        }
+        .hzb-view [id$="-feedback"], .hzb-view [id$="-feedback-draft"] {
+        position: absolute; top: calc(100% + 2px); right: 0; z-index: 20;
+        max-width: 24rem; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px;
+        background: var(--color-base-100); box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .hzb-view [id$="-feedback"].text-st-idle { animation: hzb-fade 4s forwards; }
+        @keyframes hzb-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+      </style>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
   attr :title, :string, required: true
   attr :subtitle, :string, default: nil
   slot :actions

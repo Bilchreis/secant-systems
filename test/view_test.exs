@@ -43,6 +43,15 @@ defmodule HZB.Systems.ViewTest do
     assert html =~ "empty slot"
   end
 
+  test "every body carries the floating-feedback styles, as CSS rather than a template expression" do
+    node = load_node("rockit_reactor_cell")
+    html = render_node_view(node, "reactor_cell_system")
+    assert html =~ ~s(class="hzb-view")
+    assert html =~ ~s(.hzb-view [id$="-feedback"])
+    assert html =~ "position: absolute"
+    refute html =~ "{@"
+  end
+
   defp current do
     module("magcur",
       parameters: %{

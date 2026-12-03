@@ -34,19 +34,21 @@ defmodule HZB.Systems.RockitHardware do
 
   def body(assigns) do
     ~H"""
-    <div class="flex flex-col gap-6">
-      <Synoptic.drawing sys={@sys} />
-      <RockitGasAnalysis.panel sys={@sys} at="gas_analysis" plot={false} />
-      <details phx-mounted={JS.ignore_attributes(["open"])}>
-        <summary class="text-sm font-semibold uppercase tracking-wide">
-          Reactor cell and gas dosing in detail
-        </summary>
-        <div class="flex flex-col gap-6 mt-2">
-          <ReactorCell.panel sys={@sys} at="reactor_cell" />
-          <RockitGasDosing.panel sys={@sys} at="gas_dosing" plot={false} />
-        </div>
-      </details>
-    </div>
+    <View.root>
+      <div class="flex flex-col gap-6">
+        <Synoptic.drawing sys={@sys} />
+        <RockitGasAnalysis.panel sys={@sys} at="gas_analysis" plot={false} />
+        <details phx-mounted={JS.ignore_attributes(["open"])}>
+          <summary class="text-sm font-semibold uppercase tracking-wide">
+            Reactor cell and gas dosing in detail
+          </summary>
+          <div class="flex flex-col gap-6 mt-2">
+            <ReactorCell.panel sys={@sys} at="reactor_cell" />
+            <RockitGasDosing.panel sys={@sys} at="gas_dosing" plot={false} />
+          </div>
+        </details>
+      </div>
+    </View.root>
     """
   end
 end

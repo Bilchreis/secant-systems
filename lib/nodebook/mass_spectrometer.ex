@@ -42,7 +42,7 @@ defmodule HZB.Systems.MassSpectrometer do
     })
   end
 
-  def body(assigns), do: ~H"<.panel sys={@sys} />"
+  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
