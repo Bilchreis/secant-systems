@@ -1,0 +1,95 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      service_tag:
+        description: >-
+          secant-service image tag to load lib/ in (default: the sha-<commit>
+          image of the secant-service commit locked in mix.lock)
+        required: false
+
+# A new push to a PR supersedes the previous run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Loads lib/ exactly as the running service does, in the service image built
+  # from the commit the tests below compile against. Warnings fail it too:
+  # the loader still loads a directory that calls undefined modules or
+  # implements consolidated protocols, which then fail at run time.
+  check_systems:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Pick the service image
+        env:
+          SERVICE_TAG: ${{ inputs.service_tag }}
+        run: |
+          if [ -z "$SERVICE_TAG" ]; then
+            sha=$(sed -n 's/^ *"secant_service": {:git, "[^"]*", "\([0-9a-f]\{7\}\)[0-9a-f]*".*/\1/p' mix.lock)
+            if [ -z "$sha" ]; then
+              echo "::error::no secant_service git entry in mix.lock"
+              exit 1
+            fi
+            SERVICE_TAG="sha-$sha"
+          fi
+          echo "IMAGE=ghcr.io/bilchreis/secant-service:$SERVICE_TAG" >> "$GITHUB_ENV"
+
+      - name: Load lib/ like the service does
+        run: |
+          echo "Checking against $IMAGE"
+          docker run --rm -v "$PWD/lib:/systems:ro" "$IMAGE" /app/bin/check_systems /systems 2>&1 | tee check.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if grep -q 'warning:' check.log; then
+            echo "::error::check_systems reported warnings"
+            exit 1
+          fi
+
+  # Compiles against secant-service as locked in mix.lock, in test and (as the
+  # service sees lib/, without test/support and test-only deps) in prod, and
+  # renders the views. Mirrors `mix precommit` in check-only mode.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Erlang/OTP and Elixir
+        id: beam
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      # deps/ and _build/ (test and prod) are tied to the exact OTP/Elixir
+      # versions, mix.lock and the compile-time config.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+          key: mix-v1-${{ runner.os }}-otp${{ steps.beam.outputs.otp-version }}-ex${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock', 'config/config.exs') }}
+          restore-keys: |
+            mix-v1-${{ runner.os }}-otp${{ steps.beam.outputs.otp-version }}-ex${{ steps.beam.outputs.elixir-version }}-
+
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix usage_rules.sync --check
+      - name: Compile (warnings as errors)
+        run: mix compile --warnings-as-errors
+      - name: Compile as the service sees lib/ (prod, warnings as errors)
+        run: MIX_ENV=prod mix compile --warnings-as-errors
+      - run: mix test

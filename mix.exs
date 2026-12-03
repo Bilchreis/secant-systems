@@ -1,0 +1,85 @@
+defmodule SecantSystems.MixProject do
+  # Development tooling only: editor support, compile checks, formatting and
+  # tests. The service never reads this file; it loads `lib/` by itself
+  # (SECANT_SYSTEMS_DIR), so code in `lib/` may use only other files in
+  # `lib/` and the service's own modules.
+  use Mix.Project
+
+  def project do
+    [
+      app: :secant_systems,
+      version: "0.1.0",
+      elixir: "~> 1.20.1",
+      elixirc_paths: elixirc_paths(Mix.env()),
+      deps: deps(),
+      aliases: aliases(),
+      usage_rules: usage_rules(),
+      hex: [
+        # the same advisory secant-service ignores, for the same reason (a
+        # Sign in with Apple flaw in a strategy it doesn't use); see its mix.exs
+        ignore_advisories: ["EEF-CVE-2026-117656"]
+      ]
+    ]
+  end
+
+  def cli, do: [preferred_envs: [precommit: :test]]
+
+  # no application callback: nothing here is started, here or in the service
+  def application, do: [extra_applications: [:logger]]
+
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_), do: ["lib"]
+
+  defp deps do
+    [
+      # compiled for its modules (behaviours, widgets, structs), never started:
+      # no database, endpoint or node connections. Override with
+      # SECANT_SERVICE_PATH=../secant-service while changing both at once.
+      secant_service(),
+      # already there through secant_service; listed so usage_rules finds
+      # their rules, versions left to the service's lock
+      {:phoenix, ">= 0.0.0", runtime: false},
+      {:phoenix_live_view, ">= 0.0.0", runtime: false},
+      {:lazy_html, ">= 0.0.0", only: :test},
+      # test too: `mix precommit` (test env) runs usage_rules.sync
+      {:usage_rules, "~> 1.3", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  defp aliases do
+    [
+      # Run before committing. CI runs the same checks in check-only mode.
+      precommit: [
+        "compile --warnings-as-errors",
+        # without test/support and test-only deps, as the service sees lib/
+        "cmd env MIX_ENV=prod mix compile --warnings-as-errors",
+        "usage_rules.sync --yes",
+        "format",
+        "test"
+      ]
+    ]
+  end
+
+  # Agent rules synced from deps by `mix usage_rules.sync` into AGENTS.md,
+  # as in secant-service minus what doesn't apply to definitions: the
+  # ash-framework and use-sobelow skills (no resources, controllers or SQL
+  # here) and phoenix:phoenix (routers, controllers, contexts).
+  defp usage_rules do
+    [
+      file: "AGENTS.md",
+      usage_rules: [
+        :usage_rules,
+        "phoenix:elixir",
+        "phoenix:html",
+        "phoenix:liveview"
+      ]
+    ]
+  end
+
+  defp secant_service do
+    case System.get_env("SECANT_SERVICE_PATH") do
+      nil -> {:secant_service, github: "Bilchreis/secant-service", branch: "main", runtime: false}
+      path -> {:secant_service, path: path, runtime: false}
+    end
+  end
+end
