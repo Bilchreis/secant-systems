@@ -74,6 +74,9 @@ datainfo.
   - [HZB.Systems.RockitHardware](HZB.Systems.RockitHardware.md): ROCK-IT's `RockitHardware:0`: all devices of the setup, as the hardware
 node declares them over its proxies: the gas dosing, the reactor cell and
 the gas analysis.
+  - [HZB.Systems.RockitHardware.Piping](HZB.Systems.RockitHardware.Piping.md): The piping of the ROCK-IT setup as a graph, for the synoptic
+(`HZB.Systems.RockitHardware.Synoptic`): which pipe sections carry flow for
+the current valve, switch and MFC readings.
   - [HZB.Systems.RockitHardware.Synoptic](HZB.Systems.RockitHardware.Synoptic.md): The piping of the ROCK-IT setup as one drawing, after the user interface
 mockup ("User Interface_V2"): the ten gas lines with their valves and
 MFCs, the switches, the reactor cell, the back pressure controllers, the

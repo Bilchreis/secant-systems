@@ -7,7 +7,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   (2000 × 870).
 
   Valves and switches are `sv_svg_state` groups on the valve terminal's
-  `target`: they show the requested state and a click switches it. Device
+  `target`: they show the requested state and a click switches it. The pipe
+  sections carrying flow (`HZB.Systems.RockitHardware.Piping`, from the
+  terminal's `value` and the MFC flows) are drawn thick and coloured, and
+  each switch shows the ports it connects now. Device
   boxes hold the usual widgets in a `foreignObject`. The analyzers show
   their status; their settings are in the panels below the drawing.
 
@@ -21,6 +24,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
 
   import SecantServiceWeb.SystemView.Widgets
 
+  alias HZB.Systems.RockitHardware.Piping
   alias HZB.Systems.View
 
   # MFC n: row centre y, inlet label, its small print
@@ -72,39 +76,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     {"Switch6", 1505, 635, :way3, "3-way FTIR", {1522, 640}}
   ]
 
-  @pipes [
-    # gas supply 1 (MFC 1–4) to switch 2, jumping the exhaust line at x 730
-    "M493 45 H595 M493 125 H595 M493 207 H515 M569 207 H595 M493 287 H515 M569 287 H595",
-    "M595 45 V287 H715 A15 15 0 0 1 745 287 H783 V610",
-    "M663 287 V475 M663 525 V687 H783 V660",
-    # gas supply 2 (MFC 5–8) to switch 1
-    "M493 393 H595 M493 473 H595 M493 553 H515 M569 553 H595 M493 635 H515 M569 635 H595",
-    "M595 393 V635 H622 V500 H637",
-    # exhaust after switch 2, over the top to the pump line
-    "M758 635 H730 V407 M730 353 V167 H1197 V475 H1625 V515",
-    "M916 167 V193 M916 247 V290",
-    # MS dilution line (MFC 9) up to switch 4 and over to switch 6
-    "M850 315 H891 M850 315 V353 M850 407 V741",
-    "M493 741 H1425 V717 M1425 663 V635",
-    # FTIR dilution line (MFC 10)
-    "M493 821 H1532 V769 M1532 715 V687",
-    # switch 2 to switch 3, jumping the MS dilution line at x 850
-    "M808 635 H835 A15 15 0 0 1 865 635 H891",
-    # reactor loop: switch 4, pressure in, reactor, pressure out, switch 3
-    "M941 315 H1073 V327 M1073 370 V392 M1073 517 V537 M1073 580 V635 H941",
-    "M916 340 V610",
-    # reactor pressure controller (PIC 1) to switch 5
-    "M916 660 V687 H970 M1165 687 H1277 V660",
-    # switch 5 to switch 6, the analyzers on the way
-    "M1302 635 H1480 M1383 580 V635 M1450 580 V635",
-    # switch 6 to the pump, the ambient exhaust and the FTIR
-    "M1505 610 V515 H1545 M1599 515 H1650 M1845 515 H1935",
-    "M1505 567 H1545 M1599 567 H1935",
-    "M1505 660 V687 H1650 M1715 687 H1935"
-  ]
-
-  # the flow calibrator's line, drawn apart in the mockup
-  @calibrator_pipe "M1252 635 H1197 V550 H1210"
+  # the flow calibrator's sections, drawn dashed as in the mockup
+  @dashed ~w(s5_cal cal_s5)
 
   @doc "The roles the drawing shows, under `at`."
   def roles(at) do
@@ -139,8 +112,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
         valves: @valves,
         switches: @switches,
-        pipes: @pipes,
-        calibrator_pipe: @calibrator_pipe
+        pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
+        dashed: @dashed,
+        flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
+        connections: connections(assigns.sys, roles.valves)
       )
 
     ~H"""
@@ -162,23 +137,17 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           stroke-dasharray="8 6"
           opacity="0.5"
         />
-        <text x="1588" y="828" font-size="14" text-anchor="end" fill="currentColor" opacity="0.7">
+        <text x="1597" y="855" font-size="14" text-anchor="end" fill="currentColor" opacity="0.7">
           Heating box
         </text>
 
+        <%!-- pipes; the sections carrying flow thick and coloured --%>
         <path
-          :for={pipe <- @pipes}
-          d={pipe}
+          :for={{id, d} <- @pipes}
+          d={d}
           fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        />
-        <path
-          d={@calibrator_pipe}
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-dasharray="6 4"
+          stroke-linejoin="round"
+          {pipe_style(MapSet.member?(@flow, id), id in @dashed)}
         />
 
         <%!-- inlets and outlets --%>
@@ -231,6 +200,15 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           <path :if={kind == :way3} d={three_way_path(x, y)} class="sv-shape" stroke="currentColor" />
           <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
         </.sv_svg_state>
+
+        <%!-- what each switch connects now (its value) --%>
+        <path
+          :for={{name, pair, d} <- @connections}
+          d={d}
+          fill="none"
+          pointer-events="none"
+          {pipe_style(MapSet.member?(@flow, {:switch, name, pair}), false)}
+        />
 
         <%!-- the MFCs --%>
         <foreignObject
@@ -344,6 +322,28 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       </div>
     </div>
     """
+  end
+
+  defp pipe_style(true, dashed?),
+    do: [stroke: "var(--color-info)", "stroke-width": "5", "stroke-dasharray": dash(dashed?)]
+
+  defp pipe_style(false, dashed?),
+    do: [stroke: "currentColor", "stroke-width": "2", "stroke-dasharray": dash(dashed?)]
+
+  defp dash(true), do: "6 4"
+  defp dash(false), do: nil
+
+  # the port pairs each switch connects in its current state (value), as
+  # curves through its centre
+  defp connections(sys, valves_role) do
+    for {name, {x, y, _}} <- Piping.switches(),
+        state = View.current(sys, valves_role, "value", name),
+        state in [0, 1],
+        {a, b} = pair <- Piping.connections(name, state) do
+      {ax, ay} = Piping.port(name, a)
+      {bx, by} = Piping.port(name, b)
+      {name, pair, "M#{ax} #{ay} Q#{x} #{y} #{bx} #{by}"}
+    end
   end
 
   defp valve_path(x, y, :h),
