@@ -191,6 +191,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           param="target"
           path={name}
           key="drawing"
+          label={"#{name}: #{purpose}"}
         >
           <title>{name}: {purpose}</title>
           <path d={valve_path(x, y, dir)} class="sv-shape" stroke="currentColor" />
@@ -203,6 +204,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           param="target"
           path={name}
           key="drawing"
+          label={"#{label(name)} (#{purpose}): #{@routes[name] || "position unknown"}"}
         >
           <title>
             {label(name)} ({purpose}): {@routes[name] || "position unknown"}. Click to switch.
