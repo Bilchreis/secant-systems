@@ -140,7 +140,7 @@ defmodule HZB.Systems.View do
       role={@role}
       param={@param}
       path={@path}
-      key={@key}
+      key={readout_key(@key)}
       digits={@digits}
       width={@width}
       unit={@unit}
@@ -150,6 +150,10 @@ defmodule HZB.Systems.View do
     />
     """
   end
+
+  # ids of their own, apart from an `sv_value` of the same target
+  defp readout_key(nil), do: "readout"
+  defp readout_key(key), do: "readout-" <> key
 
   @doc "A number as `readout/1` shows it: `digits` decimals, exponent notation outside 0.001…100000."
   defdelegate format_number(value, digits), to: Widgets

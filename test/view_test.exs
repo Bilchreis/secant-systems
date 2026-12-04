@@ -2,6 +2,7 @@ defmodule HZB.Systems.ViewTest do
   @moduledoc "The readout of `HZB.Systems.View`: fixed decimals, units, blanks."
   use SecantSystems.ViewCase, async: true
 
+  import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
   alias HZB.Systems.View
@@ -26,6 +27,25 @@ defmodule HZB.Systems.ViewTest do
     html = render_component(&View.readout/1, sys: sys, role: "current", param: "value", digits: 1)
     assert html =~ "12.3 A"
     assert html =~ "min-width: 10ch"
+  end
+
+  test "a readout and an sv_value of one target have ids of their own" do
+    sys =
+      view_context(SecantSystems.Samples.Sample, 0, %{"current" => current()},
+        values: %{{"current", "value"} => 12.3456}
+      )
+
+    assigns = %{sys: sys}
+
+    html =
+      Phoenix.LiveViewTest.rendered_to_string(~H"""
+      <View.readout sys={@sys} role="current" param="value" />
+      <SecantServiceWeb.SystemView.Widgets.sv_value sys={@sys} role="current" param="value" />
+      """)
+
+    ids = Regex.scan(~r/id="([^"]+)"/, html, capture: :all_but_first)
+    assert length(ids) == 2
+    assert ids == Enum.uniq(ids)
   end
 
   test "an empty string shows as blank" do
