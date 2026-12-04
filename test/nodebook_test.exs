@@ -101,6 +101,9 @@ defmodule HZB.Systems.NodebookTest do
 
       assert html =~ "Experiment"
       assert text(html) =~ "Reactor_line"
+      # the modes are set together, each domain a select of the form
+      assert html =~ "Set modes"
+      assert html =~ ~s(<select name="members[experiment]")
     end
   end
 
@@ -203,7 +206,11 @@ defmodule HZB.Systems.NodebookTest do
     test "tabulates the gases and plots the composition" do
       node = load_node("nodebook_abstraction_layer")
       sys = node_context(node, "MFC_group_1_system")
-      assert %SecantService.PlotDB.LinesPlot{} = sys.plots["composition"]
+      # the gases stacked on one panel, the total flow on a second
+      assert %SecantService.PlotDB.LinesPlot{panels: [_, _], traces: traces} =
+               sys.plots["composition"]
+
+      assert [%{stack: "gases"}, %{panel: 1}, %{panel: 1, setpoint?: true}] = traces
 
       html =
         render_node_view(node, "MFC_group_1_system",
@@ -214,6 +221,11 @@ defmodule HZB.Systems.NodebookTest do
       assert html =~ "85 %" or html =~ "85.0 %"
       assert html =~ "Total flow"
       assert html =~ "Preset"
+
+      # one form sets the fractions and the total flow together
+      assert html =~ "Set mixture"
+      assert html =~ ~s(name="members[composition.3]")
+      assert html =~ ~s(name="members[total_flow]")
     end
 
     test "leaves out the preset when the node has none" do

@@ -1,7 +1,9 @@
 defmodule HZB.Systems.GasMixture.Composition do
   @moduledoc """
-  The `composition` role of `HZB.Systems.GasMixture`: the fraction of each
-  gas (labelled from `gas_list`) and, on the second axis, the total flow.
+  The `composition` role of `HZB.Systems.GasMixture`: a plot of two panels,
+  the fraction of each gas (labelled from `gas_list`) as stacked areas, so
+  the mixture shows at a glance, and below it the total flow with its
+  target.
   """
   @behaviour SecantServiceWeb.SystemRole
 
@@ -12,21 +14,25 @@ defmodule HZB.Systems.GasMixture.Composition do
 
   def plot do
     %LinesPlot{
-      axes: [%{name: "fraction", unit: "%"}, %{name: "total flow"}],
+      panels: [
+        %{name: "composition", unit: "%", min: 0, max: 100},
+        %{name: "total flow"}
+      ],
       traces: [
         %Trace{
           param: "value",
           path: ["composition"],
           pick: :each,
-          label: %LabelSource{path: ["gas_list"]}
+          label: %LabelSource{path: ["gas_list"]},
+          stack: "gases"
         },
-        %Trace{param: "value", path: ["total_flow"], label: "total flow", axis: 1},
+        %Trace{param: "value", path: ["total_flow"], label: "total flow", panel: 1},
         %Trace{
           param: "target",
           path: ["total_flow"],
-          label: "total flow target",
+          label: "target",
           setpoint?: true,
-          axis: 1
+          panel: 1
         }
       ]
     }
