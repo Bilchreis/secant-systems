@@ -73,6 +73,9 @@ defmodule SecantSystems.MixProject do
   defp docs do
     [
       main: "readme",
+      logo: "assets/logo.svg",
+      # the README shows assets/secant-systems.svg by this same path
+      assets: %{"assets" => "assets"},
       source_ref: "main",
       extras: [
         "README.md": [title: "Overview"],

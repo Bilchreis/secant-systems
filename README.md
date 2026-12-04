@@ -1,4 +1,4 @@
-# secant-systems
+# ![secant-systems](assets/secant-systems.svg)
 
 SECoP system definitions and system views for
 [secant-service](https://github.com/Bilchreis/secant-service).
