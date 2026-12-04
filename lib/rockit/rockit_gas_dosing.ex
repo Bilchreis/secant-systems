@@ -1,0 +1,93 @@
+defmodule HZB.Systems.RockitGasDosing do
+  @moduledoc """
+  ROCK-IT's `RockitGasDosing:0`: the gas dosing hardware, a system of
+  systems: ten mass flow controllers (`mfc_1` … `mfc_10`), two back pressure
+  controllers, the valve terminal (`valves`, a `RockitValveManifold`) and the
+  reference flow meter (`flow_calibrator`). Every part is required.
+  """
+  @behaviour SecantServiceWeb.SystemDefinition
+  use Phoenix.Component
+
+  import HZB.Systems.View, only: [section: 1, grid: 1]
+
+  alias HZB.Systems.{
+    GasFlowCalibrator,
+    MassFlowController,
+    PressureController,
+    RockitValveManifold,
+    View
+  }
+
+  @mfcs Enum.map(1..10, &"mfc_#{&1}")
+  @back_pressure ~w(back_pressure_1 back_pressure_2)
+
+  def system, do: "RockitGasDosing"
+  def versions, do: [0]
+  def roles(0), do: %{}
+  def view(0), do: View.view(declarations(nil), &body/1)
+
+  @doc "What the panel reads and runs, under the subsystem role path `at`."
+  def declarations(at) do
+    View.merge(
+      Enum.map(@mfcs, &MassFlowController.declarations(View.role(at, &1))) ++
+        Enum.map(@back_pressure, &PressureController.declarations(View.role(at, &1))) ++
+        [
+          RockitValveManifold.declarations(View.role(at, "valves")),
+          GasFlowCalibrator.declarations(View.role(at, "flow_calibrator"))
+        ]
+    )
+  end
+
+  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :plot, :boolean, default: true
+
+  @doc "The gas dosing at `at`: the MFC table, back pressure, valves and flow meter."
+  def panel(assigns) do
+    assigns =
+      assign(assigns,
+        mfcs:
+          Enum.map(@mfcs, &{View.role(assigns.at, &1), "MFC " <> String.trim_leading(&1, "mfc_")}),
+        back_pressure: Enum.map(@back_pressure, &View.role(assigns.at, &1)),
+        valves: View.role(assigns.at, "valves"),
+        calibrator: View.role(assigns.at, "flow_calibrator")
+      )
+
+    ~H"""
+    <div class="flex flex-col gap-3">
+      <.section title="Mass flow controllers">
+        <div class="overflow-x-auto">
+          <table class="table w-full text-sm">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Gas</th>
+                <th class="text-right">Flow</th>
+                <th class="text-right">Setpoint</th>
+                <th>Target</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <MassFlowController.row :for={{at, label} <- @mfcs} sys={@sys} at={at} label={label} />
+            </tbody>
+          </table>
+        </div>
+      </.section>
+      <.grid>
+        <PressureController.panel
+          :for={{at, n} <- Enum.with_index(@back_pressure, 1)}
+          sys={@sys}
+          at={at}
+          title={"Back pressure #{n}"}
+          plot={@plot}
+        />
+        <GasFlowCalibrator.panel sys={@sys} at={@calibrator} plot={@plot} />
+      </.grid>
+      <RockitValveManifold.panel sys={@sys} at={@valves} />
+    </div>
+    """
+  end
+end

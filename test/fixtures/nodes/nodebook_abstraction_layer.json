@@ -1,0 +1,7707 @@
+{
+ "description": "SEC node for abstracted control methods used in the project ROCK-IT at HZB",
+ "equipment_id": "ROCK_IT_abstraction_layer",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "MFC_group_1": {
+   "_plotly": {
+    "data": [
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "line": {
+       "color": "#ff7f0e"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        1
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "line": {
+       "color": "#2ca02c"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        2
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "line": {
+       "color": "#d62728"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        3
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "line": {
+       "color": "#ff7f0e"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        1
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "line": {
+       "color": "#2ca02c"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        2
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "line": {
+       "color": "#d62728"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        3
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "name": "value",
+      "parameter": "value",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "name": "target",
+      "parameter": "target",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     }
+    ],
+    "layout": {
+     "annotations": [
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Current Gas Composition (value)",
+       "x": 0.15,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Targeted Gas Composition (target)",
+       "x": 0.5,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Total Flow",
+       "x": 0.85,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      }
+     ],
+     "grid": {
+      "columns": 3,
+      "pattern": "independent",
+      "rows": 1
+     },
+     "margin": {
+      "b": 40,
+      "l": 50,
+      "r": 20,
+      "t": 10
+     },
+     "xaxis": {
+      "domain": [
+       0,
+       0.3
+      ],
+      "rangeselector": {
+       "active": 5,
+       "buttons": [
+        {
+         "count": 1,
+         "label": "1m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 10,
+         "label": "10m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 30,
+         "label": "30m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1h",
+         "step": "hour",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1d",
+         "step": "day",
+         "stepmode": "backward"
+        },
+        {
+         "label": "all",
+         "step": "all"
+        }
+       ],
+       "x": 0,
+       "xanchor": "left",
+       "y": 1.12,
+       "yanchor": "bottom"
+      },
+      "rangeslider": {
+       "visible": false
+      },
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis2": {
+      "anchor": "y2",
+      "domain": [
+       0.35,
+       0.65
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis3": {
+      "anchor": "y3",
+      "domain": [
+       0.7,
+       1
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "yaxis": {
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis2": {
+      "anchor": "x2",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis3": {
+      "anchor": "x3",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "ml/min"
+      }
+     }
+    }
+   },
+   "accessibles": {
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "_gas_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of available gases",
+     "readonly": true
+    },
+    "_mfc_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of MFCs represented by the group",
+     "readonly": true
+    },
+    "_use_cache": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "True: use cached readings for construction of gas composition\nFalse: force flow reads from massflow controllers\n(will introduce a lot of roundtrips)",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 4,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 4,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Targeted gas composition of and total flow of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 4,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 4,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Current gas composition of and total flow of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Represents a group of mass flow controllers, allowing for gas composition control",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroup",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "MFC_group_1_calibration": {
+   "accessibles": {
+    "_calibrate_device_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 60,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "list of devices which need to be calibrated",
+     "readonly": true
+    },
+    "_calibration_setting": {
+     "datainfo": {
+      "members": {
+       "average_number": {
+        "max": 20,
+        "min": 1,
+        "type": "int"
+       },
+       "calibrate_device": {
+        "members": {
+         "massflow_contr1": 0,
+         "massflow_contr2": 1,
+         "massflow_contr3": 2
+        },
+        "type": "enum"
+       },
+       "calibration_target_array": {
+        "maxlen": 100,
+        "members": {
+         "max": 100000000.0,
+         "min": -100000000.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "calibration_type": {
+        "members": {
+         "flow_calibration": 0,
+         "temperature_calibration": 1
+        },
+        "type": "enum"
+       },
+       "polynomial_order": {
+        "max": 5,
+        "min": 1,
+        "type": "int"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "calibration settings for type, averaging and polynomial fitting",
+     "readonly": false
+    },
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start automated calibration routiines"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop automated calibration routiines"
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "forward_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "inverse_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "measurement": {
+        "maxlen": 10000,
+        "members": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "measurement and coefficients from calibration device",
+     "readonly": true
+    }
+   },
+   "description": "Automated calibration routines for flow and temperature calibration",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.automated_calibration_refactor.automated_calibrator",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "MFC_group_1_preset": {
+   "accessibles": {
+    "_add_preset": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "composition": {
+         "maxlen": 4,
+         "members": {
+          "max": 100.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "%"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "gas_list": {
+         "maxlen": 4,
+         "members": {
+          "type": "string"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "name": {
+         "type": "string"
+        },
+        "preset": {
+         "members": {
+          "preset_01": 1,
+          "preset_02": 2,
+          "preset_03": 3,
+          "preset_04": 4,
+          "preset_05": 5,
+          "preset_06": 6,
+          "preset_07": 7,
+          "preset_08": 8,
+          "preset_09": 9,
+          "preset_10": 10
+         },
+         "type": "enum"
+        },
+        "total_flow": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "ml/min"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "type": "command"
+     },
+     "description": "sets the preset to the given values"
+    },
+    "_presets": {
+     "datainfo": {
+      "members": {
+       "no_flow": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_01": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_02": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_03": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_04": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_05": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_06": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_07": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_08": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_09": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_10": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Mapping of preset number to gas composition and total flow",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Targeted preset of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Current preset of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Preset for gas composition for a group of mass flow controllers",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroupPreset",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "MFC_group_2": {
+   "_plotly": {
+    "data": [
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "line": {
+       "color": "#ff7f0e"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        1
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "line": {
+       "color": "#2ca02c"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        2
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "line": {
+       "color": "#d62728"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        3
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "line": {
+       "color": "#ff7f0e"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        1
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        1
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "line": {
+       "color": "#2ca02c"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        2
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        2
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "line": {
+       "color": "#d62728"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        3
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        3
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "name": "value",
+      "parameter": "value",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "name": "target",
+      "parameter": "target",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     }
+    ],
+    "layout": {
+     "annotations": [
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Current Gas Composition (value)",
+       "x": 0.15,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Targeted Gas Composition (target)",
+       "x": 0.5,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Total Flow",
+       "x": 0.85,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      }
+     ],
+     "grid": {
+      "columns": 3,
+      "pattern": "independent",
+      "rows": 1
+     },
+     "margin": {
+      "b": 40,
+      "l": 50,
+      "r": 20,
+      "t": 10
+     },
+     "xaxis": {
+      "domain": [
+       0,
+       0.3
+      ],
+      "rangeselector": {
+       "active": 5,
+       "buttons": [
+        {
+         "count": 1,
+         "label": "1m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 10,
+         "label": "10m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 30,
+         "label": "30m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1h",
+         "step": "hour",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1d",
+         "step": "day",
+         "stepmode": "backward"
+        },
+        {
+         "label": "all",
+         "step": "all"
+        }
+       ],
+       "x": 0,
+       "xanchor": "left",
+       "y": 1.12,
+       "yanchor": "bottom"
+      },
+      "rangeslider": {
+       "visible": false
+      },
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis2": {
+      "anchor": "y2",
+      "domain": [
+       0.35,
+       0.65
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis3": {
+      "anchor": "y3",
+      "domain": [
+       0.7,
+       1
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "yaxis": {
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis2": {
+      "anchor": "x2",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis3": {
+      "anchor": "x3",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "ml/min"
+      }
+     }
+    }
+   },
+   "accessibles": {
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "_gas_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of available gases",
+     "readonly": true
+    },
+    "_mfc_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of MFCs represented by the group",
+     "readonly": true
+    },
+    "_use_cache": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "True: use cached readings for construction of gas composition\nFalse: force flow reads from massflow controllers\n(will introduce a lot of roundtrips)",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 4,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 4,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Targeted gas composition of and total flow of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 4,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 4,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 4,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Current gas composition of and total flow of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Represents a group of mass flow controllers, allowing for gas composition control",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroup",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "MFC_group_2_calibration": {
+   "accessibles": {
+    "_calibrate_device_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 60,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "list of devices which need to be calibrated",
+     "readonly": true
+    },
+    "_calibration_setting": {
+     "datainfo": {
+      "members": {
+       "average_number": {
+        "max": 20,
+        "min": 1,
+        "type": "int"
+       },
+       "calibrate_device": {
+        "members": {
+         "massflow_contr1": 0,
+         "massflow_contr2": 1,
+         "massflow_contr3": 2
+        },
+        "type": "enum"
+       },
+       "calibration_target_array": {
+        "maxlen": 100,
+        "members": {
+         "max": 100000000.0,
+         "min": -100000000.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "calibration_type": {
+        "members": {
+         "flow_calibration": 0,
+         "temperature_calibration": 1
+        },
+        "type": "enum"
+       },
+       "polynomial_order": {
+        "max": 5,
+        "min": 1,
+        "type": "int"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "calibration settings for type, averaging and polynomial fitting",
+     "readonly": false
+    },
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start automated calibration routiines"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop automated calibration routiines"
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "forward_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "inverse_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "measurement": {
+        "maxlen": 10000,
+        "members": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "measurement and coefficients from calibration device",
+     "readonly": true
+    }
+   },
+   "description": "Automated calibration routines for flow and temperature calibration",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.automated_calibration_refactor.automated_calibrator",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "MFC_group_2_preset": {
+   "accessibles": {
+    "_add_preset": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "composition": {
+         "maxlen": 4,
+         "members": {
+          "max": 100.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "%"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "gas_list": {
+         "maxlen": 4,
+         "members": {
+          "type": "string"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "name": {
+         "type": "string"
+        },
+        "preset": {
+         "members": {
+          "preset_01": 1,
+          "preset_02": 2,
+          "preset_03": 3,
+          "preset_04": 4,
+          "preset_05": 5,
+          "preset_06": 6,
+          "preset_07": 7,
+          "preset_08": 8,
+          "preset_09": 9,
+          "preset_10": 10
+         },
+         "type": "enum"
+        },
+        "total_flow": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "ml/min"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "type": "command"
+     },
+     "description": "sets the preset to the given values"
+    },
+    "_presets": {
+     "datainfo": {
+      "members": {
+       "no_flow": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_01": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_02": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_03": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_04": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_05": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_06": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_07": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_08": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_09": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_10": {
+        "members": {
+         "composition": {
+          "maxlen": 4,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 4,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 4,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Mapping of preset number to gas composition and total flow",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Targeted preset of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Current preset of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Preset for gas composition for a group of mass flow controllers",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroupPreset",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "MFC_group_3": {
+   "_plotly": {
+    "data": [
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "value",
+      "showlegend": true,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "groupnorm": "percent",
+      "legendgroup": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "line": {
+       "color": "#1f77b4"
+      },
+      "name": {
+       "indices": 0,
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_list",
+        0
+       ]
+      },
+      "parameter": "target",
+      "showlegend": false,
+      "stackgroup": "one",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "composition",
+        0
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "name": "value",
+      "parameter": "value",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "name": "target",
+      "parameter": "target",
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "value",
+        "total_flow"
+       ]
+      },
+      "yaxis": "y3"
+     }
+    ],
+    "layout": {
+     "annotations": [
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Current Gas Composition (value)",
+       "x": 0.15,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Targeted Gas Composition (target)",
+       "x": 0.5,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 14
+       },
+       "showarrow": false,
+       "text": "Total Flow",
+       "x": 0.85,
+       "xanchor": "center",
+       "xref": "paper",
+       "y": 1.02,
+       "yanchor": "bottom",
+       "yref": "paper"
+      }
+     ],
+     "grid": {
+      "columns": 3,
+      "pattern": "independent",
+      "rows": 1
+     },
+     "margin": {
+      "b": 40,
+      "l": 50,
+      "r": 20,
+      "t": 10
+     },
+     "xaxis": {
+      "domain": [
+       0,
+       0.3
+      ],
+      "rangeselector": {
+       "active": 5,
+       "buttons": [
+        {
+         "count": 1,
+         "label": "1m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 10,
+         "label": "10m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 30,
+         "label": "30m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1h",
+         "step": "hour",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1d",
+         "step": "day",
+         "stepmode": "backward"
+        },
+        {
+         "label": "all",
+         "step": "all"
+        }
+       ],
+       "x": 0,
+       "xanchor": "left",
+       "y": 1.12,
+       "yanchor": "bottom"
+      },
+      "rangeslider": {
+       "visible": false
+      },
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis2": {
+      "anchor": "y2",
+      "domain": [
+       0.35,
+       0.65
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "xaxis3": {
+      "anchor": "y3",
+      "domain": [
+       0.7,
+       1
+      ],
+      "matches": "x",
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "yaxis": {
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis2": {
+      "anchor": "x2",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "%"
+      }
+     },
+     "yaxis3": {
+      "anchor": "x3",
+      "domain": [
+       0,
+       1
+      ],
+      "title": {
+       "text": "ml/min"
+      }
+     }
+    }
+   },
+   "accessibles": {
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "_gas_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of available gases",
+     "readonly": true
+    },
+    "_mfc_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "type": "string"
+      },
+      "minlen": 0,
+      "type": "array"
+     },
+     "description": "List of MFCs represented by the group",
+     "readonly": true
+    },
+    "_use_cache": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "True: use cached readings for construction of gas composition\nFalse: force flow reads from massflow controllers\n(will introduce a lot of roundtrips)",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 1,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 1,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Targeted gas composition of and total flow of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "composition": {
+        "maxlen": 1,
+        "members": {
+         "max": 100.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "%"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "gas_list": {
+        "maxlen": 1,
+        "members": {
+         "type": "string"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "total_flow": {
+        "max": 3000.0,
+        "min": 0.0,
+        "type": "double",
+        "unit": "ml/min"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Current gas composition of and total flow of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Represents a group of mass flow controllers, allowing for gas composition control",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroup",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "MFC_group_3_calibration": {
+   "accessibles": {
+    "_calibrate_device_list": {
+     "datainfo": {
+      "maxlen": 100,
+      "members": {
+       "maxchars": 60,
+       "type": "string"
+      },
+      "minlen": 1,
+      "type": "array"
+     },
+     "description": "list of devices which need to be calibrated",
+     "readonly": true
+    },
+    "_calibration_setting": {
+     "datainfo": {
+      "members": {
+       "average_number": {
+        "max": 20,
+        "min": 1,
+        "type": "int"
+       },
+       "calibrate_device": {
+        "members": {
+         "massflow_contr1": 0,
+         "massflow_contr2": 1,
+         "massflow_contr3": 2
+        },
+        "type": "enum"
+       },
+       "calibration_target_array": {
+        "maxlen": 100,
+        "members": {
+         "max": 100000000.0,
+         "min": -100000000.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       },
+       "calibration_type": {
+        "members": {
+         "flow_calibration": 0,
+         "temperature_calibration": 1
+        },
+        "type": "enum"
+       },
+       "polynomial_order": {
+        "max": 5,
+        "min": 1,
+        "type": "int"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "calibration settings for type, averaging and polynomial fitting",
+     "readonly": false
+    },
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "start automated calibration routiines"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "stop automated calibration routiines"
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "forward_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "inverse_calib_coeff": {
+        "maxlen": 5,
+        "members": {
+         "max": 3000.0,
+         "min": -3000.0,
+         "type": "double"
+        },
+        "minlen": 2,
+        "type": "array"
+       },
+       "measurement": {
+        "maxlen": 10000,
+        "members": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double"
+        },
+        "minlen": 1,
+        "type": "array"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "measurement and coefficients from calibration device",
+     "readonly": true
+    }
+   },
+   "description": "Automated calibration routines for flow and temperature calibration",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.automated_calibration_refactor.automated_calibrator",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "MFC_group_3_preset": {
+   "accessibles": {
+    "_add_preset": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "composition": {
+         "maxlen": 4,
+         "members": {
+          "max": 100.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "%"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "gas_list": {
+         "maxlen": 4,
+         "members": {
+          "type": "string"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "name": {
+         "type": "string"
+        },
+        "preset": {
+         "members": {
+          "preset_01": 1,
+          "preset_02": 2,
+          "preset_03": 3,
+          "preset_04": 4,
+          "preset_05": 5,
+          "preset_06": 6,
+          "preset_07": 7,
+          "preset_08": 8,
+          "preset_09": 9,
+          "preset_10": 10
+         },
+         "type": "enum"
+        },
+        "total_flow": {
+         "max": 3000.0,
+         "min": 0.0,
+         "type": "double",
+         "unit": "ml/min"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "type": "command"
+     },
+     "description": "sets the preset to the given values"
+    },
+    "_presets": {
+     "datainfo": {
+      "members": {
+       "no_flow": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_01": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_02": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_03": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_04": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_05": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_06": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_07": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_08": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_09": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       },
+       "preset_10": {
+        "members": {
+         "composition": {
+          "maxlen": 1,
+          "members": {
+           "max": 100.0,
+           "min": 0.0,
+           "type": "double",
+           "unit": "%"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "gas_list": {
+          "maxlen": 1,
+          "members": {
+           "type": "string"
+          },
+          "minlen": 1,
+          "type": "array"
+         },
+         "name": {
+          "maxchars": 150,
+          "type": "string"
+         },
+         "total_flow": {
+          "max": 3000.0,
+          "min": 0.0,
+          "type": "double",
+          "unit": "ml/min"
+         }
+        },
+        "type": "struct"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "Mapping of preset number to gas composition and total flow",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "not implemented - this is a no-op"
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Targeted preset of MFC group",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "no_flow": 99,
+       "preset_01": 1,
+       "preset_02": 2,
+       "preset_03": 3,
+       "preset_04": 4,
+       "preset_05": 5,
+       "preset_06": 6,
+       "preset_07": 7,
+       "preset_08": 8,
+       "preset_09": 9,
+       "preset_10": 10,
+       "undefined": 0
+      },
+      "type": "enum"
+     },
+     "description": "Current preset of MFC group",
+     "readonly": true
+    }
+   },
+   "description": "Preset for gas composition for a group of mass flow controllers",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_composition.MFCGroupPreset",
+   "interface_classes": [
+    "Drivable"
+   ]
+  },
+  "gas_op_mode": {
+   "_plotly": {
+    "data": [
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Reactor_MFC</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Reactor_MFC",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#6366F1",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": -1,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#F97316",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": -1,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Reactor_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#14B8A6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Reactor_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": -1,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Exhaust_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#06B6D4",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Exhaust_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Reactor_MFC</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Reactor_MFC",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#6366F1",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": 1,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#F97316",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": 1,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Reactor_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#14B8A6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Reactor_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": 1,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Exhaust_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#06B6D4",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Exhaust_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Reactor_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Bypass_mode</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Bypass_mode",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Reactor_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Bypass_mode</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Bypass_mode",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Dilution_FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_FTIR",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Dilution_FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_FTIR",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Dilution_MS</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_MS",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Sample_Installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Sample_Installation_purging",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Leak_testing_reactor_after_sample_installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak_testing_reactor_after_sample_installation_purging",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Dilution_MS</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_MS",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Sample_Installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Sample_Installation_purging",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Leak_testing_reactor_after_sample_installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak_testing_reactor_after_sample_installation_purging",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_via_vacuum_pump</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_via_vacuum_pump",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_ambient_pressure</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_ambient_pressure",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "FTIR",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> MS_Pressure_regulated</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "MS_Pressure_regulated",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_via_vacuum_pump</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_via_vacuum_pump",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_ambient_pressure</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_ambient_pressure",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "FTIR",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> MS_Pressure_regulated</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "MS_Pressure_regulated",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Leak test</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak test",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Purge</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Purge",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Evacuation</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Evacuation",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Reactor_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Bypass_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Bypass_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Leak test</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak test",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Purge</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Purge",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Evacuation</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Evacuation",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Reactor_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Bypass_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Bypass_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     }
+    ],
+    "layout": {
+     "annotations": [
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "gas_source_selection",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.98,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "experiment",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.81,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "dilution_ftir",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.64,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "dilution_ms_sample_chg",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.47,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "exhaust_and_analytics",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.30000000000000004,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "setup_commissioning",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.13000000000000014,
+       "yanchor": "bottom",
+       "yref": "paper"
+      }
+     ],
+     "grid": {
+      "columns": 1,
+      "pattern": "independent",
+      "rows": 6
+     },
+     "margin": {
+      "b": 40,
+      "l": 50,
+      "r": 20,
+      "t": 40
+     },
+     "xaxis": {
+      "domain": [
+       0,
+       1
+      ],
+      "rangeselector": {
+       "active": 5,
+       "buttons": [
+        {
+         "count": 1,
+         "label": "1m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 10,
+         "label": "10m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 30,
+         "label": "30m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1h",
+         "step": "hour",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1d",
+         "step": "day",
+         "stepmode": "backward"
+        },
+        {
+         "label": "all",
+         "step": "all"
+        }
+       ],
+       "x": 0,
+       "xanchor": "left",
+       "y": 1.1,
+       "yanchor": "bottom"
+      },
+      "rangeslider": {
+       "visible": false
+      },
+      "showticklabels": false,
+      "title": {
+       "text": ""
+      },
+      "type": "date"
+     },
+     "xaxis2": {
+      "anchor": "y2",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis3": {
+      "anchor": "y3",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis4": {
+      "anchor": "y4",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis5": {
+      "anchor": "y5",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis6": {
+      "anchor": "y6",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": true,
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "yaxis": {
+      "anchor": "x",
+      "domain": [
+       0.85,
+       1.0
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis2": {
+      "anchor": "x2",
+      "domain": [
+       0.68,
+       0.8300000000000001
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis3": {
+      "anchor": "x3",
+      "domain": [
+       0.51,
+       0.66
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis4": {
+      "anchor": "x4",
+      "domain": [
+       0.33999999999999997,
+       0.49
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis5": {
+      "anchor": "x5",
+      "domain": [
+       0.17000000000000007,
+       0.32000000000000006
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis6": {
+      "anchor": "x6",
+      "domain": [
+       1.3877787807814457e-16,
+       0.15000000000000013
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     }
+    }
+   },
+   "accessibles": {
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "trigger stop command to goto safe mode for valve constellation."
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "dilution_ftir": {
+        "members": {
+         "Closed": 1,
+         "Dilution_FTIR": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "dilution_ms_sample_chg": {
+        "members": {
+         "Closed": 1,
+         "Dilution_MS": 2,
+         "Leak_testing_reactor_after_sample_installation_purging": 4,
+         "Sample_Installation_purging": 3,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "exhaust_and_analytics": {
+        "members": {
+         "Closed": 1,
+         "Exhaust_ambient_pressure": 3,
+         "Exhaust_via_vacuum_pump": 2,
+         "FTIR": 4,
+         "MS_Pressure_regulated": 5,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "experiment": {
+        "members": {
+         "Bypass_mode": 3,
+         "Closed": 1,
+         "Reactor_line": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "gas_source_selection": {
+        "members": {
+         "Closed": 1,
+         "Mix_Mode_GS1_GS2_Exhaust": 7,
+         "Mix_Mode_GS1_GS2_Reactor": 6,
+         "Parallel_Mode_GS1_Exhaust_GS2_Reactor": 9,
+         "Parallel_Mode_GS1_Reactor_GS2_Exhaust": 8,
+         "Single_Mode_MFC_Group_1_GS1_Exhaust": 3,
+         "Single_Mode_MFC_Group_1_GS1_Reactor_MFC": 2,
+         "Single_Mode_MFC_Group_2_GS2_Exhaust": 5,
+         "Single_Mode_MFC_Group_2_GS2_Reactor": 4,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "setup_commissioning": {
+        "members": {
+         "Calibrabration_Mode_Bypass_line": 5,
+         "Calibrabration_Mode_Reactor_line": 4,
+         "Evacuation": 3,
+         "Leak test": 1,
+         "Purge": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "targeted gas operation modes of gas supply system",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "dilution_ftir": {
+        "members": {
+         "Closed": 1,
+         "Dilution_FTIR": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "dilution_ms_sample_chg": {
+        "members": {
+         "Closed": 1,
+         "Dilution_MS": 2,
+         "Leak_testing_reactor_after_sample_installation_purging": 4,
+         "Sample_Installation_purging": 3,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "exhaust_and_analytics": {
+        "members": {
+         "Closed": 1,
+         "Exhaust_ambient_pressure": 3,
+         "Exhaust_via_vacuum_pump": 2,
+         "FTIR": 4,
+         "MS_Pressure_regulated": 5,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "experiment": {
+        "members": {
+         "Bypass_mode": 3,
+         "Closed": 1,
+         "Reactor_line": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "gas_source_selection": {
+        "members": {
+         "Closed": 1,
+         "Mix_Mode_GS1_GS2_Exhaust": 7,
+         "Mix_Mode_GS1_GS2_Reactor": 6,
+         "Parallel_Mode_GS1_Exhaust_GS2_Reactor": 9,
+         "Parallel_Mode_GS1_Reactor_GS2_Exhaust": 8,
+         "Single_Mode_MFC_Group_1_GS1_Exhaust": 3,
+         "Single_Mode_MFC_Group_1_GS1_Reactor_MFC": 2,
+         "Single_Mode_MFC_Group_2_GS2_Exhaust": 5,
+         "Single_Mode_MFC_Group_2_GS2_Reactor": 4,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "setup_commissioning": {
+        "members": {
+         "Calibrabration_Mode_Bypass_line": 5,
+         "Calibrabration_Mode_Reactor_line": 4,
+         "Evacuation": 3,
+         "Leak test": 1,
+         "Purge": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "current gas operation modes of gas supply system",
+     "readonly": true
+    }
+   },
+   "description": "abstracted method to setup gas operation mode for gas supply system",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_operation.GasOperation",
+   "interface_classes": [
+    "Drivable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "MFC_group_1_calibration_system": {
+   "description": "automated calibration of the MFCs in MFC_group_1",
+   "modules": {
+    "calibration": "MFC_group_1_calibration"
+   },
+   "system": "FlowCalibration"
+  },
+  "MFC_group_1_system": {
+   "description": "gas mixture of the MFCs in MFC_group_1",
+   "modules": {
+    "composition": "MFC_group_1",
+    "preset": "MFC_group_1_preset"
+   },
+   "system": "GasMixture"
+  },
+  "MFC_group_2_calibration_system": {
+   "description": "automated calibration of the MFCs in MFC_group_2",
+   "modules": {
+    "calibration": "MFC_group_2_calibration"
+   },
+   "system": "FlowCalibration"
+  },
+  "MFC_group_2_system": {
+   "description": "gas mixture of the MFCs in MFC_group_2",
+   "modules": {
+    "composition": "MFC_group_2",
+    "preset": "MFC_group_2_preset"
+   },
+   "system": "GasMixture"
+  },
+  "MFC_group_3_calibration_system": {
+   "description": "automated calibration of the MFCs in MFC_group_3",
+   "modules": {
+    "calibration": "MFC_group_3_calibration"
+   },
+   "system": "FlowCalibration"
+  },
+  "MFC_group_3_system": {
+   "description": "gas mixture of the MFCs in MFC_group_3",
+   "modules": {
+    "composition": "MFC_group_3",
+    "preset": "MFC_group_3_preset"
+   },
+   "system": "GasMixture"
+  },
+  "gas_op_mode_system": {
+   "description": "gas operation modes",
+   "modules": {
+    "operation": "gas_op_mode"
+   },
+   "system": "GasRouting"
+  }
+ }
+}

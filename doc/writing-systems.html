@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="SECant systems v0.1.0">
+
+
+    <title>Writing systems — SECant systems v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-1B60A600.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
+SECant systems
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-extra" id="main" data-type="extras">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of SECant systems</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>Writing systems</h1>
+
+<a href="writing-systems.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+      <a href="https://github.com/Bilchreis/secant-systems/blob/main/guides/writing-systems.md#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+<p>This guide walks through adding a SECoP system to this repository: from the
+schema a node declares to a definition with a view that is tested, checked
+and loaded by a running service.</p><p>The contracts themselves are documented in secant-service:</p><ul><li><a rel="nofollow" href="https://bilchreis.github.io/secant-service/system-definitions.html">System definitions</a>:
+what a definition is, and how the service loads a directory of them;</li><li><a rel="nofollow" href="https://bilchreis.github.io/secant-service/system-views.html">System views</a>:
+views, role paths, the widgets and the historical view.</li></ul><h2 id="1-start-from-the-schema" class="section-heading"><a href="#1-start-from-the-schema" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">1. Start from the schema</span></h2><p>A node declares its systems in the <code class="inline">systems</code> node property: each entry names a
+schema (<code class="inline">&quot;FlowController:1&quot;</code>) and binds its roles to modules, or to other
+entries for subsystems. The schemas live with the nodes that implement them,
+in the <a rel="nofollow" href="https://sampleenvironment.github.io/secop-site/specification/schemata.html">schema YAML format</a>.</p><p>From the schema, note:</p><ul><li>the system name and version: they are <code class="inline">system/0</code> and <code class="inline">versions/0</code>;</li><li>the roles (the schema's <em>parts</em>), which are modules or subsystems, and
+which are optional;</li><li>for each role, the interface class and the parameters and commands you
+want to show or use. Parameters a schema adds carry a leading <code class="inline">_</code>
+(<code class="inline">_gastype</code>), as frappy exports them.</li></ul><h2 id="2-write-the-definition" class="section-heading"><a href="#2-write-the-definition" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2. Write the definition</span></h2><p>One file per schema under <code class="inline">lib/</code>, named after the system, in the
+<code class="inline">HZB.Systems</code> namespace:</p><pre><code class="makeup elixir" translate="no"><span class="c1"># lib/flow_controller.ex</span><span class="w">
+</span><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HZB.Systems.FlowController</span><span class="w"> </span><span class="k" data-group-id="group-1">do</span><span class="w">
+  </span><span class="na">@moduledoc</span><span class="w"> </span><span class="s">&quot;A flow controller: one Drivable flow module.&quot;</span><span class="w">
+  </span><span class="na">@behaviour</span><span class="w"> </span><span class="nc">SecantServiceWeb.SystemDefinition</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">Phoenix.Component</span><span class="w">
+
+  </span><span class="kn">import</span><span class="w"> </span><span class="nc">SecantServiceWeb.SystemView.Widgets</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">system</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;FlowController&quot;</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">versions</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">[</span><span class="mi">1</span><span class="p" data-group-id="group-2">]</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">roles</span><span class="p" data-group-id="group-3">(</span><span class="mi">1</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">%{</span><span class="p" data-group-id="group-4">}</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">view</span><span class="p" data-group-id="group-5">(</span><span class="mi">1</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="k" data-group-id="group-6">do</span><span class="w">
+    </span><span class="p" data-group-id="group-7">%</span><span class="nc" data-group-id="group-7">SecantServiceWeb.SystemView</span><span class="p" data-group-id="group-7">{</span><span class="w">
+      </span><span class="ss">required</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-8">%{</span><span class="s">&quot;flow&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="group-9">[</span><span class="s">&quot;value&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;target&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;status&quot;</span><span class="p" data-group-id="group-9">]</span><span class="p" data-group-id="group-8">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">optional</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-10">%{</span><span class="s">&quot;flow&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="group-11">[</span><span class="s">&quot;_gastype&quot;</span><span class="p" data-group-id="group-11">]</span><span class="p" data-group-id="group-10">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">commands</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-12">%{</span><span class="s">&quot;flow&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="group-13">[</span><span class="s">&quot;stop&quot;</span><span class="p" data-group-id="group-13">]</span><span class="p" data-group-id="group-12">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">body</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="n">body</span><span class="o">/</span><span class="mi">1</span><span class="w">
+    </span><span class="p" data-group-id="group-7">}</span><span class="w">
+  </span><span class="k" data-group-id="group-6">end</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">body</span><span class="p" data-group-id="group-14">(</span><span class="n">assigns</span><span class="p" data-group-id="group-14">)</span><span class="w"> </span><span class="k" data-group-id="group-15">do</span><span class="w">
+    </span><span class="sx">~H&quot;&quot;&quot;
+    &lt;div class=&quot;flex flex-col gap-2&quot;&gt;
+      &lt;.sv_status sys={@sys} role=&quot;flow&quot; /&gt;
+      &lt;span class=&quot;text-2xl&quot;&gt;&lt;.sv_value sys={@sys} role=&quot;flow&quot; param=&quot;value&quot; /&gt;&lt;/span&gt;
+      &lt;.sv_input sys={@sys} role=&quot;flow&quot; param=&quot;target&quot; label=&quot;Set flow&quot; /&gt;
+      &lt;.sv_command sys={@sys} role=&quot;flow&quot; command=&quot;stop&quot; /&gt;
+      &lt;.sv_plot sys={@sys} role=&quot;flow&quot; /&gt;
+    &lt;/div&gt;
+    &quot;&quot;&quot;</span><span class="w">
+  </span><span class="k" data-group-id="group-15">end</span><span class="w">
+</span><span class="k" data-group-id="group-1">end</span></code></pre><p>(<code class="inline">FlowController</code> is a made-up schema; the definitions in <code class="inline">lib/</code> are the
+real ones.)</p><p><code class="inline">roles/1</code> can also give each role a dashboard card and a module plot
+(<a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemRole.html"><code class="inline">SecantServiceWeb.SystemRole</code></a>); <code class="inline">view/1</code> is optional. A definition may give
+either, or both.</p><h3 id="systems-of-systems" class="section-heading"><a href="#systems-of-systems" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Systems of systems</span></h3><p>A system whose roles are subsystems (a reactor cell made of a temperature
+controller and pressure sensors) reaches their modules by role paths:
+<code class="inline">&quot;heating.temperature&quot;</code> is role <code class="inline">temperature</code> of the subsystem in role
+<code class="inline">heating</code>. The definitions here are written so that such systems reuse the
+views of their parts: each device definition has</p><ul><li><code class="inline">declarations(at)</code>, what its panel reads and runs, with every role path
+under the subsystem path <code class="inline">at</code> (nil for the device's own view), and</li><li><code class="inline">panel/1</code>, a component taking <code class="inline">sys</code> and <code class="inline">at</code>.</li></ul><p>A system of systems merges its parts' declarations and renders their panels:</p><pre><code class="makeup elixir" translate="no"><span class="kd">def</span><span class="w"> </span><span class="nf">view</span><span class="p" data-group-id="group-1">(</span><span class="mi">0</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="k" data-group-id="group-2">do</span><span class="w">
+  </span><span class="nc">View</span><span class="o">.</span><span class="n">view</span><span class="p" data-group-id="group-3">(</span><span class="w">
+    </span><span class="nc">View</span><span class="o">.</span><span class="n">merge</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-5">[</span><span class="w">
+      </span><span class="nc">TemperatureController</span><span class="o">.</span><span class="n">declarations</span><span class="p" data-group-id="group-6">(</span><span class="s">&quot;heating&quot;</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w">
+      </span><span class="nc">PressureSensor</span><span class="o">.</span><span class="n">declarations</span><span class="p" data-group-id="group-7">(</span><span class="s">&quot;inlet_pressure&quot;</span><span class="p" data-group-id="group-7">)</span><span class="w">
+    </span><span class="p" data-group-id="group-5">]</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w">
+    </span><span class="o">&amp;</span><span class="n">body</span><span class="o">/</span><span class="mi">1</span><span class="w">
+  </span><span class="p" data-group-id="group-3">)</span><span class="w">
+</span><span class="k" data-group-id="group-2">end</span><span class="w">
+
+</span><span class="kd">def</span><span class="w"> </span><span class="nf">body</span><span class="p" data-group-id="group-8">(</span><span class="n">assigns</span><span class="p" data-group-id="group-8">)</span><span class="w"> </span><span class="k" data-group-id="group-9">do</span><span class="w">
+  </span><span class="sx">~H&quot;&quot;&quot;
+  &lt;TemperatureController.panel sys={@sys} at=&quot;heating&quot; /&gt;
+  &lt;PressureSensor.panel sys={@sys} at=&quot;inlet_pressure&quot; /&gt;
+  &quot;&quot;&quot;</span><span class="w">
+</span><span class="k" data-group-id="group-9">end</span></code></pre><p><a href="HZB.Systems.View.html"><code class="inline">HZB.Systems.View</code></a> has these helpers and the layout components (<code class="inline">section</code>,
+<code class="inline">field</code>, <code class="inline">grid</code>); <a href="HZB.Systems.ReactorCell.html"><code class="inline">HZB.Systems.ReactorCell</code></a> and <a href="HZB.Systems.RockitGasDosing.html"><code class="inline">HZB.Systems.RockitGasDosing</code></a>
+are complete examples.</p><h3 id="what-lib-may-use" class="section-heading"><a href="#what-lib-may-use" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">What <code class="inline">lib/</code> may use</span></h3><p>The service compiles <code class="inline">lib/</code> on its own, without this mix project. Code there
+may use other files in <code class="inline">lib/</code> and secant-service's modules, and nothing else:</p><ul><li>nothing from <code class="inline">test/</code>, no test-only dependencies, no <a href="https://mix.hexdocs.pm/Mix.html"><code class="inline">Mix</code></a>;</li><li>no protocol implementations (<code class="inline">defimpl</code>): the service's release
+consolidates its protocols, so they have no effect there;</li><li>no application module, supervised processes, Ash resources or
+migrations;</li><li>for styling, only classes secant-service already uses, inline styles,
+the theme's CSS variables and <code class="inline">sv-shape</code>: Tailwind does not scan this
+repository.</li></ul><p><code class="inline">mix precommit</code> catches most of this: it compiles in prod (without
+<code class="inline">test/support</code> and test-only dependencies), and <code class="inline">test/lib_rules_test.exs</code>
+refuses <code class="inline">defimpl</code> and <a href="https://mix.hexdocs.pm/Mix.html"><code class="inline">Mix</code></a> in <code class="inline">lib/</code>.</p><h3 id="keep-views-fast" class="section-heading"><a href="#keep-views-fast" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Keep views fast</span></h3><ul><li>Don't declare long arrays (spectra) in a view: the historical view reads
+every declared parameter whole at every chosen time. Show them with
+<code class="inline">sv_plot</code>, which loads the role plot's own parameters.</li><li>Pass <code class="inline">@sys</code> to widgets rather than reading it in the body: a value update
+then re-sends only the widgets whose values changed.</li></ul><h2 id="3-test-the-view" class="section-heading"><a href="#3-test-the-view" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3. Test the view</span></h2><p>Every view gets a test with <a href="SecantSystems.ViewCase.html"><code class="inline">SecantSystems.ViewCase</code></a>. Describe the modules a
+node would bind, keyed by role path, and render the body:</p><pre><code class="makeup elixir" translate="no"><span class="c1"># test/flow_controller_test.exs</span><span class="w">
+</span><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HZB.Systems.FlowControllerTest</span><span class="w"> </span><span class="k" data-group-id="group-1">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">SecantSystems.ViewCase</span><span class="p">,</span><span class="w"> </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="w">
+
+  </span><span class="kn">alias</span><span class="w"> </span><span class="nc">HZB.Systems.FlowController</span><span class="w">
+
+  </span><span class="kd">defp</span><span class="w"> </span><span class="nf">flow</span><span class="w"> </span><span class="k" data-group-id="group-2">do</span><span class="w">
+    </span><span class="n">module</span><span class="p" data-group-id="group-3">(</span><span class="s">&quot;mfc1&quot;</span><span class="p">,</span><span class="w">
+      </span><span class="ss">parameters</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">%{</span><span class="w">
+        </span><span class="s">&quot;value&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">double</span><span class="p" data-group-id="group-5">(</span><span class="ss">unit</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ml/min&quot;</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;target&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">double</span><span class="p" data-group-id="group-6">(</span><span class="ss">unit</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ml/min&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">readonly</span><span class="p">:</span><span class="w"> </span><span class="no">false</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;status&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">status</span><span class="p" data-group-id="group-7">(</span><span class="p" data-group-id="group-7">)</span><span class="w">
+      </span><span class="p" data-group-id="group-4">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">commands</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-8">[</span><span class="s">&quot;stop&quot;</span><span class="p" data-group-id="group-8">]</span><span class="w">
+    </span><span class="p" data-group-id="group-3">)</span><span class="w">
+  </span><span class="k" data-group-id="group-2">end</span><span class="w">
+
+  </span><span class="n">test</span><span class="w"> </span><span class="s">&quot;live&quot;</span><span class="w"> </span><span class="k" data-group-id="group-9">do</span><span class="w">
+    </span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w">
+      </span><span class="n">render_view</span><span class="p" data-group-id="group-10">(</span><span class="nc">FlowController</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-11">%{</span><span class="s">&quot;flow&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">flow</span><span class="p" data-group-id="group-12">(</span><span class="p" data-group-id="group-12">)</span><span class="p" data-group-id="group-11">}</span><span class="p">,</span><span class="w">
+        </span><span class="ss">values</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-13">%{</span><span class="p" data-group-id="group-14">{</span><span class="s">&quot;flow&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;value&quot;</span><span class="p" data-group-id="group-14">}</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="mf">12.5</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-15">{</span><span class="s">&quot;flow&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;status&quot;</span><span class="p" data-group-id="group-15">}</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="group-16">[</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ok&quot;</span><span class="p" data-group-id="group-16">]</span><span class="p" data-group-id="group-13">}</span><span class="w">
+      </span><span class="p" data-group-id="group-10">)</span><span class="w">
+
+    </span><span class="n">assert</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="o">=~</span><span class="w"> </span><span class="s">&quot;12.5 ml/min&quot;</span><span class="w">
+  </span><span class="k" data-group-id="group-9">end</span><span class="w">
+
+  </span><span class="n">test</span><span class="w"> </span><span class="s">&quot;historical&quot;</span><span class="w"> </span><span class="k" data-group-id="group-17">do</span><span class="w">
+    </span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">render_view</span><span class="p" data-group-id="group-18">(</span><span class="nc">FlowController</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-19">%{</span><span class="s">&quot;flow&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="n">flow</span><span class="p" data-group-id="group-20">(</span><span class="p" data-group-id="group-20">)</span><span class="p" data-group-id="group-19">}</span><span class="p">,</span><span class="w"> </span><span class="ss">mode</span><span class="p">:</span><span class="w"> </span><span class="ss">:historical</span><span class="p" data-group-id="group-18">)</span><span class="w">
+    </span><span class="n">assert</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="o">=~</span><span class="w"> </span><span class="s">&quot;Set flow&quot;</span><span class="w">
+  </span><span class="k" data-group-id="group-17">end</span><span class="w">
+
+  </span><span class="n">test</span><span class="w"> </span><span class="s">&quot;needs the flow role&quot;</span><span class="w"> </span><span class="k" data-group-id="group-21">do</span><span class="w">
+    </span><span class="n">assert</span><span class="w"> </span><span class="p" data-group-id="group-22">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-23">[</span><span class="p" data-group-id="group-24">{</span><span class="ss">:missing_role</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;flow&quot;</span><span class="p" data-group-id="group-24">}</span><span class="p" data-group-id="group-23">]</span><span class="p" data-group-id="group-22">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">match_view</span><span class="p" data-group-id="group-25">(</span><span class="nc">FlowController</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-26">%{</span><span class="p" data-group-id="group-26">}</span><span class="p" data-group-id="group-25">)</span><span class="w">
+  </span><span class="k" data-group-id="group-21">end</span><span class="w">
+</span><span class="k" data-group-id="group-1">end</span></code></pre><p>Cover the live and the historical view, and for optional roles the view
+without them.</p><p>Where a node implementing the schema exists, test against its description
+instead: save it in <code class="inline">test/fixtures/nodes/</code> and use <code class="inline">load_node/1</code> with
+<code class="inline">render_node_view/3</code>. Role paths are then resolved through the node's
+<code class="inline">systems</code> property exactly as the service resolves them, subsystems included,
+and <code class="inline">test/nodes_test.exs</code> checks that every system of every saved node
+matches a view and renders without missing widgets:</p><pre><code class="makeup elixir" translate="no"><span class="n">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">load_node</span><span class="p" data-group-id="group-1">(</span><span class="s">&quot;rockit_reactor_cell&quot;</span><span class="p" data-group-id="group-1">)</span><span class="w">
+
+</span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w">
+  </span><span class="n">render_node_view</span><span class="p" data-group-id="group-2">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;reactor_cell_system&quot;</span><span class="p">,</span><span class="w">
+    </span><span class="ss">values</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">%{</span><span class="p" data-group-id="group-4">{</span><span class="s">&quot;heating.temperature&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;value&quot;</span><span class="p" data-group-id="group-4">}</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="mf">251.5</span><span class="p" data-group-id="group-3">}</span><span class="w">
+  </span><span class="p" data-group-id="group-2">)</span></code></pre><p><code class="inline">without_role/3</code> drops an optional part from a node's declaration. <code class="inline">render_view/4</code> fails the test when the view does not match the
+modules or its body raises. Paths into subsystems are written as they are
+(<code class="inline">&quot;mfc_1.flow&quot;</code>); pass the subsystems' definitions as <code class="inline">subsystems:</code> so their
+role plots are found. The moduledoc of <a href="SecantSystems.ViewCase.html"><code class="inline">SecantSystems.ViewCase</code></a> lists where it
+can differ from the service.</p><h2 id="4-check-and-commit" class="section-heading"><a href="#4-check-and-commit" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">4. Check and commit</span></h2><pre><code class="makeup sh" translate="no"><span class="">mix precommit
+</span></code></pre><p>compiles in test and prod with warnings as errors, syncs the agent rules,
+formats and runs the tests. CI runs the same checks, and also loads <code class="inline">lib/</code>
+with <code class="inline">check_systems</code> in the service image built from the secant-service
+commit locked in <code class="inline">mix.lock</code>, failing on any warning.</p><h2 id="5-load-it-into-a-service" class="section-heading"><a href="#5-load-it-into-a-service" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">5. Load it into a service</span></h2><p>Point the service at <code class="inline">lib/</code> with <code class="inline">SECANT_SYSTEMS_DIR</code>. With Docker, mount the
+parent read-only and name the subdirectory, e.g. a checkout of this
+repository at <code class="inline">/systems</code> and <code class="inline">SECANT_SYSTEMS_DIR=/systems/lib</code>. The service
+picks up changes within a few seconds, without a restart, and keeps the
+previous definitions if a load fails. Replace the checkout in one step
+(check out next to it, then switch a symbolic link), so a load never sees a
+half-copied directory.</p><p>Once loaded, every system of that schema on any connected node opens in the
+view, live at <code class="inline">/systems/&lt;host:port&gt;/&lt;name&gt;</code> and, for recorded sessions, in
+the data browser.</p><h2 id="following-a-newer-service" class="section-heading"><a href="#following-a-newer-service" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Following a newer service</span></h2><p><code class="inline">mix.lock</code> is secant-service's own lock plus the <code class="inline">secant_service</code> entry, so
+the dependencies match the service image. To move to a newer service:</p><pre><code class="makeup sh" translate="no"><span class="">curl -sSfo mix.lock https://raw.githubusercontent.com/Bilchreis/secant-service/main/mix.lock
+</span><span class="">mix deps.get
+</span><span class="">mix precommit
+</span></code></pre>
+
+</div>
+
+<div class="bottom-actions" id="bottom-actions">
+  <div class="bottom-actions-item">
+
+      <a href="readme.html" class="bottom-actions-button" rel="prev">
+        <span class="subheader">
+          ← Previous Page
+        </span>
+        <span class="title">
+Overview
+        </span>
+      </a>
+
+  </div>
+  <div class="bottom-actions-item">
+
+  </div>
+</div>
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="SECant systems.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>

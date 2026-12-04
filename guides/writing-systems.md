@@ -14,7 +14,7 @@ The contracts themselves are documented in secant-service:
 ## 1. Start from the schema
 
 A node declares its systems in the `systems` node property: each entry names a
-schema (`"MassFlowController:1"`) and binds its roles to modules, or to other
+schema (`"FlowController:1"`) and binds its roles to modules, or to other
 entries for subsystems. The schemas live with the nodes that implement them,
 in the [schema YAML format](https://sampleenvironment.github.io/secop-site/specification/schemata.html).
 
@@ -33,15 +33,15 @@ One file per schema under `lib/`, named after the system, in the
 `HZB.Systems` namespace:
 
 ```elixir
-# lib/mass_flow_controller.ex
-defmodule HZB.Systems.MassFlowController do
-  @moduledoc "A mass flow controller: one Drivable flow module."
+# lib/flow_controller.ex
+defmodule HZB.Systems.FlowController do
+  @moduledoc "A flow controller: one Drivable flow module."
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
 
-  def system, do: "MassFlowController"
+  def system, do: "FlowController"
   def versions, do: [1]
   def roles(1), do: %{}
 
@@ -68,9 +68,49 @@ defmodule HZB.Systems.MassFlowController do
 end
 ```
 
+(`FlowController` is a made-up schema; the definitions in `lib/` are the
+real ones.)
+
 `roles/1` can also give each role a dashboard card and a module plot
 (`SecantServiceWeb.SystemRole`); `view/1` is optional. A definition may give
 either, or both.
+
+### Systems of systems
+
+A system whose roles are subsystems (a reactor cell made of a temperature
+controller and pressure sensors) reaches their modules by role paths:
+`"heating.temperature"` is role `temperature` of the subsystem in role
+`heating`. The definitions here are written so that such systems reuse the
+views of their parts: each device definition has
+
+  * `declarations(at)`, what its panel reads and runs, with every role path
+    under the subsystem path `at` (nil for the device's own view), and
+  * `panel/1`, a component taking `sys` and `at`.
+
+A system of systems merges its parts' declarations and renders their panels:
+
+```elixir
+def view(0) do
+  View.view(
+    View.merge([
+      TemperatureController.declarations("heating"),
+      PressureSensor.declarations("inlet_pressure")
+    ]),
+    &body/1
+  )
+end
+
+def body(assigns) do
+  ~H"""
+  <TemperatureController.panel sys={@sys} at="heating" />
+  <PressureSensor.panel sys={@sys} at="inlet_pressure" />
+  """
+end
+```
+
+`HZB.Systems.View` has these helpers and the layout components (`section`,
+`field`, `grid`); `HZB.Systems.ReactorCell` and `HZB.Systems.RockitGasDosing`
+are complete examples.
 
 ### What `lib/` may use
 
@@ -104,11 +144,11 @@ Every view gets a test with `SecantSystems.ViewCase`. Describe the modules a
 node would bind, keyed by role path, and render the body:
 
 ```elixir
-# test/mass_flow_controller_test.exs
-defmodule HZB.Systems.MassFlowControllerTest do
+# test/flow_controller_test.exs
+defmodule HZB.Systems.FlowControllerTest do
   use SecantSystems.ViewCase, async: true
 
-  alias HZB.Systems.MassFlowController
+  alias HZB.Systems.FlowController
 
   defp flow do
     module("mfc1",
@@ -123,7 +163,7 @@ defmodule HZB.Systems.MassFlowControllerTest do
 
   test "live" do
     html =
-      render_view(MassFlowController, 1, %{"flow" => flow()},
+      render_view(FlowController, 1, %{"flow" => flow()},
         values: %{{"flow", "value"} => 12.5, {"flow", "status"} => [100, "ok"]}
       )
 
@@ -131,18 +171,36 @@ defmodule HZB.Systems.MassFlowControllerTest do
   end
 
   test "historical" do
-    html = render_view(MassFlowController, 1, %{"flow" => flow()}, mode: :historical)
+    html = render_view(FlowController, 1, %{"flow" => flow()}, mode: :historical)
     assert html =~ "Set flow"
   end
 
   test "needs the flow role" do
-    assert {:error, [{:missing_role, "flow"}]} = match_view(MassFlowController, 1, %{})
+    assert {:error, [{:missing_role, "flow"}]} = match_view(FlowController, 1, %{})
   end
 end
 ```
 
 Cover the live and the historical view, and for optional roles the view
-without them. `render_view/4` fails the test when the view does not match the
+without them.
+
+Where a node implementing the schema exists, test against its description
+instead: save it in `test/fixtures/nodes/` and use `load_node/1` with
+`render_node_view/3`. Role paths are then resolved through the node's
+`systems` property exactly as the service resolves them, subsystems included,
+and `test/nodes_test.exs` checks that every system of every saved node
+matches a view and renders without missing widgets:
+
+```elixir
+node = load_node("rockit_reactor_cell")
+
+html =
+  render_node_view(node, "reactor_cell_system",
+    values: %{{"heating.temperature", "value"} => 251.5}
+  )
+```
+
+`without_role/3` drops an optional part from a node's declaration. `render_view/4` fails the test when the view does not match the
 modules or its body raises. Paths into subsystems are written as they are
 (`"mfc_1.flow"`); pass the subsystems' definitions as `subsystems:` so their
 role plots are found. The moduledoc of `SecantSystems.ViewCase` lists where it

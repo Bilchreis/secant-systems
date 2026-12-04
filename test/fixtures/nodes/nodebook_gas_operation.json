@@ -1,0 +1,3711 @@
+{
+ "description": "Gasoperation Test\n\nThis is a SEc node for testing the gas operation module",
+ "equipment_id": "sim_gas_operation",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "gas_op_mode": {
+   "_plotly": {
+    "data": [
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Reactor_MFC</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Reactor_MFC",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#6366F1",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": -1,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#F97316",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": -1,
+        "8": null,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Reactor_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#14B8A6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Reactor_GS2_Exhaust",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": -1,
+        "9": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Exhaust_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#06B6D4",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Exhaust_GS2_Reactor",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Reactor_MFC</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Reactor_MFC",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_1_GS1_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_1_GS1_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Single_Mode_MFC_Group_2_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Single_Mode_MFC_Group_2_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#6366F1",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": 1,
+        "7": null,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Mix_Mode_GS1_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#F97316",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Mix_Mode_GS1_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": 1,
+        "8": null,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Reactor_GS2_Exhaust</b><br>Time: %{x}",
+      "line": {
+       "color": "#14B8A6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Reactor_GS2_Exhaust",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": 1,
+        "9": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> gas_source_selection</b><br>Mode:<b> Parallel_Mode_GS1_Exhaust_GS2_Reactor</b><br>Time: %{x}",
+      "line": {
+       "color": "#06B6D4",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Parallel_Mode_GS1_Exhaust_GS2_Reactor",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "gas_source_selection"
+       ]
+      },
+      "yaxis": "y"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Reactor_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Bypass_mode</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Bypass_mode",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Reactor_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> experiment</b><br>Mode:<b> Bypass_mode</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Bypass_mode",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x2",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "experiment"
+       ]
+      },
+      "yaxis": "y2"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Dilution_FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_FTIR",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ftir</b><br>Mode:<b> Dilution_FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_FTIR",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x3",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ftir"
+       ]
+      },
+      "yaxis": "y3"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Dilution_MS</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_MS",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Sample_Installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Sample_Installation_purging",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Leak_testing_reactor_after_sample_installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak_testing_reactor_after_sample_installation_purging",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Dilution_MS</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Dilution_MS",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Sample_Installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Sample_Installation_purging",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> dilution_ms_sample_chg</b><br>Mode:<b> Leak_testing_reactor_after_sample_installation_purging</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak_testing_reactor_after_sample_installation_purging",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x4",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "dilution_ms_sample_chg"
+       ]
+      },
+      "yaxis": "y4"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_via_vacuum_pump</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_via_vacuum_pump",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_ambient_pressure</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_ambient_pressure",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "FTIR",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> MS_Pressure_regulated</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "MS_Pressure_regulated",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Closed</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Closed",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_via_vacuum_pump</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_via_vacuum_pump",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> Exhaust_ambient_pressure</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Exhaust_ambient_pressure",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> FTIR</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "FTIR",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> exhaust_and_analytics</b><br>Mode:<b> MS_Pressure_regulated</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "MS_Pressure_regulated",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x5",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "exhaust_and_analytics"
+       ]
+      },
+      "yaxis": "y5"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": -1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Leak test</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak test",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": -1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Purge</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Purge",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": -1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Evacuation</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Evacuation",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": -1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Reactor_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": -1,
+        "5": null
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Bypass_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Bypass_line",
+      "parameter": "value",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "value",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": -1
+       },
+       "parameter": "value",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> UNDEFINED</b><br>Time: %{x}",
+      "line": {
+       "color": "#EF4444",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "UNDEFINED",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": 1,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Leak test</b><br>Time: %{x}",
+      "line": {
+       "color": "#22C55E",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Leak test",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": 1,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Purge</b><br>Time: %{x}",
+      "line": {
+       "color": "#3B82F6",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Purge",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": 1,
+        "3": null,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Evacuation</b><br>Time: %{x}",
+      "line": {
+       "color": "#EAB308",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Evacuation",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Reactor_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#A855F7",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Reactor_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": 1,
+        "5": null
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     },
+     {
+      "additional_update_keys": [
+       [
+        "text"
+       ],
+       [
+        "marker",
+        "color"
+       ]
+      ],
+      "hovertemplate": "<i>Domain</i>:<b> setup_commissioning</b><br>Mode:<b> Calibrabration_Mode_Bypass_line</b><br>Time: %{x}",
+      "line": {
+       "color": "#EC4899",
+       "width": 20
+      },
+      "mode": "lines",
+      "name": "Calibrabration_Mode_Bypass_line",
+      "parameter": "target",
+      "showlegend": false,
+      "type": "scatter",
+      "x": {
+       "indices": "all",
+       "parameter": "target",
+       "path": [
+        "timestamp"
+       ]
+      },
+      "xaxis": "x6",
+      "y": {
+       "indices": "all",
+       "map_to": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": 1
+       },
+       "parameter": "target",
+       "path": [
+        "value",
+        "setup_commissioning"
+       ]
+      },
+      "yaxis": "y6"
+     }
+    ],
+    "layout": {
+     "annotations": [
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "gas_source_selection",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.98,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "experiment",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.81,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "dilution_ftir",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.64,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "dilution_ms_sample_chg",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.47,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "exhaust_and_analytics",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.30000000000000004,
+       "yanchor": "bottom",
+       "yref": "paper"
+      },
+      {
+       "font": {
+        "size": 13,
+        "weight": "bold"
+       },
+       "showarrow": false,
+       "text": "setup_commissioning",
+       "x": 0,
+       "xanchor": "left",
+       "xref": "paper",
+       "y": 0.13000000000000014,
+       "yanchor": "bottom",
+       "yref": "paper"
+      }
+     ],
+     "grid": {
+      "columns": 1,
+      "pattern": "independent",
+      "rows": 6
+     },
+     "margin": {
+      "b": 40,
+      "l": 50,
+      "r": 20,
+      "t": 40
+     },
+     "xaxis": {
+      "domain": [
+       0,
+       1
+      ],
+      "rangeselector": {
+       "active": 5,
+       "buttons": [
+        {
+         "count": 1,
+         "label": "1m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 10,
+         "label": "10m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 30,
+         "label": "30m",
+         "step": "minute",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1h",
+         "step": "hour",
+         "stepmode": "backward"
+        },
+        {
+         "count": 1,
+         "label": "1d",
+         "step": "day",
+         "stepmode": "backward"
+        },
+        {
+         "label": "all",
+         "step": "all"
+        }
+       ],
+       "x": 0,
+       "xanchor": "left",
+       "y": 1.1,
+       "yanchor": "bottom"
+      },
+      "rangeslider": {
+       "visible": false
+      },
+      "showticklabels": false,
+      "title": {
+       "text": ""
+      },
+      "type": "date"
+     },
+     "xaxis2": {
+      "anchor": "y2",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis3": {
+      "anchor": "y3",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis4": {
+      "anchor": "y4",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis5": {
+      "anchor": "y5",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": false,
+      "type": "date"
+     },
+     "xaxis6": {
+      "anchor": "y6",
+      "domain": [
+       0,
+       1
+      ],
+      "matches": "x",
+      "showticklabels": true,
+      "title": {
+       "text": "Time"
+      },
+      "type": "date"
+     },
+     "yaxis": {
+      "anchor": "x",
+      "domain": [
+       0.85,
+       1.0
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis2": {
+      "anchor": "x2",
+      "domain": [
+       0.68,
+       0.8300000000000001
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis3": {
+      "anchor": "x3",
+      "domain": [
+       0.51,
+       0.66
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis4": {
+      "anchor": "x4",
+      "domain": [
+       0.33999999999999997,
+       0.49
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis5": {
+      "anchor": "x5",
+      "domain": [
+       0.17000000000000007,
+       0.32000000000000006
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     },
+     "yaxis6": {
+      "anchor": "x6",
+      "domain": [
+       1.3877787807814457e-16,
+       0.15000000000000013
+      ],
+      "range": [
+       -3,
+       3
+      ],
+      "ticktext": [
+       "value",
+       "target"
+      ],
+      "tickvals": [
+       -1,
+       1
+      ]
+     }
+    }
+   },
+   "accessibles": {
+    "_child_gas_dosing_uri": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "URI of the child gas dosing node",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "trigger stop command to goto safe mode for valve constellation."
+    },
+    "target": {
+     "datainfo": {
+      "members": {
+       "dilution_ftir": {
+        "members": {
+         "Closed": 1,
+         "Dilution_FTIR": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "dilution_ms_sample_chg": {
+        "members": {
+         "Closed": 1,
+         "Dilution_MS": 2,
+         "Leak_testing_reactor_after_sample_installation_purging": 4,
+         "Sample_Installation_purging": 3,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "exhaust_and_analytics": {
+        "members": {
+         "Closed": 1,
+         "Exhaust_ambient_pressure": 3,
+         "Exhaust_via_vacuum_pump": 2,
+         "FTIR": 4,
+         "MS_Pressure_regulated": 5,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "experiment": {
+        "members": {
+         "Bypass_mode": 3,
+         "Closed": 1,
+         "Reactor_line": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "gas_source_selection": {
+        "members": {
+         "Closed": 1,
+         "Mix_Mode_GS1_GS2_Exhaust": 7,
+         "Mix_Mode_GS1_GS2_Reactor": 6,
+         "Parallel_Mode_GS1_Exhaust_GS2_Reactor": 9,
+         "Parallel_Mode_GS1_Reactor_GS2_Exhaust": 8,
+         "Single_Mode_MFC_Group_1_GS1_Exhaust": 3,
+         "Single_Mode_MFC_Group_1_GS1_Reactor_MFC": 2,
+         "Single_Mode_MFC_Group_2_GS2_Exhaust": 5,
+         "Single_Mode_MFC_Group_2_GS2_Reactor": 4,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "setup_commissioning": {
+        "members": {
+         "Calibrabration_Mode_Bypass_line": 5,
+         "Calibrabration_Mode_Reactor_line": 4,
+         "Evacuation": 3,
+         "Leak test": 1,
+         "Purge": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "targeted gas operation modes of gas supply system",
+     "readonly": false
+    },
+    "value": {
+     "datainfo": {
+      "members": {
+       "dilution_ftir": {
+        "members": {
+         "Closed": 1,
+         "Dilution_FTIR": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "dilution_ms_sample_chg": {
+        "members": {
+         "Closed": 1,
+         "Dilution_MS": 2,
+         "Leak_testing_reactor_after_sample_installation_purging": 4,
+         "Sample_Installation_purging": 3,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "exhaust_and_analytics": {
+        "members": {
+         "Closed": 1,
+         "Exhaust_ambient_pressure": 3,
+         "Exhaust_via_vacuum_pump": 2,
+         "FTIR": 4,
+         "MS_Pressure_regulated": 5,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "experiment": {
+        "members": {
+         "Bypass_mode": 3,
+         "Closed": 1,
+         "Reactor_line": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "gas_source_selection": {
+        "members": {
+         "Closed": 1,
+         "Mix_Mode_GS1_GS2_Exhaust": 7,
+         "Mix_Mode_GS1_GS2_Reactor": 6,
+         "Parallel_Mode_GS1_Exhaust_GS2_Reactor": 9,
+         "Parallel_Mode_GS1_Reactor_GS2_Exhaust": 8,
+         "Single_Mode_MFC_Group_1_GS1_Exhaust": 3,
+         "Single_Mode_MFC_Group_1_GS1_Reactor_MFC": 2,
+         "Single_Mode_MFC_Group_2_GS2_Exhaust": 5,
+         "Single_Mode_MFC_Group_2_GS2_Reactor": 4,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       },
+       "setup_commissioning": {
+        "members": {
+         "Calibrabration_Mode_Bypass_line": 5,
+         "Calibrabration_Mode_Reactor_line": 4,
+         "Evacuation": 3,
+         "Leak test": 1,
+         "Purge": 2,
+         "UNDEFINED": 0
+        },
+        "type": "enum"
+       }
+      },
+      "type": "struct"
+     },
+     "description": "current gas operation modes of gas supply system",
+     "readonly": true
+    }
+   },
+   "description": "abstracted method to setup gas operation mode for gas supply system",
+   "features": [],
+   "implementation": "nodebook.modules.abstraction_layer.gas_operation.GasOperation",
+   "interface_classes": [
+    "Drivable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "gas_op_mode_system": {
+   "description": "gas operation modes",
+   "modules": {
+    "operation": "gas_op_mode"
+   },
+   "system": "GasRouting"
+  }
+ }
+}

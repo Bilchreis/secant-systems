@@ -22,13 +22,29 @@ How definitions and views are written is documented in secant-service:
 
 ```
 lib/
-  <system>.ex          one definition per system schema
-  <system>/…           its roles and view, if split into several files
+  view.ex, regulated.ex,    building blocks shared by the definitions
+  sensor.ex
+  nodebook/<system>.ex      nodebook's device systems (one file per schema)
+  nodebook/<system>/<role>  their role definitions (dashboard plots)
+  rockit/<system>.ex        ROCK-IT's systems, built from nodebook's
+test/
+  fixtures/nodes/           descriptions of the sim nodes the views are tested against
 ```
 
 Only `lib/` is loaded by the service. Every `.ex` file below it is compiled;
 files and directories starting with a dot are skipped. Modules live under
 the `HZB.Systems` namespace (any name the service does not use itself works).
+
+### Systems
+
+| Repository | Systems |
+|---|---|
+| [nodebook](https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/tree/main/schema) | `MassFlowController`, `GasFlowCalibrator`, `PressureController`, `PressureSensor`, `TemperatureController`, `TemperatureSensor`, `ValveManifold`, `MassSpectrometer`, `GasChromatograph`, `FTIRGasAnalyzer`, `SampleChanger`, `GasMixture`, `GasRouting`, `FlowCalibration`, `PotentiostatChannel` |
+| [rock-it](https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/tree/main/schema) | `RockitHardware`, `RockitAbstractionLayer`, `RockitGasDosing`, `ReactorCell`, `RockitGasAnalysis`, `RockitGasRouting`, `RockitValveManifold` |
+
+Each device definition exposes `declarations(at)` and a `panel/1` component
+taking the role path `at` of a subsystem, so systems of systems reuse the
+panels of their parts (see `HZB.Systems.View`).
 
 ## Using it
 
