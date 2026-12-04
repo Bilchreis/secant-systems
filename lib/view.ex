@@ -47,7 +47,9 @@ defmodule HZB.Systems.View do
   (`SecantServiceWeb.SystemView.Widgets.derive/2`). Use it instead of
   `assign/3` in every component between a body and its widgets: a key
   assigned with `assign/3` is marked changed on every render, and the
-  widgets below it then re-send everything on every update.
+  widgets below it then re-send everything on every update. Compute
+  everything that reads `sys` inside `fun`, from its argument: a value
+  computed outside it is never seen to change.
   """
   defdelegate derive(assigns, fun), to: Widgets
 

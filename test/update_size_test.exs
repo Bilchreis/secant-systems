@@ -40,11 +40,14 @@ defmodule HZB.Systems.UpdateSizeTest do
         %SystemView{body: body} = definition.view(entry.version)
         old = node_context(node, entry.local_name)
 
-        for {slot, value} <- numbers(old) |> Enum.take(3) do
+        changes = changes(old)
+        assert changes != [], "#{entry.local_name}: reads nothing"
+
+        for {slot, value} <- Enum.take(changes, 3) do
           new = %{old | values: Map.put(old.values, slot, value)}
           {first, update} = render_twice(body, old, new)
 
-          assert update < 1_500,
+          assert update < budget(entry.system),
                  "#{entry.local_name}: #{inspect(slot)} changed, #{update} B re-sent " <>
                    "(first render #{first} B)"
         end
@@ -52,14 +55,36 @@ defmodule HZB.Systems.UpdateSizeTest do
     end
   end
 
-  # a few double values the view reads, each with a reading
-  defp numbers(sys) do
-    for {role, params} <- Enum.sort(sys.reads),
-        param <- params,
-        %{datainfo: %{"type" => "double"} = info} <-
-          [SecantServiceWeb.SystemView.Widgets.parameter(sys, role, param)],
-        do: {{role, param}, %{data_report: [12.345, %{t: 2.0}], datainfo: info}}
+  # the bytes one value change may re-send. A loop that reads `@sys` re-sends
+  # its loop-variable parts on every update (a few bytes per row; the ROCK-IT
+  # drawing's MFC boxes, their places and titles); a panel re-sent whole
+  # costs kilobytes.
+  defp budget("RockitHardware"), do: 1_500
+  defp budget(_system), do: 1_000
+
+  # new readings of what the view reads: a number for each double, else an
+  # error the node reports of a parameter that is not a struct or array
+  defp changes(sys) do
+    slots =
+      for {role, params} <- Enum.sort(sys.reads),
+          param <- params,
+          %{datainfo: info} <- [SecantServiceWeb.SystemView.Widgets.parameter(sys, role, param)],
+          do: {{role, param}, info}
+
+    case for({slot, %{"type" => "double"} = info} <- slots, do: {slot, number(info)}) do
+      # an error of a struct or array is every member's: not a single change
+      [] ->
+        for {slot, %{"type" => type} = info} <- slots,
+            type not in ~w(struct array),
+            do: {slot, error(info)}
+
+      numbers ->
+        numbers
+    end
   end
+
+  defp number(info), do: %{data_report: [12.345, %{t: 2.0}], datainfo: info}
+  defp error(info), do: %{error_report: ["HardwareError", "broken", %{t: 2.0}], datainfo: info}
 
   defp render_twice(body, old, new) do
     socket = %Phoenix.LiveView.Socket{}

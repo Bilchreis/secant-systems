@@ -43,11 +43,14 @@ defmodule HZB.Systems.FlowCalibration do
   def panel(assigns) do
     role = View.role(assigns.at, "calibration")
 
-    settings =
-      for member <- View.struct_members(assigns.sys, role, "_calibration_setting"),
-          do: {member, View.member_info(assigns.sys, role, "_calibration_setting", member)}
+    assigns =
+      View.derive(assigns, fn assigns ->
+        settings =
+          for member <- View.struct_members(assigns.sys, role, "_calibration_setting"),
+              do: {member, View.member_info(assigns.sys, role, "_calibration_setting", member)}
 
-    assigns = View.derive(assigns, fn _assigns -> %{role: role, settings: settings} end)
+        %{role: role, settings: settings}
+      end)
 
     ~H"""
     <.section title={@title}>
