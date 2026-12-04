@@ -14,7 +14,7 @@ defmodule SecantSystems.MixProject do
       deps: deps(),
       aliases: aliases(),
       usage_rules: usage_rules(),
-      name: "SECant systems",
+      name: "Secant Systems",
       source_url: "https://github.com/Bilchreis/secant-systems",
       homepage_url: "https://bilchreis.github.io/secant-systems/",
       docs: docs(),
