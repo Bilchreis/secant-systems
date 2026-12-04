@@ -19,7 +19,9 @@ defmodule HZB.Systems.Compounds do
 
   def table(assigns) do
     assigns =
-      assign(assigns, :count, max(View.length_of(assigns.sys, assigns.role, "value"), 0))
+      View.derive(assigns, fn assigns ->
+        %{count: max(View.length_of(assigns.sys, assigns.role, "value"), 0)}
+      end)
 
     ~H"""
     <div class="overflow-x-auto" style="max-height: 16rem; overflow-y: auto;">

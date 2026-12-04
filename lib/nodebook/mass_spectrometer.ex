@@ -51,7 +51,9 @@ defmodule HZB.Systems.MassSpectrometer do
   @doc "The mass spectrometer at `at` as a section."
   def panel(assigns) do
     assigns =
-      assign(assigns, role: View.role(assigns.at, "spectrum"), settings: @settings)
+      View.derive(assigns, fn assigns ->
+        %{role: View.role(assigns.at, "spectrum"), settings: @settings}
+      end)
 
     ~H"""
     <.section title={@title}>

@@ -34,11 +34,13 @@ defmodule HZB.Systems.RockitGasAnalysis do
   @doc "The analyzers at `at`."
   def panel(assigns) do
     assigns =
-      assign(assigns,
-        ms: View.role(assigns.at, "mass_spectrometer"),
-        gc: View.role(assigns.at, "gas_chromatograph"),
-        ftir: View.role(assigns.at, "ftir")
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          ms: View.role(assigns.at, "mass_spectrometer"),
+          gc: View.role(assigns.at, "gas_chromatograph"),
+          ftir: View.role(assigns.at, "ftir")
+        }
+      end)
 
     ~H"""
     <div class="flex flex-col gap-3">

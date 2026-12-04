@@ -26,36 +26,32 @@ defmodule HZB.Systems.View do
           commands: %{String.t() => [String.t()]}
         }
 
+  alias SecantServiceWeb.SystemView
+  alias SecantServiceWeb.SystemView.Widgets
+
   @doc "The role path of `role` under the subsystem role path `at` (nil: the system itself)."
-  def role(nil, role), do: role
-  def role(at, role), do: at <> "." <> role
+  defdelegate role(at, role), to: SystemView, as: :role_path
 
   @doc "Declarations with every role path under the subsystem role path `at`."
-  def at(nil, declarations), do: declarations
-
-  def at(at, declarations) do
-    Map.new(declarations, fn {kind, paths} ->
-      {kind, Map.new(paths, fn {path, names} -> {role(at, path), names} end)}
-    end)
-  end
+  def at(at, declarations), do: SystemView.at(declarations, at)
 
   @doc "Declarations for an optional part: everything required becomes optional."
-  def optional(%{required: required, optional: optional} = declarations) do
-    %{declarations | required: %{}, optional: merge_paths(optional, required)}
-  end
+  defdelegate optional(declarations), to: SystemView
 
   @doc "Merges declarations; parameter and command lists are joined."
-  def merge(list) do
-    Enum.reduce(list, %{required: %{}, optional: %{}, commands: %{}}, fn declarations, acc ->
-      %{
-        required: merge_paths(acc.required, Map.get(declarations, :required, %{})),
-        optional: merge_paths(acc.optional, Map.get(declarations, :optional, %{})),
-        commands: merge_paths(acc.commands, Map.get(declarations, :commands, %{}))
-      }
-    end)
-  end
+  defdelegate merge(list), to: SystemView
 
-  defp merge_paths(a, b), do: Map.merge(a, b, fn _path, x, y -> Enum.uniq(x ++ y) end)
+  @doc """
+  Assigns what `fun` computes from a component's assigns (a map of assign
+  names to values), marking only what changed since the last render
+  (`SecantServiceWeb.SystemView.Widgets.derive/2`). Use it instead of
+  `assign/3` in every component between a body and its widgets: a key
+  assigned with `assign/3` is marked changed on every render, and the
+  widgets below it then re-send everything on every update. Compute
+  everything that reads `sys` inside `fun`, from its argument: a value
+  computed outside it is never seen to change.
+  """
+  defdelegate derive(assigns, fun), to: Widgets
 
   @doc "The `SecantServiceWeb.SystemView` of `declarations` with `body`."
   def view(declarations, body) do
@@ -122,7 +118,7 @@ defmodule HZB.Systems.View do
   attr :role, :string, required: true
   attr :param, :string, required: true
   attr :path, :string, default: nil
-  attr :key, :string, default: nil
+  attr :key, :any, default: nil
   attr :digits, :integer, default: 2, doc: "decimals of a number"
   attr :width, :integer, default: 10, doc: "the least width, in characters, unit included"
   attr :unit, :boolean, default: true
@@ -138,74 +134,29 @@ defmodule HZB.Systems.View do
   very small numbers switch to exponent notation.
   """
   def readout(assigns) do
-    assigns =
-      SecantServiceWeb.SystemView.Widgets.derive(assigns, fn a ->
-        shown = SecantServiceWeb.SystemView.Widgets.lookup(a.sys, a.role, a.param, a.path)
-
-        %{
-          text: readout_text(shown, a.digits, a.unit, a.blank),
-          state: readout_state(shown),
-          title: readout_title(shown),
-          id:
-            SecantServiceWeb.SystemView.Widgets.dom_id(
-              a.sys,
-              [:r, a.role, a.param, a.path],
-              a.key
-            )
-        }
-      end)
-
     ~H"""
-    <span
-      id={@id}
-      class={["font-mono tabular-nums", @state, @class]}
-      title={@title}
-      style={"display: inline-block; min-width: #{@width}ch; text-align: #{@align}; white-space: nowrap;"}
-    >
-      {@text}
-    </span>
+    <Widgets.sv_value
+      sys={@sys}
+      role={@role}
+      param={@param}
+      path={@path}
+      key={readout_key(@key)}
+      digits={@digits}
+      width={@width}
+      unit={@unit}
+      align={@align}
+      blank={@blank}
+      class={@class}
+    />
     """
   end
 
+  # ids of their own, apart from an `sv_value` of the same target
+  defp readout_key(nil), do: "readout"
+  defp readout_key(key), do: "readout-" <> to_string(key)
+
   @doc "A number as `readout/1` shows it: `digits` decimals, exponent notation outside 0.001…100000."
-  def format_number(value, digits) when is_float(value) do
-    magnitude = abs(value)
-
-    if magnitude != 0.0 and (magnitude >= 100_000 or magnitude < 0.001),
-      do: :io_lib.format("~.#{max(digits, 1)}e", [value]) |> to_string(),
-      else: :erlang.float_to_binary(value, decimals: digits)
-  end
-
-  def format_number(value, _digits) when is_integer(value), do: Integer.to_string(value)
-
-  defp readout_text({:ok, "", _info}, _digits, _unit?, blank), do: blank
-
-  defp readout_text({:ok, value, info}, digits, unit?, _blank) when is_number(value) do
-    case {unit?, info} do
-      {true, %{"unit" => unit}} when is_binary(unit) and unit != "" ->
-        format_number(value, digits) <> " " <> unit
-
-      _ ->
-        format_number(value, digits)
-    end
-  end
-
-  defp readout_text({:ok, value, info}, _digits, _unit?, _blank),
-    do: SecantServiceWeb.SystemView.Widgets.format(value, info)
-
-  defp readout_text({:error, cls, _msg}, _digits, _unit?, _blank), do: cls
-  defp readout_text({:none, _info}, _digits, _unit?, _blank), do: "—"
-  defp readout_text(:missing, _digits, _unit?, _blank), do: "missing"
-
-  defp readout_state({:ok, "", _}), do: "text-muted"
-  defp readout_state({:error, _, _}), do: "text-error"
-  defp readout_state({:none, _}), do: "text-muted"
-  defp readout_state(:missing), do: "text-muted italic"
-  defp readout_state(_shown), do: nil
-
-  defp readout_title({:error, cls, msg}), do: "#{cls}: #{msg}"
-  defp readout_title(:missing), do: "Not available on this node"
-  defp readout_title(_shown), do: nil
+  defdelegate format_number(value, digits), to: Widgets
 
   attr :sys, :map, required: true
   attr :role, :string, required: true
@@ -217,28 +168,9 @@ defmodule HZB.Systems.View do
   in its tooltip.
   """
   def status(assigns) do
-    assigns =
-      SecantServiceWeb.SystemView.Widgets.derive(assigns, fn a ->
-        %{title: status_title(a.sys, a.role)}
-      end)
-
     ~H"""
-    <span
-      class="truncate"
-      title={@title}
-      style="display: inline-block; width: 13rem; text-align: right; vertical-align: middle;"
-    >
-      <SecantServiceWeb.SystemView.Widgets.sv_status sys={@sys} role={@role} key={@key} />
-    </span>
+    <Widgets.sv_status sys={@sys} role={@role} key={@key} width={27} />
     """
-  end
-
-  defp status_title(sys, role) do
-    case Map.get(sys.values, {role, "status"}) do
-      %{stat_string: text} when is_binary(text) -> text
-      %{error_report: [cls, msg | _]} -> "#{cls}: #{msg}"
-      _ -> nil
-    end
   end
 
   attr :label, :string, required: true
@@ -256,34 +188,17 @@ defmodule HZB.Systems.View do
 
   ## Layout
 
-  # The widgets' feedback (an invalid draft, "Accepted: …", the node's
-  # error) is a line under their field, which would grow the panel and move
-  # everything below it: show it floating under the field instead, and let an
-  # accepted write fade. Ids and classes are the widgets' own; Tailwind does
-  # not scan this repository, so this is plain CSS.
-
   slot :inner_block, required: true
 
   @doc """
-  The root of every view body here: carries the styles the bodies share
-  (widget feedback floats under its field instead of taking a line).
+  The root of every view body here: the widgets' feedback (an invalid
+  entry, "Accepted: …", the node's error) floats under its field instead of
+  taking a line, so it moves nothing below it (the kit's
+  `sv-float-feedback` class).
   """
   def root(assigns) do
     ~H"""
-    <div class="hzb-view">
-      <style>
-        .hzb-view :is(form, span):has(> [id$="-feedback"], > [id$="-feedback-draft"]) {
-        position: relative;
-        }
-        .hzb-view [id$="-feedback"], .hzb-view [id$="-feedback-draft"] {
-        position: absolute; top: calc(100% + 2px); right: 0; z-index: 20;
-        max-width: 24rem; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px;
-        background: var(--color-base-100); box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .hzb-view [id$="-feedback"].text-st-idle { animation: hzb-fade 4s forwards; }
-        @keyframes hzb-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-      </style>
+    <div class="hzb-view sv-float-feedback">
       {render_slot(@inner_block)}
     </div>
     """

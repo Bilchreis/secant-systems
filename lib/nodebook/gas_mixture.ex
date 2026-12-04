@@ -44,11 +44,13 @@ defmodule HZB.Systems.GasMixture do
     composition = View.role(assigns.at, "composition")
 
     assigns =
-      assign(assigns,
-        composition: composition,
-        preset: View.role(assigns.at, "preset"),
-        gases: gases(assigns.sys, composition)
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          composition: composition,
+          preset: View.role(assigns.at, "preset"),
+          gases: gases(assigns.sys, composition)
+        }
+      end)
 
     ~H"""
     <.section title={@title}>

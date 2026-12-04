@@ -45,9 +45,12 @@ defmodule HZB.Systems.GasRouting do
     role = View.role(assigns.at, "operation")
 
     assigns =
-      assigns
-      |> assign(:role, role)
-      |> assign(:domains, assigns.domains || View.struct_members(assigns.sys, role, "target"))
+      View.derive(assigns, fn assigns ->
+        %{
+          role: role,
+          domains: assigns.domains || View.struct_members(assigns.sys, role, "target")
+        }
+      end)
 
     ~H"""
     <.section title={@title}>

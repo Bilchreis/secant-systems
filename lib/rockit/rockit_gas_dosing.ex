@@ -47,13 +47,18 @@ defmodule HZB.Systems.RockitGasDosing do
   @doc "The gas dosing at `at`: the MFC table, back pressure, valves and flow meter."
   def panel(assigns) do
     assigns =
-      assign(assigns,
-        mfcs:
-          Enum.map(@mfcs, &{View.role(assigns.at, &1), "MFC " <> String.trim_leading(&1, "mfc_")}),
-        back_pressure: Enum.map(@back_pressure, &View.role(assigns.at, &1)),
-        valves: View.role(assigns.at, "valves"),
-        calibrator: View.role(assigns.at, "flow_calibrator")
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          mfcs:
+            Enum.map(
+              @mfcs,
+              &{View.role(assigns.at, &1), "MFC " <> String.trim_leading(&1, "mfc_")}
+            ),
+          back_pressure: Enum.map(@back_pressure, &View.role(assigns.at, &1)),
+          valves: View.role(assigns.at, "valves"),
+          calibrator: View.role(assigns.at, "flow_calibrator")
+        }
+      end)
 
     ~H"""
     <div class="flex flex-col gap-3">

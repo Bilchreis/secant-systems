@@ -35,7 +35,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   end
 
   def body(assigns) do
-    assigns = assign(assigns, :groups, Enum.to_list(@groups))
+    assigns = View.derive(assigns, fn _assigns -> %{groups: Enum.to_list(@groups)} end)
 
     ~H"""
     <View.root>

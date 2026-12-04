@@ -25,7 +25,7 @@ defmodule HZB.Systems.PressureController do
 
   @doc "The controller at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "pressure"))
+    assigns = View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "pressure")} end)
 
     ~H"""
     <Regulated.panel

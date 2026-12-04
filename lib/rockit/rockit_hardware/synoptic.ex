@@ -112,18 +112,20 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     roles = roles(assigns.at)
 
     assigns =
-      assign(assigns,
-        r: roles,
-        mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
-        valves: @valves,
-        switches: @switches,
-        pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
-        dashed: @dashed,
-        flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
-        connections: connections(assigns.sys, roles.valves),
-        routes: routes(assigns.sys, roles.valves),
-        open_sides: open_sides(assigns.sys, roles.valves)
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          r: roles,
+          mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
+          valves: @valves,
+          switches: @switches,
+          pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
+          dashed: @dashed,
+          flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
+          connections: connections(assigns.sys, roles.valves),
+          routes: routes(assigns.sys, roles.valves),
+          open_sides: open_sides(assigns.sys, roles.valves)
+        }
+      end)
 
     ~H"""
     <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
@@ -189,6 +191,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           param="target"
           path={name}
           key="drawing"
+          label={"#{name}: #{purpose}"}
         >
           <title>{name}: {purpose}</title>
           <path d={valve_path(x, y, dir)} class="sv-shape" stroke="currentColor" />
@@ -201,6 +204,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           param="target"
           path={name}
           key="drawing"
+          label={"#{label(name)} (#{purpose}): #{@routes[name] || "position unknown"}"}
         >
           <title>
             {label(name)} ({purpose}): {@routes[name] || "position unknown"}. Click to switch.

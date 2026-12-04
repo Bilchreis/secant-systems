@@ -54,18 +54,27 @@ defmodule HZB.Systems.ValveManifold do
     role = View.role(assigns.at, "valves")
 
     assigns =
-      assigns
-      |> assign(:role, role)
-      |> assign(
-        :groups,
-        Enum.map(
-          assigns.groups || [{nil, View.struct_members(assigns.sys, role, "target")}],
-          fn
-            {heading, names} -> {heading, names, nil}
-            {heading, names, route} -> {heading, names, route}
-          end
-        )
-      )
+      View.derive(assigns, fn assigns ->
+        groups =
+          Enum.map(
+            assigns.groups || [{nil, View.struct_members(assigns.sys, role, "target")}],
+            fn
+              {heading, names} -> {heading, names, nil}
+              {heading, names, route} -> {heading, names, route}
+            end
+          )
+
+        # the words of each routing valve's position, computed here so a
+        # value update re-sends only the labels that changed
+        routes =
+          for {_heading, names, route} <- groups,
+              route != nil,
+              name <- names,
+              into: %{},
+              do: {name, route.(name, View.current(assigns.sys, role, "value", name))}
+
+        %{role: role, groups: groups, routes: routes}
+      end)
 
     ~H"""
     <.section title={@title}>
@@ -87,7 +96,7 @@ defmodule HZB.Systems.ValveManifold do
               role={@role}
               param="target"
               path={name}
-              label={route.(name, View.current(@sys, @role, "value", name))}
+              label={@routes[name]}
               class="min-w-0 truncate"
             />
           </div>
