@@ -118,7 +118,7 @@ defmodule HZB.Systems.View do
   attr :role, :string, required: true
   attr :param, :string, required: true
   attr :path, :string, default: nil
-  attr :key, :string, default: nil
+  attr :key, :any, default: nil
   attr :digits, :integer, default: 2, doc: "decimals of a number"
   attr :width, :integer, default: 10, doc: "the least width, in characters, unit included"
   attr :unit, :boolean, default: true
