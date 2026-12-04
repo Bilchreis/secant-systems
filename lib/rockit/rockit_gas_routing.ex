@@ -30,7 +30,7 @@ defmodule HZB.Systems.RockitGasRouting do
 
   @doc "The operation modes at `at`."
   def panel(assigns) do
-    assigns = assign(assigns, :domains, @domains)
+    assigns = View.derive(assigns, fn _assigns -> %{domains: @domains} end)
 
     ~H"""
     <GasRouting.panel sys={@sys} at={@at} title="Gas operation" domains={@domains} />

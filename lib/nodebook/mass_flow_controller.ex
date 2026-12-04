@@ -35,7 +35,7 @@ defmodule HZB.Systems.MassFlowController do
 
   @doc "The controller at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "flow"))
+    assigns = View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "flow")} end)
 
     ~H"""
     <Regulated.panel
@@ -68,7 +68,7 @@ defmodule HZB.Systems.MassFlowController do
 
   @doc "The controller at `at` as a table row: name, gas, flow, setpoint, target, status."
   def row(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "flow"))
+    assigns = View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "flow")} end)
 
     ~H"""
     <tr>

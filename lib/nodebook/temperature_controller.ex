@@ -22,7 +22,8 @@ defmodule HZB.Systems.TemperatureController do
 
   @doc "The controller at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "temperature"))
+    assigns =
+      View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "temperature")} end)
 
     ~H"""
     <Regulated.panel

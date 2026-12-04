@@ -33,10 +33,14 @@ defmodule HZB.Systems.RockitValveManifold do
   @doc "The valve terminal at `at`: valves, then switches."
   def panel(assigns) do
     assigns =
-      assign(assigns, :groups, [
-        {"Valves", @valves},
-        {"Switches: their routes", @switches, &switch_route/2}
-      ])
+      View.derive(assigns, fn _assigns ->
+        %{
+          groups: [
+            {"Valves", @valves},
+            {"Switches: their routes", @switches, &switch_route/2}
+          ]
+        }
+      end)
 
     ~H"""
     <ValveManifold.panel sys={@sys} at={@at} title="Valve terminal" groups={@groups} />

@@ -44,12 +44,14 @@ defmodule HZB.Systems.SampleChanger do
     storage = View.role(assigns.at, "storage")
 
     assigns =
-      assign(assigns,
-        storage: storage,
-        position: View.role(assigns.at, "position"),
-        robot: View.role(assigns.at, "robot"),
-        slots: View.length_of(assigns.sys, storage, "value")
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          storage: storage,
+          position: View.role(assigns.at, "position"),
+          robot: View.role(assigns.at, "robot"),
+          slots: View.length_of(assigns.sys, storage, "value")
+        }
+      end)
 
     ~H"""
     <.grid>

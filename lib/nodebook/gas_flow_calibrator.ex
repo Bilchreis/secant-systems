@@ -36,7 +36,7 @@ defmodule HZB.Systems.GasFlowCalibrator do
 
   @doc "The flow meter at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "flow"))
+    assigns = View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "flow")} end)
 
     ~H"""
     <.section title={@title}>

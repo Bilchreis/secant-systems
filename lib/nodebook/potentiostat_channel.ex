@@ -71,13 +71,15 @@ defmodule HZB.Systems.PotentiostatChannel do
     role = &View.role(assigns.at, &1)
 
     assigns =
-      assign(assigns,
-        queue: role.("queue"),
-        potential: role.("potential_monitor"),
-        current: role.("current_monitor"),
-        queue_info: @queue_info,
-        channels: for({name, label} <- @channels, do: {role.(name), label})
-      )
+      View.derive(assigns, fn _assigns ->
+        %{
+          queue: role.("queue"),
+          potential: role.("potential_monitor"),
+          current: role.("current_monitor"),
+          queue_info: @queue_info,
+          channels: for({name, label} <- @channels, do: {role.(name), label})
+        }
+      end)
 
     ~H"""
     <.grid>

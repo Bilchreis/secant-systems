@@ -46,10 +46,12 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
   @doc "The FTIR at `at`: its concentrations and, when present, its spectrum."
   def panel(assigns) do
     assigns =
-      assign(assigns,
-        concentration: View.role(assigns.at, "concentration"),
-        spectrum: View.role(assigns.at, "spectrum")
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          concentration: View.role(assigns.at, "concentration"),
+          spectrum: View.role(assigns.at, "spectrum")
+        }
+      end)
 
     ~H"""
     <.grid>

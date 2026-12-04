@@ -47,7 +47,7 @@ defmodule HZB.Systems.FlowCalibration do
       for member <- View.struct_members(assigns.sys, role, "_calibration_setting"),
           do: {member, View.member_info(assigns.sys, role, "_calibration_setting", member)}
 
-    assigns = assign(assigns, role: role, settings: settings)
+    assigns = View.derive(assigns, fn _assigns -> %{role: role, settings: settings} end)
 
     ~H"""
     <.section title={@title}>

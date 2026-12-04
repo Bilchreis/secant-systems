@@ -112,18 +112,20 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     roles = roles(assigns.at)
 
     assigns =
-      assign(assigns,
-        r: roles,
-        mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
-        valves: @valves,
-        switches: @switches,
-        pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
-        dashed: @dashed,
-        flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
-        connections: connections(assigns.sys, roles.valves),
-        routes: routes(assigns.sys, roles.valves),
-        open_sides: open_sides(assigns.sys, roles.valves)
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          r: roles,
+          mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
+          valves: @valves,
+          switches: @switches,
+          pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
+          dashed: @dashed,
+          flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
+          connections: connections(assigns.sys, roles.valves),
+          routes: routes(assigns.sys, roles.valves),
+          open_sides: open_sides(assigns.sys, roles.valves)
+        }
+      end)
 
     ~H"""
     <div class="overflow-x-auto rounded-box border bg-base-100 p-3">

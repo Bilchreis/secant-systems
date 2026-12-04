@@ -35,7 +35,8 @@ defmodule HZB.Systems.GasChromatograph do
 
   @doc "The gas chromatograph at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "concentration"))
+    assigns =
+      View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "concentration")} end)
 
     ~H"""
     <.section title={@title}>

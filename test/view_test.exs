@@ -10,8 +10,11 @@ defmodule HZB.Systems.ViewTest do
     assert View.format_number(60.107241, 1) == "60.1"
     assert View.format_number(0.0, 1) == "0.0"
     assert View.format_number(1.0, 3) == "1.000"
-    assert View.format_number(5.0e-7, 2) == "5.0e-7"
+    assert View.format_number(5.0e-7, 2) == "5.00e-7"
     assert View.format_number(42, 2) == "42"
+    # no decimals asked for, an exponent still has one
+    assert View.format_number(123_456.0, 0) == "1.2e+5"
+    assert View.format_number(5.0e-7, 1) == "5.0e-7"
   end
 
   test "a readout shows the unit and keeps its width" do
@@ -43,13 +46,11 @@ defmodule HZB.Systems.ViewTest do
     assert html =~ "empty slot"
   end
 
-  test "every body carries the floating-feedback styles, as CSS rather than a template expression" do
+  test "every body floats the widgets' feedback, with the kit's class" do
     node = load_node("rockit_reactor_cell")
     html = render_node_view(node, "reactor_cell_system")
-    assert html =~ ~s(class="hzb-view")
-    assert html =~ ~s(.hzb-view [id$="-feedback"])
-    assert html =~ "position: absolute"
-    refute html =~ "{@"
+    assert html =~ ~s(class="hzb-view sv-float-feedback")
+    refute html =~ "<style"
   end
 
   defp current do

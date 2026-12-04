@@ -22,7 +22,9 @@ defmodule HZB.Systems.TemperatureSensor do
 
   @doc "The sensor at `at` as a section."
   def panel(assigns) do
-    assigns = assign(assigns, :role, View.role(assigns.at, "temperature"))
+    assigns =
+      View.derive(assigns, fn assigns -> %{role: View.role(assigns.at, "temperature")} end)
+
     ~H"<Sensor.panel sys={@sys} role={@role} title={@title} plot={@plot} digits={1} />"
   end
 end

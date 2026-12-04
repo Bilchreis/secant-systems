@@ -38,16 +38,18 @@ defmodule HZB.Systems.ReactorCell do
     role = &View.role(View.role(assigns.at, &1), &2)
 
     assigns =
-      assign(assigns,
-        heating: View.role(assigns.at, "heating"),
-        heater: role.("heating", "temperature"),
-        sample: role.("sample_temperature", "temperature"),
-        inlet: role.("inlet_pressure", "pressure"),
-        outlet: role.("outlet_pressure", "pressure"),
-        sample_at: View.role(assigns.at, "sample_temperature"),
-        inlet_at: View.role(assigns.at, "inlet_pressure"),
-        outlet_at: View.role(assigns.at, "outlet_pressure")
-      )
+      View.derive(assigns, fn assigns ->
+        %{
+          heating: View.role(assigns.at, "heating"),
+          heater: role.("heating", "temperature"),
+          sample: role.("sample_temperature", "temperature"),
+          inlet: role.("inlet_pressure", "pressure"),
+          outlet: role.("outlet_pressure", "pressure"),
+          sample_at: View.role(assigns.at, "sample_temperature"),
+          inlet_at: View.role(assigns.at, "inlet_pressure"),
+          outlet_at: View.role(assigns.at, "outlet_pressure")
+        }
+      end)
 
     ~H"""
     <div class="flex flex-col gap-3">
