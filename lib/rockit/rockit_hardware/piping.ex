@@ -1,15 +1,17 @@
 defmodule HZB.Systems.RockitHardware.Piping do
   @moduledoc """
   The piping of the ROCK-IT setup as a graph, for the synoptic
-  (`HZB.Systems.RockitHardware.Synoptic`): which pipe sections carry flow for
-  the current valve, switch and MFC readings.
+  (`HZB.Systems.RockitHardware.Synoptic`): which pipe sections are open to
+  gas for the current valve and switch readings.
 
   Edges are the pipe sections of the drawing, the valves, the MFCs, the
   devices in the line (reactor, back pressure controllers, flow calibrator,
-  FTIR) and the internal connections of the switches. A section carries flow
-  when it lies between a gas inlet whose MFC flows and an outlet (the pump,
-  the two vents, the GC and the MS), along open valves and the switches'
-  current connections. Dead-end branches (up to a closed valve) carry none.
+  FTIR) and the internal connections of the switches. A section is open
+  when it lies between a gas inlet and an outlet (the pump, the two vents,
+  the GC and the MS), along open valves and the switches' current
+  connections, whether or not its MFC lets gas through at the moment: the
+  path shows where the gas goes once it flows. Dead-end branches (up to a
+  closed valve) are not open.
 
   ## Switches
 
@@ -38,8 +40,6 @@ defmodule HZB.Systems.RockitHardware.Piping do
   """
 
   alias HZB.Systems.View
-
-  @min_flow 0.1
 
   # MFC rows: n => y
   @rows %{
@@ -256,11 +256,11 @@ defmodule HZB.Systems.RockitHardware.Piping do
   end
 
   @doc """
-  The ids of the edges carrying flow, and the switch connections carrying
-  flow as `{switch, pair}`, for a state: `valves` maps valve and switch names
-  to their reading, `flows` MFC numbers to theirs.
+  The ids of the open edges, and the open switch connections as
+  `{:switch, switch, pair}`, for a state: `valves` maps valve and switch
+  names to their reading.
   """
-  def flow(valves, flows) do
+  def open(valves) do
     switch_edges =
       for {name, _} <- @switches,
           state = state(Map.get(valves, name)),
@@ -270,20 +270,16 @@ defmodule HZB.Systems.RockitHardware.Piping do
 
     open =
       for {id, a, b, kind, _d} <- edges(),
-          passes?(kind, valves, flows),
+          passes?(kind, valves),
           do: {id, a, b}
 
     graph = open ++ switch_edges
-    graph |> components() |> Enum.flat_map(&carrying/1) |> MapSet.new()
+    graph |> components() |> Enum.flat_map(&through/1) |> MapSet.new()
   end
 
-  @doc "`flow/2` for the readings of a view's context, roles as in the synoptic."
-  def flow(sys, valves_role, mfc_role) do
-    valves =
-      Map.new(names(), fn name -> {name, View.current(sys, valves_role, "value", name)} end)
-
-    flows = Map.new(1..10, fn n -> {n, View.current(sys, mfc_role.(n), "value")} end)
-    flow(valves, flows)
+  @doc "`open/1` for the readings of a view's context, the valve terminal in `valves_role`."
+  def open(sys, valves_role) do
+    open(Map.new(names(), fn name -> {name, View.current(sys, valves_role, "value", name)} end))
   end
 
   defp names do
@@ -293,12 +289,9 @@ defmodule HZB.Systems.RockitHardware.Piping do
     end) ++ Map.keys(@switches)
   end
 
-  defp passes?(:pipe, _valves, _flows), do: true
-  defp passes?(:device, _valves, _flows), do: true
-  defp passes?({:valve, name}, valves, _flows), do: state(Map.get(valves, name)) == 1
-
-  defp passes?({:mfc, n}, _valves, flows),
-    do: is_number(Map.get(flows, n)) and Map.get(flows, n) > @min_flow
+  defp passes?({:valve, name}, valves), do: state(Map.get(valves, name)) == 1
+  # pipes, devices and MFCs (whatever their flow)
+  defp passes?(_kind, _valves), do: true
 
   defp state(v) when v in [1, true, "open", "on"], do: 1
   defp state(v) when v in [0, false, "closed", "off"], do: 0
@@ -340,9 +333,9 @@ defmodule HZB.Systems.RockitHardware.Piping do
     explore(next, adjacency, nodes, edges)
   end
 
-  # the edges of a component that carry flow: none without both an inlet
-  # and an outlet; otherwise all but its dead-end branches
-  defp carrying(edges) do
+  # the edges of a component that lead from an inlet to an outlet: none
+  # without both; otherwise all but its dead-end branches
+  defp through(edges) do
     nodes = edges |> Enum.flat_map(fn {_, a, b} -> [a, b] end) |> MapSet.new()
 
     if Enum.any?(@sources, &MapSet.member?(nodes, &1)) and
