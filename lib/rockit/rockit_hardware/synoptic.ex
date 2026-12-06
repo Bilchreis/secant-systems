@@ -234,7 +234,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
             d={triangle(x, y, side)}
             fill={
               if(side in Map.get(@open_sides, name, []),
-                do: "var(--color-st-idle)",
+                do: "var(--color-st-idle-fill, var(--color-st-idle))",
                 else: "var(--color-base-100)"
               )
             }
