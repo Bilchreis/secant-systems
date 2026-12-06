@@ -195,6 +195,26 @@ defmodule HZB.Systems.RockitTest do
       assert html =~ ~s([data-state="busy"] > .rk-busy)
     end
 
+    test "the pressures and temperatures of the synoptic have their trend, live and recorded" do
+      node = load_node("rockit_hardware")
+      sys = node_context(node, "hardware")
+
+      roles =
+        ~w(reactor_cell.inlet_pressure.pressure reactor_cell.outlet_pressure.pressure
+           reactor_cell.heating.temperature reactor_cell.sample_temperature.temperature
+           gas_dosing.back_pressure_1.pressure gas_dosing.back_pressure_2.pressure)
+
+      for mode <- [:live, :historical] do
+        doc = node |> render_node_view("hardware", mode: mode) |> LazyHTML.from_fragment()
+        trends = LazyHTML.query(doc, ~s|svg foreignObject [phx-hook="Sparkline"]|)
+
+        assert trends |> Enum.map(&LazyHTML.attribute(&1, "id")) |> List.flatten() |> Enum.sort() ==
+                 roles
+                 |> Enum.map(&SecantServiceWeb.SystemView.Widgets.sparkline_id(sys.node.uuid, &1))
+                 |> Enum.sort()
+      end
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 

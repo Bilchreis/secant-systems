@@ -15,8 +15,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   (`HZB.Systems.RockitHardware.Piping`, from the terminal's `value`) are
   drawn thick and coloured, whether or not gas flows, and each switch shows
   the ports it connects now. Device boxes hold the usual widgets in a
-  `foreignObject`. The analyzers show their status, with a spinner while
-  they are busy; their settings are in the panels below the drawing.
+  `foreignObject`; the pressures and temperatures also show their trend
+  over the last ten minutes (`sv_sparkline`), the controllers with their
+  target. The analyzers show their status, with a spinner while they are
+  busy; their settings are in the panels below the drawing.
 
   The roles are those of `RockitHardware` (`gas_dosing.mfc_1.flow`, ...);
   `at` puts them under another role path. Which back pressure controller
@@ -269,9 +271,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         </foreignObject>
 
         <%!-- the reactor cell --%>
-        <foreignObject overflow="visible" x="1013" y="327" width="125" height="44">
+        <foreignObject overflow="visible" x="970" y="327" width="210" height="50">
           <.box title="Reactor in">
             <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
+            <.trend sys={@sys} role={@r.inlet} />
           </.box>
         </foreignObject>
         <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
@@ -279,13 +282,16 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
             <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
             <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
             <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
+            <.trend sys={@sys} role={@r.heater} row />
             <span>Sample:
             <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
+            <.trend sys={@sys} role={@r.sample} />
           </.box>
         </foreignObject>
-        <foreignObject overflow="visible" x="1013" y="537" width="125" height="44">
+        <foreignObject overflow="visible" x="970" y="531" width="210" height="50">
           <.box title="Reactor out">
             <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
+            <.trend sys={@sys} role={@r.outlet} />
           </.box>
         </foreignObject>
 
@@ -293,20 +299,21 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         <foreignObject
           :for={
             {title, role, x, y} <- [
-              {"PIC 1 reactor", @r.pic_reactor, 970, 656},
-              {"PIC 2 pump", @r.pic_pump, 1650, 483}
+              {"PIC 1 reactor", @r.pic_reactor, 970, 648},
+              {"PIC 2 pump", @r.pic_pump, 1650, 467}
             ]
           }
           overflow="visible"
           x={x}
           y={y}
           width="197"
-          height="66"
+          height="82"
         >
           <.box title={title}>
             <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
             <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={3} width={9} /></b>
             <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+            <.trend sys={@sys} role={role} row />
           </.box>
         </foreignObject>
 
@@ -390,6 +397,19 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         {render_slot(@inner_block)}
       </div>
     </div>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :role, :string, required: true
+  attr :row, :boolean, default: false, doc: "on a line of its own; else it fills its line"
+
+  # The trend of a role in a device box: nothing for an absent role.
+  defp trend(assigns) do
+    ~H"""
+    <span style={"min-width: 0; flex: 1 1 #{if(@row, do: "100%", else: "3em")};"}>
+      <.sv_sparkline sys={@sys} role={@role} height={if(@row, do: 22, else: 20)} />
+    </span>
     """
   end
 
