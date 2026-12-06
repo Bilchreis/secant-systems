@@ -143,7 +143,7 @@ defmodule HZB.Systems.RockitTest do
       green =
         html
         |> LazyHTML.from_fragment()
-        |> LazyHTML.query(~s|svg path[fill="var(--color-st-idle)"]|)
+        |> LazyHTML.query(~s|svg path[fill^="var(--color-st-idle-fill"]|)
         |> Enum.map(&LazyHTML.attribute(&1, "d"))
         |> List.flatten()
 
