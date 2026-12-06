@@ -33,7 +33,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   alias HZB.Systems.RockitHardware.Piping
   alias HZB.Systems.View
 
-  import HZB.Systems.View, only: [readout: 1]
+  import HZB.Systems.View, only: [drawing_box: 1, readout: 1]
 
   # MFC n: row centre y, inlet label, its small print
   @rows [
@@ -131,11 +131,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       end)
 
     ~H"""
-    <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
+    <View.drawing viewbox="0 0 2000 870" min_width={1400}>
       <style>
-        .rk-box form { display: inline-flex; gap: 2px; margin: 0; }
-        .rk-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
-        .rk-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
         .rk-busy { display: none; transform-box: fill-box; transform-origin: center; }
         .rk-label { transition: transform 0.2s ease; }
         [data-state="busy"] > .rk-busy { display: inline; animation: rk-spin 1s linear infinite; }
@@ -145,258 +142,231 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           [data-state="busy"] > .rk-busy { animation-duration: 4s; }
         }
       </style>
-      <svg viewBox="0 0 2000 870" style="min-width: 1400px; width: 100%;" font-size="16">
-        <%!-- heating box --%>
-        <rect
-          x="877"
-          y="596"
-          width="720"
-          height="239"
+      <%!-- heating box --%>
+      <rect
+        x="877"
+        y="596"
+        width="720"
+        height="239"
+        fill="none"
+        stroke="currentColor"
+        stroke-dasharray="8 6"
+        opacity="0.5"
+      />
+      <text x="1597" y="855" font-size="14" text-anchor="end" fill="currentColor" opacity="0.7">
+        Heating box
+      </text>
+
+      <%!-- pipes; the sections open from an inlet to an outlet thick and coloured --%>
+      <path
+        :for={{id, d} <- @pipes}
+        d={d}
+        fill="none"
+        stroke-linejoin="round"
+        {View.pipe_style(MapSet.member?(@open, id), id in @dashed)}
+      />
+
+      <%!-- inlets and outlets --%>
+      <g :for={{_n, y, gas, note, _role} <- @mfcs}>
+        <path
+          d={"M8 #{y - 16} H128 L146 #{y} L128 #{y + 16} H8 Z"}
           fill="none"
           stroke="currentColor"
-          stroke-dasharray="8 6"
-          opacity="0.5"
         />
-        <text x="1597" y="855" font-size="14" text-anchor="end" fill="currentColor" opacity="0.7">
-          Heating box
+        <text x="13" y={y + 5} font-size="14" fill="currentColor">
+          {gas}
+          <tspan :if={note} font-size="10" dx="3">{note}</tspan>
         </text>
-
-        <%!-- pipes; the sections open from an inlet to an outlet thick and coloured --%>
+        <path d={"M146 #{y} H154 M208 #{y} H245"} stroke="currentColor" stroke-width="2" />
+      </g>
+      <g :for={{label, y} <- [{"Pump", 515}, {"Vent", 567}, {"Vent", 687}]}>
         <path
-          :for={{id, d} <- @pipes}
-          d={d}
+          d={"M1935 #{y - 16} V#{y + 16} L1975 #{y} Z"}
           fill="none"
-          stroke-linejoin="round"
-          {pipe_style(MapSet.member?(@open, id), id in @dashed)}
+          stroke="currentColor"
         />
+        <text x="1932" y={y - 20} font-size="14" text-anchor="end" fill="currentColor">
+          {label}
+        </text>
+      </g>
 
-        <%!-- inlets and outlets --%>
-        <g :for={{_n, y, gas, note, _role} <- @mfcs}>
-          <path
-            d={"M8 #{y - 16} H128 L146 #{y} L128 #{y + 16} H8 Z"}
-            fill="none"
-            stroke="currentColor"
-          />
-          <text x="13" y={y + 5} font-size="14" fill="currentColor">
-            {gas}
-            <tspan :if={note} font-size="10" dx="3">{note}</tspan>
-          </text>
-          <path d={"M146 #{y} H154 M208 #{y} H245"} stroke="currentColor" stroke-width="2" />
-        </g>
-        <g :for={{label, y} <- [{"Pump", 515}, {"Vent", 567}, {"Vent", 687}]}>
-          <path
-            d={"M1935 #{y - 16} V#{y + 16} L1975 #{y} Z"}
-            fill="none"
-            stroke="currentColor"
-          />
-          <text x="1932" y={y - 20} font-size="14" text-anchor="end" fill="currentColor">
-            {label}
-          </text>
-        </g>
+      <%!-- valves and switches --%>
+      <.sv_svg_state
+        :for={{name, x, y, dir, purpose} <- @valves}
+        sys={@sys}
+        role={@r.valves}
+        param="target"
+        path={name}
+        key="drawing"
+        label={"#{name}: #{purpose}"}
+      >
+        <title>{name}: {purpose}</title>
+        <path d={valve_path(x, y, dir)} class="sv-shape" stroke="currentColor" />
+        <text {valve_label(x, y, dir)} font-size="14" fill="currentColor">{label(name)}</text>
+      </.sv_svg_state>
+      <.sv_svg_state
+        :for={{name, x, y, kind, purpose, {lx, ly}} <- @switches}
+        sys={@sys}
+        role={@r.valves}
+        param="target"
+        path={name}
+        key="drawing"
+        label={"#{label(name)} (#{purpose}): #{@routes[name] || "position unknown"}"}
+      >
+        <title>
+          {label(name)} ({purpose}): {@routes[name] || "position unknown"}. Click to switch.
+        </title>
+        <circle
+          :if={kind == :way4}
+          cx={x}
+          cy={y}
+          r="25"
+          fill="var(--color-base-100)"
+          stroke="currentColor"
+        />
+        <path
+          :for={side <- [:left, :up, :down]}
+          :if={kind == :way3}
+          d={triangle(x, y, side)}
+          fill={
+            if(side in Map.get(@open_sides, name, []),
+              do: "var(--color-st-idle-fill, var(--color-st-idle))",
+              else: "var(--color-base-100)"
+            )
+          }
+          stroke="currentColor"
+        />
+        <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
+      </.sv_svg_state>
 
-        <%!-- valves and switches --%>
-        <.sv_svg_state
-          :for={{name, x, y, dir, purpose} <- @valves}
-          sys={@sys}
-          role={@r.valves}
-          param="target"
-          path={name}
-          key="drawing"
-          label={"#{name}: #{purpose}"}
-        >
-          <title>{name}: {purpose}</title>
-          <path d={valve_path(x, y, dir)} class="sv-shape" stroke="currentColor" />
-          <text {valve_label(x, y, dir)} font-size="14" fill="currentColor">{label(name)}</text>
-        </.sv_svg_state>
-        <.sv_svg_state
-          :for={{name, x, y, kind, purpose, {lx, ly}} <- @switches}
-          sys={@sys}
-          role={@r.valves}
-          param="target"
-          path={name}
-          key="drawing"
-          label={"#{label(name)} (#{purpose}): #{@routes[name] || "position unknown"}"}
-        >
-          <title>
-            {label(name)} ({purpose}): {@routes[name] || "position unknown"}. Click to switch.
-          </title>
-          <circle
-            :if={kind == :way4}
-            cx={x}
-            cy={y}
-            r="25"
-            fill="var(--color-base-100)"
-            stroke="currentColor"
-          />
-          <path
-            :for={side <- [:left, :up, :down]}
-            :if={kind == :way3}
-            d={triangle(x, y, side)}
-            fill={
-              if(side in Map.get(@open_sides, name, []),
-                do: "var(--color-st-idle-fill, var(--color-st-idle))",
-                else: "var(--color-base-100)"
-              )
-            }
-            stroke="currentColor"
-          />
-          <text x={lx} y={ly} font-size="14" fill="currentColor">{label(name)}</text>
-        </.sv_svg_state>
-
-        <%!-- the switches route: what each connects now (its value), and,
+      <%!-- the switches route: what each connects now (its value), and,
              faint, what its other position would connect --%>
-        <path
-          :for={{name, pair, d, active?} <- @connections}
-          d={d}
+      <path
+        :for={{name, pair, d, active?} <- @connections}
+        d={d}
+        fill="none"
+        pointer-events="none"
+        {switch_style(active?, MapSet.member?(@open, {:switch, name, pair}))}
+      />
+
+      <%!-- the MFCs --%>
+      <foreignObject
+        :for={{n, y, _gas, _note, role} <- @mfcs}
+        overflow="visible"
+        x="245"
+        y={y - 32}
+        width="250"
+        height="66"
+      >
+        <.drawing_box title={"MFC #{n}"}>
+          <:note><.sv_value sys={@sys} role={role} param="_gastype" key="drawing" /></:note>
+          <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
+          <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={1} width={12} /></b>
+          <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+        </.drawing_box>
+      </foreignObject>
+
+      <%!-- the reactor cell --%>
+      <foreignObject overflow="visible" x="970" y="327" width="210" height="50">
+        <.drawing_box title="Reactor in">
+          <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
+          <.trend sys={@sys} role={@r.inlet} />
+        </.drawing_box>
+      </foreignObject>
+      <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
+        <.drawing_box title="Reactor temperature">
+          <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
+          <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
+          <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
+          <.trend sys={@sys} role={@r.heater} row />
+          <span>Sample:
+          <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
+          <.trend sys={@sys} role={@r.sample} />
+        </.drawing_box>
+      </foreignObject>
+      <foreignObject overflow="visible" x="970" y="531" width="210" height="50">
+        <.drawing_box title="Reactor out">
+          <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
+          <.trend sys={@sys} role={@r.outlet} />
+        </.drawing_box>
+      </foreignObject>
+
+      <%!-- the back pressure controllers --%>
+      <foreignObject
+        :for={
+          {title, role, x, y} <- [
+            {"PIC 1 reactor", @r.pic_reactor, 970, 648},
+            {"PIC 2 pump", @r.pic_pump, 1650, 467}
+          ]
+        }
+        overflow="visible"
+        x={x}
+        y={y}
+        width="197"
+        height="82"
+      >
+        <.drawing_box title={title}>
+          <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
+          <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={3} width={9} /></b>
+          <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+          <.trend sys={@sys} role={role} row />
+        </.drawing_box>
+      </foreignObject>
+
+      <%!-- the flow calibrator --%>
+      <foreignObject overflow="visible" x="1210" y="515" width="142" height="66">
+        <.drawing_box title="Gas flow calibration">
+          <b><.readout
+            sys={@sys}
+            role={@r.calibrator}
+            param="value"
+            key="drawing"
+            digits={1}
+            width={11}
+          /></b>
+          <.sv_command sys={@sys} role={@r.calibrator} command="go" key="drawing" />
+        </.drawing_box>
+      </foreignObject>
+
+      <%!-- the analyzers, coloured by their status, with a spinner while busy --%>
+      <.sv_svg_state
+        :for={
+          {label, role, x, y, w} <- [
+            {"GC", @r.gc, 1356, 553, 54},
+            {"MS", @r.ms, 1423, 553, 54},
+            {"FTIR", @r.ftir, 1650, 673, 65}
+          ]
+        }
+        sys={@sys}
+        role={role}
+        param="status"
+        key="drawing"
+      >
+        <title>{label}: see its panel below</title>
+        <rect x={x} y={y} width={w} height="27" class="sv-shape" stroke="currentColor" />
+        <text
+          x={x + w / 2}
+          y={y + 19}
+          text-anchor="middle"
+          font-size="15"
+          fill="currentColor"
+          class="rk-label"
+        >
+          {label}
+        </text>
+        <circle
+          cx={x + w - 10}
+          cy={y + 13.5}
+          r="5"
           fill="none"
-          pointer-events="none"
-          {switch_style(active?, MapSet.member?(@open, {:switch, name, pair}))}
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-dasharray="20 11.4"
+          class="rk-busy"
         />
-
-        <%!-- the MFCs --%>
-        <foreignObject
-          :for={{n, y, _gas, _note, role} <- @mfcs}
-          overflow="visible"
-          x="245"
-          y={y - 32}
-          width="250"
-          height="66"
-        >
-          <.box title={"MFC #{n}"}>
-            <:note><.sv_value sys={@sys} role={role} param="_gastype" key="drawing" /></:note>
-            <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
-            <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={1} width={12} /></b>
-            <.sv_input sys={@sys} role={role} param="target" key="drawing" />
-          </.box>
-        </foreignObject>
-
-        <%!-- the reactor cell --%>
-        <foreignObject overflow="visible" x="970" y="327" width="210" height="50">
-          <.box title="Reactor in">
-            <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
-            <.trend sys={@sys} role={@r.inlet} />
-          </.box>
-        </foreignObject>
-        <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
-          <.box title="Reactor temperature">
-            <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
-            <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
-            <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
-            <.trend sys={@sys} role={@r.heater} row />
-            <span>Sample:
-            <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
-            <.trend sys={@sys} role={@r.sample} />
-          </.box>
-        </foreignObject>
-        <foreignObject overflow="visible" x="970" y="531" width="210" height="50">
-          <.box title="Reactor out">
-            <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
-            <.trend sys={@sys} role={@r.outlet} />
-          </.box>
-        </foreignObject>
-
-        <%!-- the back pressure controllers --%>
-        <foreignObject
-          :for={
-            {title, role, x, y} <- [
-              {"PIC 1 reactor", @r.pic_reactor, 970, 648},
-              {"PIC 2 pump", @r.pic_pump, 1650, 467}
-            ]
-          }
-          overflow="visible"
-          x={x}
-          y={y}
-          width="197"
-          height="82"
-        >
-          <.box title={title}>
-            <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
-            <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={3} width={9} /></b>
-            <.sv_input sys={@sys} role={role} param="target" key="drawing" />
-            <.trend sys={@sys} role={role} row />
-          </.box>
-        </foreignObject>
-
-        <%!-- the flow calibrator --%>
-        <foreignObject overflow="visible" x="1210" y="515" width="142" height="66">
-          <.box title="Gas flow calibration">
-            <b><.readout
-              sys={@sys}
-              role={@r.calibrator}
-              param="value"
-              key="drawing"
-              digits={1}
-              width={11}
-            /></b>
-            <.sv_command sys={@sys} role={@r.calibrator} command="go" key="drawing" />
-          </.box>
-        </foreignObject>
-
-        <%!-- the analyzers, coloured by their status, with a spinner while busy --%>
-        <.sv_svg_state
-          :for={
-            {label, role, x, y, w} <- [
-              {"GC", @r.gc, 1356, 553, 54},
-              {"MS", @r.ms, 1423, 553, 54},
-              {"FTIR", @r.ftir, 1650, 673, 65}
-            ]
-          }
-          sys={@sys}
-          role={role}
-          param="status"
-          key="drawing"
-        >
-          <title>{label}: see its panel below</title>
-          <rect x={x} y={y} width={w} height="27" class="sv-shape" stroke="currentColor" />
-          <text
-            x={x + w / 2}
-            y={y + 19}
-            text-anchor="middle"
-            font-size="15"
-            fill="currentColor"
-            class="rk-label"
-          >
-            {label}
-          </text>
-          <circle
-            cx={x + w - 10}
-            cy={y + 13.5}
-            r="5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-dasharray="20 11.4"
-            class="rk-busy"
-          />
-        </.sv_svg_state>
-      </svg>
-    </div>
-    """
-  end
-
-  attr :title, :string, required: true
-  slot :note
-  slot :status
-  slot :inner_block, required: true
-
-  # A device box of the drawing: HTML in a foreignObject, small type.
-  defp box(assigns) do
-    ~H"""
-    <div
-      xmlns="http://www.w3.org/1999/xhtml"
-      class="rk-box h-full rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
-    >
-      <div class="flex items-center justify-between gap-1">
-        <span class="truncate">
-          <span class="font-semibold">{@title}</span> {render_slot(@note)}
-        </span>
-        {render_slot(@status)}
-      </div>
-      <div class="flex flex-wrap items-center gap-1 mt-1 font-mono tabular-nums">
-        {render_slot(@inner_block)}
-      </div>
-    </div>
+      </.sv_svg_state>
+    </View.drawing>
     """
   end
 
@@ -412,15 +382,6 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     </span>
     """
   end
-
-  defp pipe_style(true, dashed?),
-    do: [stroke: "var(--color-info)", "stroke-width": "5", "stroke-dasharray": dash(dashed?)]
-
-  defp pipe_style(false, dashed?),
-    do: [stroke: "currentColor", "stroke-width": "2", "stroke-dasharray": dash(dashed?)]
-
-  defp dash(true), do: "6 4"
-  defp dash(false), do: nil
 
   # the port pairs of both positions of each switch, as curves through its
   # centre, marked active for its current position (value); with the
@@ -445,7 +406,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     end)
   end
 
-  defp switch_style(true, open?), do: pipe_style(open?, false)
+  defp switch_style(true, open?), do: View.pipe_style(open?)
 
   defp switch_style(false, _open?),
     do: [

@@ -112,6 +112,21 @@ defmodule HZB.Systems.View do
     end
   end
 
+  @doc """
+  The name of the member the enum `param` of `role` (along `path`) is at
+  now, or nil without a value. As for `current/5`: only for what a widget
+  cannot show.
+  """
+  def enum_name(sys, role, param, path \\ nil) do
+    case SecantServiceWeb.SystemView.Widgets.lookup(sys, role, param, path) do
+      {:ok, code, %{"type" => "enum", "members" => members}} ->
+        Enum.find_value(members, fn {name, member} -> member == code && name end)
+
+      _ ->
+        nil
+    end
+  end
+
   ## Readouts
 
   attr :sys, :map, required: true
@@ -255,4 +270,77 @@ defmodule HZB.Systems.View do
     </div>
     """
   end
+
+  ## Drawings
+
+  attr :viewbox, :string, required: true, doc: "the drawing's coordinates, e.g. `0 0 2000 870`"
+  attr :min_width, :integer, required: true, doc: "in pixels; a narrower screen scrolls sideways"
+  slot :inner_block, required: true, doc: "the content of the `<svg>`"
+
+  @doc """
+  The frame of a drawing of a setup: an `<svg>` as wide as the view, in a
+  box that scrolls sideways once the drawing would get narrower than
+  `min_width`. Device boxes inside it are `drawing_box/1` in a
+  `foreignObject`, pipes take `pipe_style/2`.
+  """
+  def drawing(assigns) do
+    ~H"""
+    <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
+      <style>
+        .hzb-box form { display: inline-flex; gap: 2px; margin: 0; }
+        .hzb-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
+        .hzb-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
+        .hzb-box select { width: 100%; height: 1.7em; min-height: 0; padding: 0 20px 0 4px; font-size: 11px; }
+      </style>
+      <svg viewBox={@viewbox} style={"min-width: #{@min_width}px; width: 100%;"} font-size="16">
+        {render_slot(@inner_block)}
+      </svg>
+    </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  slot :note, doc: "beside the title"
+  slot :status, doc: "at the right of the title line"
+  slot :inner_block, required: true
+
+  @doc """
+  A device box of a `drawing/1`: HTML in a `foreignObject`, in small type,
+  with the usual widgets in it. Give the `foreignObject` `overflow="visible"`,
+  so a box that grows (a feedback line) is not cut off.
+  """
+  def drawing_box(assigns) do
+    ~H"""
+    <div
+      xmlns="http://www.w3.org/1999/xhtml"
+      class="hzb-box h-full rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+    >
+      <div class="flex items-center justify-between gap-1">
+        <span class="truncate">
+          <span class="font-semibold">{@title}</span> {render_slot(@note)}
+        </span>
+        {render_slot(@status)}
+      </div>
+      <div class="flex flex-wrap items-center gap-1 mt-1 font-mono tabular-nums">
+        {render_slot(@inner_block)}
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  The attributes of a pipe section of a `drawing/1`: thick and coloured
+  when `open?` to gas, thin otherwise; `dashed?` for a section drawn dashed
+  either way.
+  """
+  def pipe_style(open?, dashed? \\ false)
+
+  def pipe_style(true, dashed?),
+    do: [stroke: "var(--color-info)", "stroke-width": "5", "stroke-dasharray": dash(dashed?)]
+
+  def pipe_style(false, dashed?),
+    do: [stroke: "currentColor", "stroke-width": "2", "stroke-dasharray": dash(dashed?)]
+
+  defp dash(true), do: "6 4"
+  defp dash(false), do: nil
 end
