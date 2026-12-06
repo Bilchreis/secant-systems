@@ -151,6 +151,70 @@ defmodule HZB.Systems.RockitTest do
       assert green == ["M657 500 L631 486 V514 Z", "M657 500 L643 526 H671 Z"]
     end
 
+    test "the open path is drawn thick and coloured, whether or not gas flows" do
+      valves =
+        Map.new(
+          RockitValveManifold.names(),
+          &{&1, if(&1 in ~w(V1_1 Switch1 V0_3), do: 1, else: 0)}
+        )
+
+      thick = fn values ->
+        render_node_view(load_node("rockit_hardware"), "hardware", values: values)
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s|svg path[stroke="var(--color-info)"]|)
+        |> Enum.map(&LazyHTML.attribute(&1, "d"))
+        |> List.flatten()
+      end
+
+      assert thick.(%{}) == []
+
+      # MFC 1 through the bypass to the pump, with no flow reading at all
+      open = thick.(%{{"gas_dosing.valves.valves", "value"} => valves})
+      assert "M493 45 H595" in open
+      assert "M1845 515 H1935" in open
+      # the reactor loop is bypassed, MFC 2's line a dead end
+      refute "M941 315 H1073 V327" in open
+      refute "M493 125 H595" in open
+
+      # and the same with the MFC at rest or flowing
+      for flow <- [0.0, 25.0] do
+        values = %{
+          {"gas_dosing.valves.valves", "value"} => valves,
+          {"gas_dosing.mfc_1.flow", "value"} => flow
+        }
+
+        assert thick.(values) == open
+      end
+    end
+
+    test "every analyzer has a spinner, shown by its busy status" do
+      html = render_node_view(load_node("rockit_hardware"), "hardware", values: %{})
+      doc = LazyHTML.from_fragment(html)
+
+      assert doc |> LazyHTML.query("svg .sv-svg-state > circle.rk-busy") |> Enum.count() == 3
+      assert html =~ ~s([data-state="busy"] > .rk-busy)
+    end
+
+    test "the pressures and temperatures of the synoptic have their trend, live and recorded" do
+      node = load_node("rockit_hardware")
+      sys = node_context(node, "hardware")
+
+      roles =
+        ~w(reactor_cell.inlet_pressure.pressure reactor_cell.outlet_pressure.pressure
+           reactor_cell.heating.temperature reactor_cell.sample_temperature.temperature
+           gas_dosing.back_pressure_1.pressure gas_dosing.back_pressure_2.pressure)
+
+      for mode <- [:live, :historical] do
+        doc = node |> render_node_view("hardware", mode: mode) |> LazyHTML.from_fragment()
+        trends = LazyHTML.query(doc, ~s|svg foreignObject [phx-hook="Sparkline"]|)
+
+        assert trends |> Enum.map(&LazyHTML.attribute(&1, "id")) |> List.flatten() |> Enum.sort() ==
+                 roles
+                 |> Enum.map(&SecantServiceWeb.SystemView.Widgets.sparkline_id(sys.node.uuid, &1))
+                 |> Enum.sort()
+      end
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 

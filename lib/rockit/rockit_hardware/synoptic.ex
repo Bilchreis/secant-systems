@@ -11,11 +11,14 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   switch does not open or close but routes: it is drawn neutral, with the
   ports its current position connects drawn solid and those of its other
   position faint; its tooltip names the route, and a click switches it. The pipe
-  sections carrying flow (`HZB.Systems.RockitHardware.Piping`, from the
-  terminal's `value` and the MFC flows) are drawn thick and coloured, and
-  each switch shows the ports it connects now. Device
-  boxes hold the usual widgets in a `foreignObject`. The analyzers show
-  their status; their settings are in the panels below the drawing.
+  sections open from a gas inlet to an outlet
+  (`HZB.Systems.RockitHardware.Piping`, from the terminal's `value`) are
+  drawn thick and coloured, whether or not gas flows, and each switch shows
+  the ports it connects now. Device boxes hold the usual widgets in a
+  `foreignObject`; the pressures and temperatures also show their trend
+  over the last ten minutes (`sv_sparkline`), the controllers with their
+  target. The analyzers show their status, with a spinner while they are
+  busy; their settings are in the panels below the drawing.
 
   The roles are those of `RockitHardware` (`gas_dosing.mfc_1.flow`, ...);
   `at` puts them under another role path. Which back pressure controller
@@ -120,7 +123,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           switches: @switches,
           pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
           dashed: @dashed,
-          flow: Piping.flow(assigns.sys, roles.valves, roles.mfc),
+          open: Piping.open(assigns.sys, roles.valves),
           connections: connections(assigns.sys, roles.valves),
           routes: routes(assigns.sys, roles.valves),
           open_sides: open_sides(assigns.sys, roles.valves)
@@ -133,6 +136,14 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         .rk-box form { display: inline-flex; gap: 2px; margin: 0; }
         .rk-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
         .rk-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
+        .rk-busy { display: none; transform-box: fill-box; transform-origin: center; }
+        .rk-label { transition: transform 0.2s ease; }
+        [data-state="busy"] > .rk-busy { display: inline; animation: rk-spin 1s linear infinite; }
+        [data-state="busy"] > .rk-label { transform: translateX(-8px); }
+        @keyframes rk-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+          [data-state="busy"] > .rk-busy { animation-duration: 4s; }
+        }
       </style>
       <svg viewBox="0 0 2000 870" style="min-width: 1400px; width: 100%;" font-size="16">
         <%!-- heating box --%>
@@ -150,13 +161,13 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           Heating box
         </text>
 
-        <%!-- pipes; the sections carrying flow thick and coloured --%>
+        <%!-- pipes; the sections open from an inlet to an outlet thick and coloured --%>
         <path
           :for={{id, d} <- @pipes}
           d={d}
           fill="none"
           stroke-linejoin="round"
-          {pipe_style(MapSet.member?(@flow, id), id in @dashed)}
+          {pipe_style(MapSet.member?(@open, id), id in @dashed)}
         />
 
         <%!-- inlets and outlets --%>
@@ -239,7 +250,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           d={d}
           fill="none"
           pointer-events="none"
-          {switch_style(active?, MapSet.member?(@flow, {:switch, name, pair}))}
+          {switch_style(active?, MapSet.member?(@open, {:switch, name, pair}))}
         />
 
         <%!-- the MFCs --%>
@@ -260,9 +271,10 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         </foreignObject>
 
         <%!-- the reactor cell --%>
-        <foreignObject overflow="visible" x="1013" y="327" width="125" height="44">
+        <foreignObject overflow="visible" x="970" y="327" width="210" height="50">
           <.box title="Reactor in">
             <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
+            <.trend sys={@sys} role={@r.inlet} />
           </.box>
         </foreignObject>
         <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
@@ -270,13 +282,16 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
             <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
             <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
             <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
+            <.trend sys={@sys} role={@r.heater} row />
             <span>Sample:
             <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
+            <.trend sys={@sys} role={@r.sample} />
           </.box>
         </foreignObject>
-        <foreignObject overflow="visible" x="1013" y="537" width="125" height="44">
+        <foreignObject overflow="visible" x="970" y="531" width="210" height="50">
           <.box title="Reactor out">
             <.readout sys={@sys} role={@r.outlet} param="value" key="drawing" digits={3} width={9} />
+            <.trend sys={@sys} role={@r.outlet} />
           </.box>
         </foreignObject>
 
@@ -284,20 +299,21 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         <foreignObject
           :for={
             {title, role, x, y} <- [
-              {"PIC 1 reactor", @r.pic_reactor, 970, 656},
-              {"PIC 2 pump", @r.pic_pump, 1650, 483}
+              {"PIC 1 reactor", @r.pic_reactor, 970, 648},
+              {"PIC 2 pump", @r.pic_pump, 1650, 467}
             ]
           }
           overflow="visible"
           x={x}
           y={y}
           width="197"
-          height="66"
+          height="82"
         >
           <.box title={title}>
             <:status><.sv_status sys={@sys} role={role} key="drawing" /></:status>
             <b><.readout sys={@sys} role={role} param="value" key="drawing" digits={3} width={9} /></b>
             <.sv_input sys={@sys} role={role} param="target" key="drawing" />
+            <.trend sys={@sys} role={role} row />
           </.box>
         </foreignObject>
 
@@ -316,7 +332,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           </.box>
         </foreignObject>
 
-        <%!-- the analyzers, coloured by their status --%>
+        <%!-- the analyzers, coloured by their status, with a spinner while busy --%>
         <.sv_svg_state
           :for={
             {label, role, x, y, w} <- [
@@ -332,9 +348,27 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         >
           <title>{label}: see its panel below</title>
           <rect x={x} y={y} width={w} height="27" class="sv-shape" stroke="currentColor" />
-          <text x={x + w / 2} y={y + 19} text-anchor="middle" font-size="15" fill="currentColor">
+          <text
+            x={x + w / 2}
+            y={y + 19}
+            text-anchor="middle"
+            font-size="15"
+            fill="currentColor"
+            class="rk-label"
+          >
             {label}
           </text>
+          <circle
+            cx={x + w - 10}
+            cy={y + 13.5}
+            r="5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-dasharray="20 11.4"
+            class="rk-busy"
+          />
         </.sv_svg_state>
       </svg>
     </div>
@@ -363,6 +397,19 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         {render_slot(@inner_block)}
       </div>
     </div>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :role, :string, required: true
+  attr :row, :boolean, default: false, doc: "on a line of its own; else it fills its line"
+
+  # The trend of a role in a device box: nothing for an absent role.
+  defp trend(assigns) do
+    ~H"""
+    <span style={"min-width: 0; flex: 1 1 #{if(@row, do: "100%", else: "3em")};"}>
+      <.sv_sparkline sys={@sys} role={@role} height={if(@row, do: 22, else: 20)} />
+    </span>
     """
   end
 
@@ -398,9 +445,9 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
     end)
   end
 
-  defp switch_style(true, flow?), do: pipe_style(flow?, false)
+  defp switch_style(true, open?), do: pipe_style(open?, false)
 
-  defp switch_style(false, _flow?),
+  defp switch_style(false, _open?),
     do: [
       stroke: "currentColor",
       "stroke-width": "1.5",
