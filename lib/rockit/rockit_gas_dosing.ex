@@ -1,13 +1,16 @@
 defmodule HZB.Systems.RockitGasDosing do
   @moduledoc """
   ROCK-IT's `RockitGasDosing:0`: the gas dosing hardware, a system of
-  systems: ten mass flow controllers (`mfc_1` … `mfc_10`), two back pressure
+  systems: the mass flow controllers (`mfc_1` … `mfc_10`), two back pressure
   controllers, the valve terminal (`valves`, a `RockitValveManifold`) and the
-  reference flow meter (`flow_calibrator`). Every part is required.
+  reference flow meter (`flow_calibrator`). Every part is required but
+  `mfc_10`, the MFC of the FTIR dilution, which a setup may be without: its
+  row is left out then.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
   import HZB.Systems.View, only: [section: 1, grid: 1]
 
   alias HZB.Systems.{
@@ -19,6 +22,8 @@ defmodule HZB.Systems.RockitGasDosing do
   }
 
   @mfcs Enum.map(1..10, &"mfc_#{&1}")
+  # the MFC of the FTIR dilution
+  @optional_mfcs ~w(mfc_10)
   @back_pressure ~w(back_pressure_1 back_pressure_2)
 
   def system, do: "RockitGasDosing"
@@ -29,7 +34,7 @@ defmodule HZB.Systems.RockitGasDosing do
   @doc "What the panel reads and runs, under the subsystem role path `at`."
   def declarations(at) do
     View.merge(
-      Enum.map(@mfcs, &MassFlowController.declarations(View.role(at, &1))) ++
+      Enum.map(@mfcs, &mfc_declarations(at, &1)) ++
         Enum.map(@back_pressure, &PressureController.declarations(View.role(at, &1))) ++
         [
           RockitValveManifold.declarations(View.role(at, "valves")),
@@ -37,6 +42,14 @@ defmodule HZB.Systems.RockitGasDosing do
         ]
     )
   end
+
+  defp mfc_declarations(at, mfc) when mfc in @optional_mfcs,
+    do: View.optional(MassFlowController.declarations(View.role(at, mfc)))
+
+  defp mfc_declarations(at, mfc), do: MassFlowController.declarations(View.role(at, mfc))
+
+  @doc "Whether the gas dosing at `at` has the MFC `n` (1 to 10)."
+  def mfc?(sys, at, n), do: present?(sys, View.role(View.role(at, "mfc_#{n}"), "flow"))
 
   def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
 
@@ -50,10 +63,11 @@ defmodule HZB.Systems.RockitGasDosing do
       View.derive(assigns, fn assigns ->
         %{
           mfcs:
-            Enum.map(
-              @mfcs,
-              &{View.role(assigns.at, &1), "MFC " <> String.trim_leading(&1, "mfc_")}
-            ),
+            for mfc <- @mfcs,
+                role = View.role(assigns.at, mfc),
+                present?(assigns.sys, View.role(role, "flow")) do
+              {role, "MFC " <> String.trim_leading(mfc, "mfc_")}
+            end,
           back_pressure: Enum.map(@back_pressure, &View.role(assigns.at, &1)),
           valves: View.role(assigns.at, "valves"),
           calibrator: View.role(assigns.at, "flow_calibrator")

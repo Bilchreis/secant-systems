@@ -56,6 +56,27 @@ defmodule HZB.Systems.RockitTest do
       assert html =~ "Flow calibrator"
     end
 
+    test "a gas dosing without the FTIR dilution's MFC leaves its row out, live and recorded" do
+      node = without_role(load_node("rockit_gas_dosing"), "gas_dosing", "mfc_10")
+      assert {:ok, _definition, _match} = match_node_view(node, "gas_dosing")
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, "gas_dosing", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        assert html =~ "MFC 9"
+        refute html =~ "MFC 10"
+      end
+
+      # any other MFC is required
+      refute match?(
+               {:ok, _definition, _match},
+               match_node_view(
+                 without_role(load_node("rockit_gas_dosing"), "gas_dosing", "mfc_9"),
+                 "gas_dosing"
+               )
+             )
+    end
+
     test "the valve terminal's fixed valves are those of the node" do
       sys = node_context(load_node("rockit_gas_dosing"), "valve_controller_system")
 
@@ -216,6 +237,127 @@ defmodule HZB.Systems.RockitTest do
       end
     end
 
+    test "a setup with a sample changer has it in the drawing, and its sample in the reactor cell" do
+      node = load_node("rockit_hardware_sample_changer")
+
+      name =
+        Enum.find(SecantService.Systems.entries(node), &(&1.system == "RockitHardware")).local_name
+
+      values = %{
+        {"sample_changer.storage", "value"} => ["S1", "S2", "", "", "", ""],
+        {"sample_changer.position", "value"} => "S2"
+      }
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, name, values: values, mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 2000 870"]))
+
+        assert LazyHTML.text(drawing) =~ "Sample changer"
+
+        assert drawing
+               |> LazyHTML.query(~s(foreignObject [role="list"] [role="listitem"]))
+               |> Enum.flat_map(&LazyHTML.attribute(&1, "title")) ==
+                 ["Slot 1: S1", "Slot 2: S2, at the measurement position"] ++
+                   for(n <- 3..6, do: "Slot #{n}: empty")
+
+        # as far right as it goes, with a line from its measurement position
+        # to the reactor temperature's box
+        assert LazyHTML.query(drawing, ~s|g[transform="translate(1214 88)"]|) |> Enum.count() == 1
+        assert LazyHTML.query(drawing, ~s|path[d="M1339 408 V468 H1192"]|) |> Enum.count() == 1
+
+        # that box names the sample, and has the room for it
+        [reactor] =
+          drawing
+          |> LazyHTML.query(~s|foreignObject[y="377"][height="150"] .hzb-box|)
+          |> Enum.to_list()
+
+        assert LazyHTML.text(reactor) =~ "Reactor temperature"
+        assert reactor |> LazyHTML.query("b.truncate") |> LazyHTML.text() =~ "S2"
+
+        # and its panel is with the other parts' panels
+        assert doc |> LazyHTML.query("details") |> LazyHTML.text() =~ "Next sample"
+      end
+
+      # the three analyzers, the valves and switches, and the robot
+      assert node
+             |> render_node_view(name)
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query(~s(svg[viewBox="0 0 2000 870"] [data-state]))
+             |> Enum.count() == 31
+    end
+
+    test "a setup without a sample changer has none in the drawing" do
+      for node <- [
+            load_node("rockit_hardware"),
+            "rockit_hardware_sample_changer"
+            |> load_node()
+            |> then(fn node ->
+              name =
+                Enum.find(SecantService.Systems.entries(node), &(&1.system == "RockitHardware")).local_name
+
+              without_role(node, name, "sample_changer")
+            end)
+          ] do
+        name =
+          Enum.find(SecantService.Systems.entries(node), &(&1.system == "RockitHardware")).local_name
+
+        html = render_node_view(node, name)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 2000 870"]))
+
+        refute LazyHTML.text(drawing) =~ "Sample changer"
+        assert LazyHTML.query(drawing, ~s([role="list"])) |> Enum.count() == 0
+        refute LazyHTML.text(doc) =~ "Next sample"
+
+        # the reactor temperature's box as it is without a sample to name
+        [reactor] =
+          drawing
+          |> LazyHTML.query(~s|foreignObject[y="392"][height="126"] .hzb-box|)
+          |> Enum.to_list()
+
+        assert LazyHTML.text(reactor) =~ "Sample:"
+        assert reactor |> LazyHTML.query("b.truncate") |> Enum.count() == 0
+      end
+    end
+
+    test "a setup without the FTIR dilution's MFC has its place empty, its line as ever" do
+      with_mfc = load_node("rockit_hardware_sample_changer")
+      without_mfc = without_role(with_mfc, "gas_dosing", "mfc_10")
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(without_mfc, "hardware_layer", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+
+        drawing =
+          html |> LazyHTML.from_fragment() |> LazyHTML.query(~s(svg[viewBox="0 0 2000 870"]))
+
+        boxes = drawing |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text()
+        assert boxes =~ "MFC 9"
+        refute boxes =~ "MFC 10"
+
+        # a dashed frame where the MFC's box would be
+        assert LazyHTML.query(drawing, ~s|rect[x="245"][y="789"][stroke-dasharray]|)
+               |> Enum.count() == 1
+
+        assert LazyHTML.text(drawing) =~ "no MFC 10"
+        # the inlet and the valves are the valve terminal's
+        assert LazyHTML.text(drawing) =~ "FTIR dilution"
+        for valve <- ~w(V10_1 V10_2), do: assert(LazyHTML.text(drawing) =~ valve)
+      end
+
+      drawing =
+        with_mfc
+        |> render_node_view("hardware_layer")
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s(svg[viewBox="0 0 2000 870"]))
+
+      assert drawing |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text() =~ "MFC 10"
+      refute LazyHTML.text(drawing) =~ "no MFC"
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 
@@ -260,10 +402,21 @@ defmodule HZB.Systems.RockitTest do
           |> render_node_view("abstraction_layer", values: values, mode: mode)
           |> LazyHTML.from_fragment()
 
-        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1560 560"]))
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
         shown = LazyHTML.text(drawing)
 
         for n <- 1..3, do: assert(shown =~ "MFC group #{n}")
+
+        # a group's box is titled with what it supplies, its name beside that
+        for {y, supplies} <- [{12, "Gas supply 1"}, {150, "Gas supply 2"}, {350, "MS dilution"}] do
+          title =
+            drawing
+            |> LazyHTML.query(~s|foreignObject[x="10"][y="#{y}"] .hzb-box span.font-semibold|)
+            |> Enum.at(0)
+
+          assert LazyHTML.text(title) == supplies
+        end
+
         assert shown =~ "120.0 ml/min"
         assert shown =~ "CO2"
         assert shown =~ "25.0 %"
@@ -281,6 +434,88 @@ defmodule HZB.Systems.RockitTest do
         assert drawing |> LazyHTML.query("foreignObject select[disabled]") |> Enum.count() ==
                  if(mode == :live, do: 0, else: Enum.count(selects))
       end
+    end
+
+    test "a setup with the FTIR dilution's MFC group has its box, panels and line" do
+      node = load_node("rockit_abstraction_layer_ftir_dilution")
+
+      values = %{
+        {"mfc_group_4.composition", "value"} => %{
+          "gas_list" => ["H2"],
+          "composition" => [100.0],
+          "total_flow" => 50.0
+        }
+      }
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, "abstraction_layer", values: values, mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+
+        # the group's box, where its line starts
+        box = LazyHTML.query(drawing, ~s|foreignObject[x="10"][y="480"] .hzb-box|)
+
+        assert box |> LazyHTML.query("span.font-semibold") |> Enum.at(0) |> LazyHTML.text() ==
+                 "FTIR dilution"
+
+        assert LazyHTML.text(box) =~ "MFC group 4"
+        assert LazyHTML.text(box) =~ "50.0 ml/min"
+        assert LazyHTML.text(box) =~ "100.0 %"
+        assert LazyHTML.query(drawing, ~s|path[d="M320 520 H1560 V245"]|) |> Enum.count() == 1
+        # and not the bare inlet
+        assert LazyHTML.query(drawing, ~s|path[d^="M10 504"]|) |> Enum.count() == 0
+        refute LazyHTML.text(drawing) =~ "Inert"
+
+        # its mixture and its calibration with the others'
+        panels = doc |> LazyHTML.query("h3") |> LazyHTML.text()
+        assert panels =~ "MFC group 4"
+        assert panels =~ "Calibration, group 4"
+      end
+    end
+
+    test "a setup without the FTIR dilution's MFC group has the bare inlet in its place" do
+      for node <- [
+            # a node from before the group, and one that has left it out
+            load_node("rockit_abstraction_layer"),
+            "rockit_abstraction_layer_ftir_dilution"
+            |> load_node()
+            |> without_role("abstraction_layer", "mfc_group_4")
+            |> without_role("abstraction_layer", "mfc_group_4_calibration")
+          ],
+          mode <- [:live, :historical] do
+        assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
+        html = render_node_view(node, "abstraction_layer", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+
+        assert LazyHTML.query(drawing, ~s|foreignObject[x="10"] .hzb-box|) |> Enum.count() == 3
+        refute LazyHTML.text(drawing) =~ "MFC group 4"
+        # the inlet ends where the line starts
+        assert LazyHTML.query(drawing, ~s|path[d="M10 504 H302 L320 520 L302 536 H10 Z"]|)
+               |> Enum.count() == 1
+
+        assert LazyHTML.text(drawing) =~ "FTIR dilution"
+        assert LazyHTML.query(drawing, ~s|path[d="M320 520 H1560 V245"]|) |> Enum.count() == 1
+
+        panels = doc |> LazyHTML.query("h3") |> LazyHTML.text()
+        assert panels =~ "MFC group 3"
+        refute panels =~ "group 4"
+      end
+
+      # the first three groups are required
+      refute match?(
+               {:ok, _definition, _match},
+               match_node_view(
+                 without_role(
+                   load_node("rockit_abstraction_layer"),
+                   "abstraction_layer",
+                   "mfc_group_3"
+                 ),
+                 "abstraction_layer"
+               )
+             )
     end
 
     test "the drawing has a row per gas of each group, as many as the node gives it" do
@@ -315,14 +550,61 @@ defmodule HZB.Systems.RockitTest do
         thick.(%{"gas_source_selection" => 8, "experiment" => 2, "exhaust_and_analytics" => 2})
 
       # gas supply 1 to the reactor side, gas supply 2 to the exhaust
-      assert "M300 72 H340 C410 72 410 150 480 150" in lit
-      assert "M300 192 H340 C410 192 410 72 480 72" in lit
-      refute "M300 72 H480" in lit
+      assert "M320 75 H360 C430 75 430 160 500 160" in lit
+      assert "M320 213 H360 C430 213 430 75 500 75" in lit
+      refute "M320 75 H500" in lit
       # through the reactor, not past it, and on to the pump
-      assert "M540 150 V80 H620 M720 80 H800 V150" in lit
-      refute "M540 150 H800" in lit
-      assert "M1440 72 H1500" in lit
-      refute "M1160 150 H1500" in lit
+      assert "M610 160 V90 H710 M810 90 H910 V160" in lit
+      refute "M610 160 H910" in lit
+      assert "M1630 75 H1690" in lit
+      refute "M1330 160 H1690" in lit
+    end
+
+    test "every domain has a zone of the drawing and its box in one colour" do
+      doc =
+        load_node("rockit_abstraction_layer")
+        |> render_node_view("abstraction_layer")
+        |> LazyHTML.from_fragment()
+
+      drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+
+      zones =
+        drawing
+        |> LazyHTML.query("svg > g[opacity][fill]")
+        |> Enum.flat_map(&LazyHTML.attribute(&1, "fill"))
+
+      tints =
+        drawing
+        |> LazyHTML.query("foreignObject .hzb-box[style]")
+        |> Enum.flat_map(&LazyHTML.attribute(&1, "style"))
+        |> Enum.filter(&String.starts_with?(&1, "--hzb-tint: "))
+        |> Enum.map(&String.replace_prefix(&1, "--hzb-tint: ", ""))
+
+      # six domains, six colours, the same for the zones and the boxes
+      assert length(zones) == length(RockitGasRouting.domains())
+      assert Enum.uniq(zones) == zones
+      assert tints == zones
+
+      # the boxes of the groups and of the module have none
+      assert drawing |> LazyHTML.query("foreignObject .hzb-box") |> Enum.count() ==
+               length(zones) + 4
+    end
+
+    test "a mode's name too long for its box takes another line, not the box's border" do
+      html =
+        load_node("rockit_abstraction_layer")
+        |> render_node_view("abstraction_layer",
+          values: %{{"gas_operation.operation", "value"} => %{"dilution_ms_sample_chg" => 3}}
+        )
+
+      doc = LazyHTML.from_fragment(html)
+      assert LazyHTML.text(doc) =~ "Leak_testing_reactor_after_sample_installation_purging"
+
+      modes =
+        LazyHTML.query(doc, ~s(svg foreignObject .hzb-box b[style*="overflow-wrap: anywhere"]))
+
+      assert Enum.count(modes) == length(RockitGasRouting.domains())
+      assert LazyHTML.query(doc, "svg foreignObject .hzb-box b.truncate") |> Enum.count() == 0
     end
 
     test "the modes the drawing lights are modes of the node" do

@@ -20,6 +20,16 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   target. The analyzers show their status, with a spinner while they are
   busy; their settings are in the panels below the drawing.
 
+  A setup with a sample changer (`sample_changer`, optional) has it in the
+  top right (`HZB.Systems.SampleChanger.figure/1`), with a line from its
+  measurement position to the reactor cell, which is where a mounted sample
+  is: the reactor temperature's box names the sample, above its
+  temperature.
+
+  A setup may be without the MFC of the FTIR dilution (`gas_dosing.mfc_10`,
+  optional): its place in the line is then drawn empty, the line's inlet
+  and valves as ever, since those are the valve terminal's.
+
   The roles are those of `RockitHardware` (`gas_dosing.mfc_1.flow`, ...);
   `at` puts them under another role path. Which back pressure controller
   sits where follows `Operation Modes_V2.csv`: PIC 1 (`back_pressure_1`)
@@ -31,7 +41,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   import SecantServiceWeb.SystemView.Widgets
 
   alias HZB.Systems.RockitHardware.Piping
-  alias HZB.Systems.View
+  alias HZB.Systems.{SampleChanger, View}
 
   import HZB.Systems.View, only: [drawing_box: 1, readout: 1]
 
@@ -87,6 +97,14 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   # the flow calibrator's sections, drawn dashed as in the mockup
   @dashed ~w(s5_cal cal_s5)
 
+  # The sample changer: the left edge of its figure, which is as far to the
+  # right as its width lets it, the top it has with six slots, and where
+  # its line meets the reactor cell (the right edge of the temperature box,
+  # at the sample's temperature)
+  @changer_right 1984
+  @changer_top 96
+  @sample_at {1180, 468}
+
   @doc "The roles the drawing shows, under `at`."
   def roles(at) do
     role = &View.role(at, &1)
@@ -103,7 +121,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       outlet: role.("reactor_cell.outlet_pressure.pressure"),
       ms: role.("gas_analysis.mass_spectrometer.spectrum"),
       gc: role.("gas_analysis.gas_chromatograph.concentration"),
-      ftir: role.("gas_analysis.ftir.concentration")
+      ftir: role.("gas_analysis.ftir.concentration"),
+      sample_changer: role.("sample_changer")
     }
   end
 
@@ -118,7 +137,15 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       View.derive(assigns, fn assigns ->
         %{
           r: roles,
-          mfcs: for({n, y, gas, note} <- @rows, do: {n, y, gas, note, roles.mfc.(n)}),
+          inlets: for({_n, y, gas, note} <- @rows, do: {y, gas, note}),
+          mfcs:
+            for {n, y, _gas, _note} <- @rows, role = roles.mfc.(n), present?(assigns.sys, role) do
+              {n, y, role}
+            end,
+          no_mfcs:
+            for {n, y, _gas, _note} <- @rows, not present?(assigns.sys, roles.mfc.(n)) do
+              {n, y}
+            end,
           valves: @valves,
           switches: @switches,
           pipes: for({id, _a, _b, _kind, d} <- Piping.edges(), d != nil, do: {id, d}),
@@ -126,7 +153,9 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           open: Piping.open(assigns.sys, roles.valves),
           connections: connections(assigns.sys, roles.valves),
           routes: routes(assigns.sys, roles.valves),
-          open_sides: open_sides(assigns.sys, roles.valves)
+          open_sides: open_sides(assigns.sys, roles.valves),
+          changer: changer(assigns.sys, roles.sample_changer),
+          cell: cell(present?(assigns.sys, View.role(roles.sample_changer, "position")))
         }
       end)
 
@@ -157,6 +186,49 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         Heating box
       </text>
 
+      <%!-- the sample changer's frame, and its line to the reactor cell, under
+            the pipe it crosses --%>
+      <g :if={@changer}>
+        <rect
+          x={@changer.x - 10}
+          y={@changer.y - 12}
+          width={@changer.width + 20}
+          height={@changer.height + 44}
+          fill="none"
+          stroke="currentColor"
+          stroke-dasharray="8 6"
+          opacity="0.5"
+        />
+        <text
+          x={@changer.x - 10}
+          y={@changer.y - 20}
+          font-size="14"
+          fill="currentColor"
+          opacity="0.7"
+        >
+          Sample changer
+        </text>
+        <path
+          d={@changer.line}
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-dasharray="2 6"
+          stroke-linecap="round"
+          opacity="0.6"
+        />
+        <path d={@changer.arrow} fill="currentColor" opacity="0.6" />
+        <text
+          x={@changer.label.x}
+          y={@changer.label.y}
+          font-size="12"
+          fill="currentColor"
+          opacity="0.7"
+        >
+          sample
+        </text>
+      </g>
+
       <%!-- pipes; the sections open from an inlet to an outlet thick and coloured --%>
       <path
         :for={{id, d} <- @pipes}
@@ -167,7 +239,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       />
 
       <%!-- inlets and outlets --%>
-      <g :for={{_n, y, gas, note, _role} <- @mfcs}>
+      <g :for={{y, gas, note} <- @inlets}>
         <path
           d={"M8 #{y - 16} H128 L146 #{y} L128 #{y + 16} H8 Z"}
           fill="none"
@@ -249,9 +321,26 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         {switch_style(active?, MapSet.member?(@open, {:switch, name, pair}))}
       />
 
+      <%!-- the place of an MFC the setup is without --%>
+      <g :for={{n, y} <- @no_mfcs} opacity="0.6">
+        <rect
+          x="245"
+          y={y - 32}
+          width="250"
+          height="66"
+          rx="8"
+          fill="var(--color-base-100)"
+          stroke="currentColor"
+          stroke-dasharray="8 6"
+        />
+        <text x="370" y={y + 6} font-size="14" text-anchor="middle" fill="currentColor">
+          no MFC {n}
+        </text>
+      </g>
+
       <%!-- the MFCs --%>
       <foreignObject
-        :for={{n, y, _gas, _note, role} <- @mfcs}
+        :for={{n, y, role} <- @mfcs}
         overflow="visible"
         x="245"
         y={y - 32}
@@ -267,20 +356,42 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       </foreignObject>
 
       <%!-- the reactor cell --%>
-      <foreignObject overflow="visible" x="970" y="327" width="210" height="50">
+      <foreignObject overflow="visible" x="970" y={@cell.inlet_y} width="210" height="50">
         <.drawing_box title="Reactor in">
           <.readout sys={@sys} role={@r.inlet} param="value" key="drawing" digits={3} width={9} />
           <.trend sys={@sys} role={@r.inlet} />
         </.drawing_box>
       </foreignObject>
-      <foreignObject overflow="visible" x="970" y="392" width="210" height="126">
+      <foreignObject
+        overflow="visible"
+        x="970"
+        y={@cell.heater_y}
+        width="210"
+        height={@cell.heater_height}
+      >
         <.drawing_box title="Reactor temperature">
           <:status><.sv_status sys={@sys} role={@r.heater} key="drawing" /></:status>
           <b><.readout sys={@sys} role={@r.heater} param="value" key="drawing" digits={1} width={9} /></b>
           <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
           <.trend sys={@sys} role={@r.heater} row />
-          <span>Sample:
-          <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} /></span>
+          <%!-- the sample the changer has mounted: it is in the cell --%>
+          <span
+            :if={@changer}
+            style="display: flex; gap: 4px; width: 100%; min-width: 0;"
+          >
+            Sample:
+            <b class="truncate" style="min-width: 0;">
+              <.sv_value
+                sys={@sys}
+                role={@changer.position}
+                param="value"
+                key="reactor"
+                blank="none"
+              />
+            </b>
+          </span>
+          <span :if={!@changer}>Sample:</span>
+          <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} />
           <.trend sys={@sys} role={@r.sample} />
         </.drawing_box>
       </foreignObject>
@@ -328,6 +439,15 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         </.drawing_box>
       </foreignObject>
 
+      <%!-- the sample changer --%>
+      <SampleChanger.figure
+        :if={@changer}
+        sys={@sys}
+        at={@r.sample_changer}
+        x={@changer.x}
+        y={@changer.y}
+      />
+
       <%!-- the analyzers, coloured by their status, with a spinner while busy --%>
       <.sv_svg_state
         :for={
@@ -368,6 +488,36 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
       </.sv_svg_state>
     </View.drawing>
     """
+  end
+
+  # The reactor cell's boxes: with a sample changer the temperature's box has
+  # a line more, for the sample, and takes the room between the boxes.
+  defp cell(true), do: %{inlet_y: 321, heater_y: 377, heater_height: 150}
+  defp cell(false), do: %{inlet_y: 327, heater_y: 392, heater_height: 126}
+
+  # Where the sample changer at `at` is drawn, with the line from its
+  # measurement position down and left to the reactor cell; nil without one.
+  defp changer(sys, at) do
+    if present?(sys, View.role(at, "position")) do
+      {width, height} = SampleChanger.size(sys, at)
+      {anchor_x, anchor_y} = SampleChanger.position_anchor(sys, at)
+      {sample_x, sample_y} = @sample_at
+      x = @changer_right - width
+      # higher up with more slots, as long as there is room
+      y = max(min(@changer_top, sample_y - 60 - height), 30)
+      line_x = x + anchor_x
+
+      %{
+        x: x,
+        y: y,
+        width: width,
+        height: height,
+        position: View.role(at, "position"),
+        line: "M#{line_x} #{y + anchor_y} V#{sample_y} H#{sample_x + 12}",
+        arrow: "M#{sample_x + 2} #{sample_y} l12 -6 v12 Z",
+        label: %{x: line_x + 8, y: sample_y - 8}
+      }
+    end
   end
 
   attr :sys, :map, required: true

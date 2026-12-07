@@ -10,6 +10,7 @@ resolves them.
 |---|---|---|
 | `nodebook_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/nodebook> | `394518b` (2026-12-01) |
 | `rockit_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it> | `ee441f3` (2026-12-01) |
+| `rockit_abstraction_layer_ftir_dilution.json` (with the MFC group of the FTIR dilution and the sample changer), `rockit_hardware_sample_changer.json` (with the sample changer) | the same | `6c48a9c` (2026-12-07), read from its running sim nodes |
 
 Each was captured by starting the sim node the way that repository's
 `test/test_secop_systems.py` does (with the device nodes it needs) and
