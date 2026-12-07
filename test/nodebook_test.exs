@@ -228,7 +228,7 @@ defmodule HZB.Systems.NodebookTest do
       assert html =~ ~s(name="members[total_flow]")
     end
 
-    test "the preset select offers the presets that were written, with what they hold" do
+    test "the preset select offers undefined, no_flow and the presets that were written" do
       node = load_node("nodebook_abstraction_layer")
       gases = ["H2", "CO", "CO2", "N2"]
       # every slot as the node starts it
@@ -263,14 +263,27 @@ defmodule HZB.Systems.NodebookTest do
       end
 
       assert options.(%{{"preset", "_presets"} => presets, {"preset", "target"} => 2}) == [
+               {"undefined", false},
                {"Reduction · 100 ml/min · H2 10 %, CO2 5 %, N2 85 % (preset_02)", true},
                {"preset_07 · 12.5 ml/min · H2 100 %", false},
                {"no flow · 0 ml/min (no_flow)", false}
              ]
 
-      # the target is none of them: shown as it is, the written ones to choose
       assert [{"undefined", true}, {"Reduction" <> _, false}, _, _] =
                options.(%{{"preset", "_presets"} => presets, {"preset", "target"} => 0})
+
+      # no preset written, no_flow under the default name: both still there
+      assert options.(%{
+               {"preset", "_presets"} => Map.put(slots, "no_flow", unwritten),
+               {"preset", "target"} => 99
+             }) == [{"undefined", false}, {"no_flow · 0 ml/min", true}]
+
+      # a written slot the target is not at any more can be left, not chosen
+      assert [{"preset_03", true}, {"undefined", false}, {"no_flow" <> _, false}] =
+               options.(%{
+                 {"preset", "_presets"} => Map.put(slots, "no_flow", unwritten),
+                 {"preset", "target"} => 3
+               })
 
       # the presets not read yet: every member, as the node names it
       assert {"preset_01", false} in options.(%{{"preset", "target"} => 0})
