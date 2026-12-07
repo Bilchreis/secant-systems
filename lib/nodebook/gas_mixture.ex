@@ -139,9 +139,9 @@ defmodule HZB.Systems.GasMixture do
   attr :class, :any, default: nil
 
   @doc """
-  The select that sets the preset of the mixture at `at`: one entry per
-  preset that has been written, labelled with what it holds
-  (`preset_options/2`). Choosing one writes it.
+  The select that sets the preset of the mixture at `at`: `undefined`,
+  `no_flow` and one entry per preset that has been written, labelled with
+  what it holds (`preset_options/2`). Choosing one writes it.
   """
   def preset_choice(assigns) do
     role = View.role(assigns.at, "preset")
@@ -167,15 +167,22 @@ defmodule HZB.Systems.GasMixture do
   # the name the node gives a preset nobody has written
   @unwritten "default preset name"
 
+  # the members that are no slots to write to: always there to choose
+  @always ~w(undefined no_flow)
+
   @doc """
-  The presets of the role `preset` that have been written, as
-  `{member, label}` in the order of the enum. The label is the preset's
-  name, its total flow, its gases and the member, e.g.
-  `"Reduction · 60 ml/min · N2 80 %, CO 20 % (preset_01)"`; a preset without
-  a name of its own starts with the member. A slot still as
-  the node starts it (its default name, no flow, all of the first gas) is
-  left out. Nil without `_presets`: then every member is offered, as the
-  node names it.
+  The presets of the role `preset` there are to choose, as `{member, label}`
+  in the order of the enum: `undefined` and `no_flow` always, a preset slot
+  only once it has been written. A slot still as the node starts it (its
+  default name, no flow, all of the first gas) is left out.
+
+  The label of a preset is its name, its total flow, its gases and the
+  member, e.g. `"Reduction · 60 ml/min · N2 80 %, CO 20 % (preset_01)"`; a
+  preset without a name of its own starts with the member. A member that
+  holds nothing (`undefined`) is labelled as the node names it.
+
+  Nil without `_presets`: then every member is offered, as the node names
+  it.
   """
   def preset_options(sys, preset) do
     with true <- View.reads?(sys, preset, "_presets"),
@@ -183,15 +190,9 @@ defmodule HZB.Systems.GasMixture do
          %{datainfo: %{"type" => "enum", "members" => %{} = members}} <-
            parameter(sys, preset, "target") do
       for {member, _number} <- Enum.sort_by(members, &elem(&1, 1)),
-          written = presets[member],
-          is_map(written) and not unwritten?(written) do
-        unit =
-          get_in(
-            View.member_info(sys, preset, "_presets", member) || %{},
-            ~w(members total_flow unit)
-          )
-
-        {member, preset_label(member, written, unit)}
+          held <- [presets[member]],
+          member in @always or (is_map(held) and not unwritten?(held)) do
+        {member, preset_label(sys, preset, member, held)}
       end
     else
       _ -> nil
@@ -203,7 +204,13 @@ defmodule HZB.Systems.GasMixture do
 
   defp unwritten?(_preset), do: false
 
-  defp preset_label(member, preset, unit) do
+  defp preset_label(sys, role, member, %{} = preset) do
+    unit =
+      get_in(
+        View.member_info(sys, role, "_presets", member) || %{},
+        ~w(members total_flow unit)
+      )
+
     flow = preset["total_flow"]
     name = preset_name(preset["name"])
 
@@ -219,6 +226,8 @@ defmodule HZB.Systems.GasMixture do
 
     if name, do: "#{label} (#{member})", else: label
   end
+
+  defp preset_label(_sys, _role, member, _none), do: member
 
   # the name a preset was given, nil for none
   defp preset_name(name) when is_binary(name) and name != @unwritten do
