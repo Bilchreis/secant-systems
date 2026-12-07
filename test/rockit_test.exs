@@ -7,6 +7,7 @@ defmodule HZB.Systems.RockitTest do
   use SecantSystems.ViewCase, async: true
 
   alias HZB.Systems.{RockitGasRouting, RockitValveManifold}
+  alias HZB.Systems.RockitAbstractionLayer.Overview
 
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
 
@@ -241,6 +242,99 @@ defmodule HZB.Systems.RockitTest do
       assert text(html) =~ "Bypass_mode"
       assert html =~ "MFC group 3"
       assert html =~ "Calibration, group 3"
+    end
+
+    test "the drawing shows every group's mixture and every domain's mode, live and recorded" do
+      values = %{
+        {"gas_operation.operation", "value"} => %{"experiment" => 3},
+        {"mfc_group_1.composition", "value"} => %{
+          "gas_list" => ~w(N2 He CO2 H2),
+          "composition" => [50.0, 10.0, 25.0, 15.0],
+          "total_flow" => 120.0
+        }
+      }
+
+      for mode <- [:live, :historical] do
+        doc =
+          load_node("rockit_abstraction_layer")
+          |> render_node_view("abstraction_layer", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1560 560"]))
+        shown = LazyHTML.text(drawing)
+
+        for n <- 1..3, do: assert(shown =~ "MFC group #{n}")
+        assert shown =~ "120.0 ml/min"
+        assert shown =~ "CO2"
+        assert shown =~ "25.0 %"
+        assert shown =~ "Bypass_mode"
+
+        # a select per domain, to set its mode, and per group, to set its
+        # preset; none of them in a recorded view
+        selects = LazyHTML.query(drawing, "foreignObject select")
+        assert Enum.count(selects) == length(RockitGasRouting.domains()) + 3
+
+        assert drawing
+               |> LazyHTML.query(~s(foreignObject select[aria-label="Preset"]))
+               |> Enum.count() == 3
+
+        assert drawing |> LazyHTML.query("foreignObject select[disabled]") |> Enum.count() ==
+                 if(mode == :live, do: 0, else: Enum.count(selects))
+      end
+    end
+
+    test "the drawing has a row per gas of each group, as many as the node gives it" do
+      doc =
+        load_node("rockit_abstraction_layer")
+        |> render_node_view("abstraction_layer")
+        |> LazyHTML.from_fragment()
+
+      gases = LazyHTML.query(doc, ~s(svg foreignObject div[style*="grid"] > div))
+      # four gases in groups 1 and 2, one in group 3 (the MS dilution)
+      assert Enum.count(gases) == 9
+    end
+
+    test "the drawing lights the way the modes lead the gas, from their value" do
+      thick = fn modes ->
+        load_node("rockit_abstraction_layer")
+        |> render_node_view("abstraction_layer",
+          values: %{{"gas_operation.operation", "value"} => modes}
+        )
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s|svg path[stroke="var(--color-info)"]|)
+        |> Enum.map(&LazyHTML.attribute(&1, "d"))
+        |> List.flatten()
+      end
+
+      assert thick.(%{}) == []
+      # every domain UNDEFINED or Closed
+      assert thick.(%{"gas_source_selection" => 0, "experiment" => 1}) == []
+
+      # Parallel_Mode_GS1_Reactor_GS2_Exhaust, Reactor_line, Exhaust_via_vacuum_pump
+      lit =
+        thick.(%{"gas_source_selection" => 8, "experiment" => 2, "exhaust_and_analytics" => 2})
+
+      # gas supply 1 to the reactor side, gas supply 2 to the exhaust
+      assert "M300 72 H340 C410 72 410 150 480 150" in lit
+      assert "M300 192 H340 C410 192 410 72 480 72" in lit
+      refute "M300 72 H480" in lit
+      # through the reactor, not past it, and on to the pump
+      assert "M540 150 V80 H620 M720 80 H800 V150" in lit
+      refute "M540 150 H800" in lit
+      assert "M1440 72 H1500" in lit
+      refute "M1160 150 H1500" in lit
+    end
+
+    test "the modes the drawing lights are modes of the node" do
+      sys = node_context(load_node("rockit_abstraction_layer"), "gas_op_mode_system")
+
+      assert Overview.modes() |> Map.keys() |> Enum.sort() ==
+               Enum.sort(RockitGasRouting.domains())
+
+      for {domain, modes} <- Overview.modes(), mode <- modes do
+        members = HZB.Systems.View.member_info(sys, "operation", "value", domain)["members"]
+        assert Map.has_key?(members, mode), "#{domain}: #{mode}"
+      end
     end
   end
 end

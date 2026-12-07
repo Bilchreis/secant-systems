@@ -66,6 +66,52 @@ defmodule HZB.Systems.ViewTest do
     assert html =~ "empty slot"
   end
 
+  test "an enum reads as the name of its member, nothing without a value" do
+    mode = enum(%{"Closed" => 1, "Reactor_line" => 2})
+    info = struct_of(%{"experiment" => mode})
+
+    sys = %SecantServiceWeb.SystemView.Context{
+      modules: %{"operation" => module("op", parameters: %{"value" => info, "target" => info})},
+      reads: %{"operation" => ["value", "target"]},
+      values: %{
+        {"operation", "value"} => %{
+          data_report: [%{"experiment" => 2}, %{t: 1.0}],
+          datainfo: info
+        }
+      }
+    }
+
+    assert View.enum_name(sys, "operation", "value", "experiment") == "Reactor_line"
+    assert View.enum_name(sys, "operation", "target", "experiment") == nil
+    assert View.enum_name(sys, "absent", "value", "experiment") == nil
+  end
+
+  test "a drawing scrolls below its least width, and its pipes are thick when open" do
+    assigns = %{}
+
+    html =
+      Phoenix.LiveViewTest.rendered_to_string(~H"""
+      <View.drawing viewbox="0 0 200 100" min_width={900}>
+        <path d="M0 50 H200" {View.pipe_style(true)} />
+        <path d="M0 80 H200" {View.pipe_style(false, true)} />
+        <foreignObject x="10" y="10" width="80" height="30">
+          <View.drawing_box title="Device">reading</View.drawing_box>
+        </foreignObject>
+      </View.drawing>
+      """)
+
+    doc = LazyHTML.from_fragment(html)
+    svg = LazyHTML.query(doc, ~s(div.overflow-x-auto > svg[viewBox="0 0 200 100"]))
+    assert LazyHTML.attribute(svg, "style") == ["min-width: 900px; width: 100%;"]
+
+    assert [open, closed] = svg |> LazyHTML.query("path") |> Enum.to_list()
+    assert LazyHTML.attribute(open, "stroke-width") == ["5"]
+    assert LazyHTML.attribute(open, "stroke-dasharray") == []
+    assert LazyHTML.attribute(closed, "stroke-width") == ["2"]
+    assert LazyHTML.attribute(closed, "stroke-dasharray") == ["6 4"]
+    assert svg |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text() =~ "Device"
+  end
+
   test "every body floats the widgets' feedback, with the kit's class" do
     node = load_node("rockit_reactor_cell")
     html = render_node_view(node, "reactor_cell_system")

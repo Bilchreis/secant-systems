@@ -4,6 +4,10 @@ defmodule HZB.Systems.GasMixture do
   controllers, set as a composition and a total flow (`composition`), and
   optionally chosen from stored mixtures (`preset`).
 
+  The preset's select (`preset_choice/1`) offers the presets that have been
+  written (`_presets`), each with what it holds; the slots still at the
+  node's default are left out.
+
   The panel shows the mixture's plot (the fractions stacked, the total flow
   below) above one form for the whole `target`: the composition table has
   one row per gas of the current `value`, and the fractions and the total
@@ -27,7 +31,7 @@ defmodule HZB.Systems.GasMixture do
   def declarations(at) do
     View.at(at, %{
       required: %{"composition" => ~w(value target status)},
-      optional: %{"composition" => ~w(_gas_list), "preset" => ~w(value target status)},
+      optional: %{"composition" => ~w(_gas_list), "preset" => ~w(value target status _presets)},
       commands: %{"composition" => ~w(stop), "preset" => ~w(stop)}
     })
   end
@@ -48,7 +52,7 @@ defmodule HZB.Systems.GasMixture do
         %{
           composition: composition,
           preset: View.role(assigns.at, "preset"),
-          gases: gases(assigns.sys, composition)
+          gases: gas_count(assigns.sys, composition)
         }
       end)
 
@@ -65,7 +69,7 @@ defmodule HZB.Systems.GasMixture do
       </:actions>
       <.field :if={present?(@sys, @preset)} label="Preset">
         <.sv_value sys={@sys} role={@preset} param="value" />
-        <.sv_choice sys={@sys} role={@preset} param="target" />
+        <.preset_choice sys={@sys} at={@at} />
       </.field>
       <.sv_plot :if={@plot} sys={@sys} role={@composition} height={340} />
       <.sv_form sys={@sys} role={@composition} param="target" label="Set mixture">
@@ -129,8 +133,127 @@ defmodule HZB.Systems.GasMixture do
     """
   end
 
-  # one row per gas of the current value, else of the target's fixed length
-  defp gases(sys, composition) do
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :key, :string, default: nil
+  attr :class, :any, default: nil
+
+  @doc """
+  The select that sets the preset of the mixture at `at`: one entry per
+  preset that has been written, labelled with what it holds
+  (`preset_options/2`). Choosing one writes it.
+  """
+  def preset_choice(assigns) do
+    role = View.role(assigns.at, "preset")
+
+    assigns =
+      View.derive(assigns, fn assigns ->
+        %{role: role, options: preset_options(assigns.sys, role)}
+      end)
+
+    ~H"""
+    <.sv_choice
+      sys={@sys}
+      role={@role}
+      param="target"
+      key={@key}
+      label="Preset"
+      options={@options}
+      class={@class}
+    />
+    """
+  end
+
+  # the name the node gives a preset nobody has written
+  @unwritten "default preset name"
+
+  @doc """
+  The presets of the role `preset` that have been written, as
+  `{member, label}` in the order of the enum. The label is the preset's
+  name, its total flow, its gases and the member, e.g.
+  `"Reduction · 60 ml/min · N2 80 %, CO 20 % (preset_01)"`; a preset without
+  a name of its own starts with the member. A slot still as
+  the node starts it (its default name, no flow, all of the first gas) is
+  left out. Nil without `_presets`: then every member is offered, as the
+  node names it.
+  """
+  def preset_options(sys, preset) do
+    with true <- View.reads?(sys, preset, "_presets"),
+         %{} = presets <- View.current(sys, preset, "_presets"),
+         %{datainfo: %{"type" => "enum", "members" => %{} = members}} <-
+           parameter(sys, preset, "target") do
+      for {member, _number} <- Enum.sort_by(members, &elem(&1, 1)),
+          written = presets[member],
+          is_map(written) and not unwritten?(written) do
+        unit =
+          get_in(
+            View.member_info(sys, preset, "_presets", member) || %{},
+            ~w(members total_flow unit)
+          )
+
+        {member, preset_label(member, written, unit)}
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  defp unwritten?(%{"name" => @unwritten, "total_flow" => flow, "composition" => [first | rest]}),
+    do: flow == 0 and first == 100 and Enum.all?(rest, &(&1 == 0))
+
+  defp unwritten?(_preset), do: false
+
+  defp preset_label(member, preset, unit) do
+    flow = preset["total_flow"]
+    name = preset_name(preset["name"])
+
+    label =
+      [
+        name || member,
+        String.trim("#{number(flow)} #{unit}"),
+        # without flow, the fractions say nothing
+        if(flow != 0, do: gases(preset["gas_list"], preset["composition"]))
+      ]
+      |> Enum.reject(&(&1 in [nil, ""]))
+      |> Enum.join(" · ")
+
+    if name, do: "#{label} (#{member})", else: label
+  end
+
+  # the name a preset was given, nil for none
+  defp preset_name(name) when is_binary(name) and name != @unwritten do
+    case String.trim(name) do
+      "" -> nil
+      name -> name
+    end
+  end
+
+  defp preset_name(_name), do: nil
+
+  # the gases a preset lets flow, each with its fraction
+  defp gases(names, fractions) when is_list(names) and is_list(fractions) do
+    for {name, fraction} <- Enum.zip(names, fractions), is_binary(name), fraction != 0 do
+      "#{name} #{number(fraction)} %"
+    end
+    |> Enum.join(", ")
+  end
+
+  defp gases(_names, _fractions), do: nil
+
+  # a number as short as it goes: 60, 12.5
+  defp number(value) when is_integer(value), do: Integer.to_string(value)
+
+  defp number(value) when is_float(value) do
+    value |> :erlang.float_to_binary([:compact, decimals: 2]) |> String.replace_suffix(".0", "")
+  end
+
+  defp number(_value), do: "?"
+
+  @doc """
+  The number of gases of the mixture in the role `composition`: those of its
+  current `value`, else the fixed length of its `target`.
+  """
+  def gas_count(sys, composition) do
     case View.length_of(sys, composition, "value", "gas_list") do
       0 ->
         case View.member_info(sys, composition, "target", "gas_list") do
