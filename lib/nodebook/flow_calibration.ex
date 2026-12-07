@@ -70,20 +70,7 @@ defmodule HZB.Systems.FlowCalibration do
       <details :if={@settings != []} phx-mounted={JS.ignore_attributes(["open"])} class="text-sm" open>
         <summary class="opacity-70">Settings of the next run</summary>
         <.field :for={{member, info} <- @settings} label={humanize(member)}>
-          <.sv_choice
-            :if={enum?(info)}
-            sys={@sys}
-            role={@role}
-            param="_calibration_setting"
-            path={member}
-          />
-          <.sv_input
-            :if={not enum?(info)}
-            sys={@sys}
-            role={@role}
-            param="_calibration_setting"
-            path={member}
-          />
+          <.setting sys={@sys} role={@role} member={member} info={info} />
         </.field>
       </details>
       <.field label="Inverse coefficients">
@@ -96,8 +83,25 @@ defmodule HZB.Systems.FlowCalibration do
     """
   end
 
-  defp enum?(%{"type" => "enum"}), do: true
-  defp enum?(_), do: false
+  attr :sys, :map, required: true
+  attr :role, :string, required: true
+  attr :member, :string, required: true
+  attr :info, :map, required: true
+
+  # One member of the settings: a select for an enum, else an input. Two
+  # clauses and no `:if`: a condition in the loop above would re-send its
+  # empty branch for every member on every update.
+  defp setting(%{info: %{"type" => "enum"}} = assigns) do
+    ~H"""
+    <.sv_choice sys={@sys} role={@role} param="_calibration_setting" path={@member} />
+    """
+  end
+
+  defp setting(assigns) do
+    ~H"""
+    <.sv_input sys={@sys} role={@role} param="_calibration_setting" path={@member} />
+    """
+  end
 
   defp humanize(name), do: name |> String.replace("_", " ") |> String.capitalize()
 end

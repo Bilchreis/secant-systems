@@ -26,7 +26,11 @@ defmodule SecantSystems.ViewCase do
   A module is keyed by its role path (`"current"`, `"mfc_1.flow"`). Values
   are keyed by `{role_path, parameter}` and given as plain values (a status
   as `[code, text]`), as `{:error, class, message}` for an error report, or
-  as `{:error, class, message, value}` for an error after a reading.
+  as `{:error, class, message, value}` for an error after a reading. Name the
+  members of a struct value with strings: a live view gets them as atoms, the
+  way the service's client decodes a reading, and a historical view as
+  strings, the way readings are stored, so a body that reads a struct by
+  itself is tested with both.
 
   ## Against a node description
 
@@ -440,7 +444,7 @@ defmodule SecantSystems.ViewCase do
       reads: match.reads,
       commands: match.commands,
       plots: plots(definition, version, match.modules, opts),
-      values: values(Keyword.get(opts, :values, %{}), match),
+      values: values(Keyword.get(opts, :values, %{}), match, mode),
       mode: mode,
       at: at,
       span: if(mode == :historical, do: {0, max(at, 1) * 2}),
@@ -496,9 +500,10 @@ defmodule SecantSystems.ViewCase do
   defp role_plot(nil, _role, _module), do: nil
 
   # Only declared parameters the module has get values, as in the service.
-  defp values(values, match) do
+  defp values(values, match, mode) do
     Map.new(values, fn {{role, param} = key, value} ->
       datainfo = datainfo_of(match, role, param)
+      value = if mode == :live, do: as_decoded(value), else: value
 
       processed =
         case value do
@@ -517,6 +522,16 @@ defmodule SecantSystems.ViewCase do
       {key, processed}
     end)
   end
+
+  # a live reading as the client decodes it: struct members named by atoms
+  defp as_decoded({:error, class, message, last}), do: {:error, class, message, as_decoded(last)}
+  defp as_decoded({:error, _class, _message} = error), do: error
+
+  defp as_decoded(%{} = struct),
+    do: Map.new(struct, fn {member, value} -> {String.to_atom(member), as_decoded(value)} end)
+
+  defp as_decoded(list) when is_list(list), do: Enum.map(list, &as_decoded/1)
+  defp as_decoded(value), do: value
 
   defp reading(param, value, datainfo),
     do: SecantService.NodeValues.process_data_report(param, [value, %{t: 1.0}], datainfo)

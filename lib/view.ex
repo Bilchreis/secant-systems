@@ -93,16 +93,25 @@ defmodule HZB.Systems.View do
 
   @doc """
   The current value of `param` of `role` (along `path`), or `default` when
-  there is none. Reading a value in a body re-sends what uses it on every
-  update; use it only for what a widget cannot show, e.g. the length of a
-  list to lay out.
+  there is none; the members of a struct are named by strings, in a live
+  view and in a recorded one. Reading a value in a body re-sends what uses
+  it on every update; use it only for what a widget cannot show, e.g. the
+  length of a list to lay out.
   """
   def current(sys, role, param, path \\ nil, default \\ nil) do
     case SecantServiceWeb.SystemView.Widgets.lookup(sys, role, param, path) do
-      {:ok, value, _info} -> value
+      {:ok, value, _info} -> string_keys(value)
       _ -> default
     end
   end
+
+  # A live value names the members of a struct with atoms where they exist,
+  # a recorded one with strings: here they are strings either way.
+  defp string_keys(%{} = struct),
+    do: Map.new(struct, fn {member, value} -> {to_string(member), string_keys(value)} end)
+
+  defp string_keys(list) when is_list(list), do: Enum.map(list, &string_keys/1)
+  defp string_keys(value), do: value
 
   @doc "The number of elements of the array parameter `param` of `role`, now (0 without a value)."
   def length_of(sys, role, param, path \\ nil) do
@@ -275,6 +284,11 @@ defmodule HZB.Systems.View do
 
   attr :viewbox, :string, required: true, doc: "the drawing's coordinates, e.g. `0 0 2000 870`"
   attr :min_width, :integer, required: true, doc: "in pixels; a narrower screen scrolls sideways"
+
+  attr :max_width, :integer,
+    default: nil,
+    doc: "in pixels, for a small drawing; nil: as wide as the view"
+
   slot :inner_block, required: true, doc: "the content of the `<svg>`"
 
   @doc """
@@ -287,12 +301,19 @@ defmodule HZB.Systems.View do
     ~H"""
     <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
       <style>
+        .hzb-box { box-sizing: border-box; min-height: 100%; }
+        .hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint); background-color: color-mix(in oklab, var(--hzb-tint) 12%, var(--color-base-100)); }
         .hzb-box form { display: inline-flex; gap: 2px; margin: 0; }
         .hzb-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
         .hzb-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
         .hzb-box select { width: 100%; height: 1.7em; min-height: 0; padding: 0 20px 0 4px; font-size: 11px; }
+        .hzb-box [data-status] { font-size: inherit; font-family: var(--font-sans, sans-serif); min-width: 0; max-width: 100%; }
       </style>
-      <svg viewBox={@viewbox} style={"min-width: #{@min_width}px; width: 100%;"} font-size="16">
+      <svg
+        viewBox={@viewbox}
+        style={"display: block; min-width: #{@min_width}px; width: 100%;#{max_width(@max_width)}"}
+        font-size="16"
+      >
         {render_slot(@inner_block)}
       </svg>
     </div>
@@ -300,23 +321,33 @@ defmodule HZB.Systems.View do
   end
 
   attr :title, :string, required: true
+
+  attr :tint, :string,
+    default: nil,
+    doc: "a CSS colour for the border and, faintly, the background (`zone/1` of the same colour)"
+
   slot :note, doc: "beside the title"
   slot :status, doc: "at the right of the title line"
   slot :inner_block, required: true
 
   @doc """
   A device box of a `drawing/1`: HTML in a `foreignObject`, in small type,
-  with the usual widgets in it. Give the `foreignObject` `overflow="visible"`,
-  so a box that grows (a feedback line) is not cut off.
+  with the usual widgets in it. The box is at least as high as its
+  `foreignObject` and grows with what it holds, so nothing draws outside
+  its border where a browser sets the text larger or a value takes another
+  line: give the `foreignObject` `overflow="visible"`, and leave room below
+  it. A status is in the box's type and is cut off where the line ends (its
+  whole text is its tooltip); the title is never cut.
   """
   def drawing_box(assigns) do
     ~H"""
     <div
       xmlns="http://www.w3.org/1999/xhtml"
-      class="hzb-box h-full rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+      class="hzb-box rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+      style={@tint && "--hzb-tint: #{@tint}"}
     >
       <div class="flex items-center justify-between gap-1">
-        <span class="truncate">
+        <span style="flex: none; white-space: nowrap;">
           <span class="font-semibold">{@title}</span> {render_slot(@note)}
         </span>
         {render_slot(@status)}
@@ -325,6 +356,26 @@ defmodule HZB.Systems.View do
         {render_slot(@inner_block)}
       </div>
     </div>
+    """
+  end
+
+  defp max_width(nil), do: nil
+  defp max_width(pixels), do: " max-width: #{pixels}px; margin-inline: auto;"
+
+  attr :colour, :string, required: true, doc: "a CSS colour"
+  attr :rects, :list, required: true, doc: "`{x, y, width, height}` in the drawing's coordinates"
+
+  @doc """
+  A zone of a `drawing/1`: the part of the setup something is responsible
+  for, as a faint area of `colour` behind what is drawn there, made of
+  `rects` (they may overlap). Draw the zones first, and give the box that
+  belongs to a zone the same colour (`drawing_box/1`, `tint`).
+  """
+  def zone(assigns) do
+    ~H"""
+    <g fill={@colour} opacity="0.16" pointer-events="none">
+      <rect :for={{x, y, w, h} <- @rects} x={x} y={y} width={w} height={h} rx="10" />
+    </g>
     """
   end
 

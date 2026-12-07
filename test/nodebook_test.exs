@@ -193,6 +193,117 @@ defmodule HZB.Systems.NodebookTest do
       html = render_node_view(node, "sample_changer")
       refute html =~ "Robot"
       refute html =~ ~r/>\s*missing\s*</
+      # two stations instead of three
+      assert html =~ ~s(viewBox="0 0 526 356")
+    end
+
+    test "the drawing has every slot, the mounted sample and the way between, live and recorded" do
+      node = load_node("nodebook_sample_changer")
+
+      values = %{
+        {"storage", "value"} => ["S1", "", "S3", "", "", ""],
+        {"position", "value"} => "S3",
+        {"position", "status"} => [101, "holding sample"]
+      }
+
+      for mode <- [:live, :historical] do
+        doc =
+          node
+          |> render_node_view("sample_changer", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+
+        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 786 356"]))
+
+        slots = LazyHTML.query(drawing, ~s(foreignObject [role="list"] [role="listitem"]))
+
+        assert slots |> Enum.flat_map(&LazyHTML.attribute(&1, "title")) == [
+                 "Slot 1: S1",
+                 "Slot 2: empty",
+                 # the sample at the measurement position keeps its slot
+                 "Slot 3: S3, at the measurement position",
+                 "Slot 4: empty",
+                 "Slot 5: empty",
+                 "Slot 6: empty"
+               ]
+
+        [held, empty, mounted | _] = Enum.flat_map(slots, &LazyHTML.attribute(&1, "style"))
+        assert held =~ "background-color"
+        assert empty =~ "1px dashed"
+        assert mounted =~ "2px dashed var(--color-info)"
+
+        assert drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~
+                 "Measurement position: S3"
+
+        # the robot in the colour of its status, a box per station
+        assert drawing |> LazyHTML.query(".sv-svg-state .sv-shape") |> Enum.count() == 3
+        boxes = drawing |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text()
+        for title <- ["Measurement position", "Robot", "Storage"], do: assert(boxes =~ title)
+        assert boxes =~ "6 slots"
+        # nothing on its way
+        assert LazyHTML.query(drawing, ~s|path[stroke="var(--color-info)"]|) |> Enum.count() == 0
+      end
+
+      # a sample on its way: the way is drawn like an open pipe
+      moving = Map.put(values, {"position", "status"}, [301, "mounting"])
+
+      assert node
+             |> render_node_view("sample_changer", values: moving)
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query(~s|svg path[stroke="var(--color-info)"][stroke-width="5"]|)
+             |> Enum.count() == 1
+    end
+
+    test "the drawing without values has the slots the node describes, all empty" do
+      doc =
+        load_node("nodebook_sample_changer")
+        |> render_node_view("sample_changer")
+        |> LazyHTML.from_fragment()
+
+      slots = LazyHTML.query(doc, ~s(svg foreignObject [role="list"] [role="listitem"]))
+      assert Enum.count(slots) == 6
+      assert doc |> LazyHTML.query("svg g > title") |> LazyHTML.text() =~ "nothing mounted"
+    end
+
+    test "a storage of any size: the rack scrolls, the drawing keeps its size" do
+      slots = 40
+
+      node =
+        update_in(
+          load_node("nodebook_sample_changer"),
+          [:modules, Access.filter(&(&1.name == "storage")), Access.key(:parameters)],
+          fn parameters ->
+            Enum.map(parameters, fn
+              %{name: "value"} = value ->
+                %{value | datainfo: %{value.datainfo | "minlen" => slots, "maxlen" => slots}}
+
+              other ->
+                other
+            end)
+          end
+        )
+
+      long = String.duplicate("sample-", 6) <> "17"
+      ids = List.replace_at(List.duplicate("", slots), 38, long)
+
+      doc =
+        node
+        |> render_node_view("sample_changer",
+          values: %{{"storage", "value"} => ids, {"position", "value"} => long}
+        )
+        |> LazyHTML.from_fragment()
+
+      # as large as with six slots
+      drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 786 356"]))
+      rack = LazyHTML.query(drawing, ~s(foreignObject [role="list"]))
+      assert rack |> LazyHTML.attribute("style") |> hd() =~ "overflow-y: auto"
+      assert rack |> LazyHTML.query(~s([role="listitem"])) |> Enum.count() == slots
+      assert LazyHTML.text(drawing) =~ "40 slots"
+
+      # a long ID is cut off in the holder, and whole in its tooltip
+      holder = LazyHTML.query(drawing, "g > text")
+      assert LazyHTML.text(holder) =~ "…"
+      refute LazyHTML.text(holder) =~ long
+      assert drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~ long
     end
   end
 

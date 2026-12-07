@@ -102,7 +102,7 @@ defmodule HZB.Systems.ViewTest do
 
     doc = LazyHTML.from_fragment(html)
     svg = LazyHTML.query(doc, ~s(div.overflow-x-auto > svg[viewBox="0 0 200 100"]))
-    assert LazyHTML.attribute(svg, "style") == ["min-width: 900px; width: 100%;"]
+    assert LazyHTML.attribute(svg, "style") == ["display: block; min-width: 900px; width: 100%;"]
 
     assert [open, closed] = svg |> LazyHTML.query("path") |> Enum.to_list()
     assert LazyHTML.attribute(open, "stroke-width") == ["5"]
@@ -110,6 +110,115 @@ defmodule HZB.Systems.ViewTest do
     assert LazyHTML.attribute(closed, "stroke-width") == ["2"]
     assert LazyHTML.attribute(closed, "stroke-dasharray") == ["6 4"]
     assert svg |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text() =~ "Device"
+  end
+
+  test "a small drawing has a greatest width, and is centred" do
+    assigns = %{}
+
+    html =
+      Phoenix.LiveViewTest.rendered_to_string(~H"""
+      <View.drawing viewbox="0 0 200 100" min_width={300} max_width={600}>
+        <path d="M0 50 H200" />
+      </View.drawing>
+      """)
+
+    [style] =
+      html |> LazyHTML.from_fragment() |> LazyHTML.query("svg") |> LazyHTML.attribute("style")
+
+    assert style =~ "min-width: 300px"
+    assert style =~ "max-width: 600px; margin-inline: auto;"
+  end
+
+  test "a drawing box grows with what it holds, and never cuts its title" do
+    assigns = %{}
+
+    html =
+      Phoenix.LiveViewTest.rendered_to_string(~H"""
+      <View.drawing viewbox="0 0 200 100" min_width={900}>
+        <foreignObject x="10" y="10" width="80" height="30">
+          <View.drawing_box title="Device">
+            <:note>note</:note>
+            <:status><span id="status">ready</span></:status>
+            reading
+          </View.drawing_box>
+        </foreignObject>
+      </View.drawing>
+      """)
+
+    doc = LazyHTML.from_fragment(html)
+    # at least as high as its foreignObject, not exactly as high
+    assert html =~ ".hzb-box { box-sizing: border-box; min-height: 100%; }"
+    box = LazyHTML.query(doc, "foreignObject .hzb-box")
+    refute box |> LazyHTML.attribute("class") |> hd() =~ "h-full"
+    # no tint: nothing for the rule of a tinted box to match
+    assert LazyHTML.attribute(box, "style") in [[], [""]]
+
+    title = LazyHTML.query(box, "div:first-child > span:first-child")
+    assert LazyHTML.text(title) =~ "Device"
+    assert LazyHTML.text(title) =~ "note"
+    assert LazyHTML.attribute(title, "style") == ["flex: none; white-space: nowrap;"]
+    refute title |> LazyHTML.attribute("class") |> List.flatten() |> Enum.join() =~ "truncate"
+    # a status in the box is in the box's type, and cut off where the line ends
+    assert html =~ ".hzb-box [data-status] { font-size: inherit;"
+  end
+
+  test "a zone and the box of its colour" do
+    assigns = %{colour: "oklch(0.6 0.1 300)"}
+
+    html =
+      Phoenix.LiveViewTest.rendered_to_string(~H"""
+      <View.drawing viewbox="0 0 200 100" min_width={900}>
+        <View.zone colour={@colour} rects={[{0, 0, 100, 50}, {40, 40, 20, 60}]} />
+        <foreignObject x="10" y="10" width="80" height="30">
+          <View.drawing_box title="Mode" tint={@colour}>mode</View.drawing_box>
+        </foreignObject>
+      </View.drawing>
+      """)
+
+    doc = LazyHTML.from_fragment(html)
+    zone = LazyHTML.query(doc, ~s|svg > g[fill="oklch(0.6 0.1 300)"]|)
+    # one group, so rectangles that overlap are not darker where they do
+    assert LazyHTML.attribute(zone, "opacity") == ["0.16"]
+    assert zone |> LazyHTML.query("rect") |> Enum.count() == 2
+
+    assert doc |> LazyHTML.query(".hzb-box") |> LazyHTML.attribute("style") ==
+             ["--hzb-tint: oklch(0.6 0.1 300)"]
+
+    assert html =~ ~s|.hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint);|
+  end
+
+  test "a struct read by a body has its members named by strings, live and recorded" do
+    info =
+      struct_of(%{"preset_01" => struct_of(%{"name" => string(), "flows" => array_of(double())})})
+
+    modules = %{
+      "current" =>
+        module("presets",
+          parameters: %{
+            "value" => info,
+            "target" => double(readonly: false),
+            "status" => status()
+          }
+        )
+    }
+
+    value = %{"preset_01" => %{"name" => "purge", "flows" => [1.0, 2.5]}}
+
+    for mode <- [:live, :historical] do
+      sys =
+        view_context(SecantSystems.Samples.Sample, 0, modules,
+          values: %{{"current", "value"} => value},
+          mode: mode
+        )
+
+      # as the service hands it over: atoms in a live view
+      [reading, _qualifiers] = sys.values[{"current", "value"}].data_report
+      assert Map.has_key?(reading, if(mode == :live, do: :preset_01, else: "preset_01"))
+
+      assert View.current(sys, "current", "value") == value
+      assert View.current(sys, "current", "value", "preset_01.name") == "purge"
+      assert View.length_of(sys, "current", "value", "preset_01.flows") == 2
+    end
   end
 
   test "every body floats the widgets' feedback, with the kit's class" do
