@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  secant-systems holds SECoP system definitions and views that secant-service loads at runtime
+  from `lib/`. The mix project is tooling only; the service reads nothing but `lib/`, so code
+  there may use only other `lib/` files and secant-service modules.
+  The contracts (SystemDefinition, SystemRole, SystemView, widgets) belong to secant-service,
+  pinned in `mix.lock`. A change that needs a new widget or contract is a secant-service change
+  first; here it is only the bump of the locked commit and the use of it.
+  Views run against real instruments: a role a node does not have must hide its rows, not break
+  the view, and a view must render for historical data as well as live.
+
+rules:
+  proposal:
+    - State what is out of scope
+    - Name the secant-service change it depends on, if any
+  design:
+    - State which roles are required and which optional, and what the view shows when an optional one is absent
+  tasks:
+    - Include a `SecantSystems.ViewCase` test for every new or changed view (live, historical, absent optional roles)
+    - End with running `mix precommit`
