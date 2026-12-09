@@ -1,0 +1,891 @@
+{
+ "description": "Simulated potentiostat",
+ "equipment_id": "sim_potentiostat",
+ "firmware": "FRAPPY 0.20.8",
+ "modules": {
+  "galvanostat": {
+   "_implementation_url": {
+    "state": "clean",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/monitors.py#L56"
+   },
+   "accessibles": {
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "type": "double",
+      "unit": "A"
+     },
+     "description": "Present cell current",
+     "readonly": true
+    }
+   },
+   "description": "Present cell current",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.monitors.GalvanostatMonitor",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "potentiostat": {
+   "_implementation_url": {
+    "state": "clean",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/monitors.py#L49"
+   },
+   "accessibles": {
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "Present cell potential",
+     "readonly": true
+    }
+   },
+   "description": "Present cell potential",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.monitors.PotentiostatMonitor",
+   "interface_classes": [
+    "Readable"
+   ]
+  },
+  "queue": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/sim/queue.py#L26"
+   },
+   "accessibles": {
+    "_clear": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Delete all pending items; the running item continues"
+    },
+    "_current_item": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Id of the running or held item; empty when idle",
+     "group": "progress",
+     "readonly": true
+    },
+    "_current_sequence": {
+     "datainfo": {
+      "max": 16777216,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Run number of the running item; matches the sequence channel",
+     "group": "progress",
+     "readonly": true
+    },
+    "_current_technique": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Technique of the running or held item",
+     "group": "progress",
+     "readonly": true
+    },
+    "_device_synced": {
+     "datainfo": {
+      "type": "bool"
+     },
+     "description": "True when the device holds the pending items as listed in queue",
+     "group": "progress",
+     "readonly": true
+    },
+    "_edit": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "id": {
+         "type": "string"
+        },
+        "parameters": {
+         "type": "string"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "type": "command"
+     },
+     "description": "Merge a JSON object of parameters into an item; the running item only if the device supports it\n\nChanging the running item ends its run (history state ``edited``, old\nparameters) and continues the item as a new run with the new parameters,\nso every run number in the sequence channel has one set of parameters."
+    },
+    "_get_schema": {
+     "datainfo": {
+      "result": {
+       "type": "string"
+      },
+      "type": "command"
+     },
+     "description": "Deprecated: read the parameter item_schema instead, it holds the same JSON schema"
+    },
+    "_history": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Finished runs of the current or latest acquisition (cleared by go) as JSON array; members: sequence, id, technique, parameters, state (done, stopped, failed, interrupted, edited), started, ended (unix time)",
+     "group": "progress",
+     "readonly": true
+    },
+    "_hold": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Pause the running item; go resumes it"
+    },
+    "_item_schema": {
+     "constant": "{\"$defs\": {\"CAItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"CA\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/Chronoamperometry\"}}, \"required\": [\"technique\"], \"title\": \"CAItem\", \"type\": \"object\"}, \"CPItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"CP\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/Chronopotentiometry\"}}, \"required\": [\"technique\"], \"title\": \"CPItem\", \"type\": \"object\"}, \"CVItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"CV\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/CyclicVoltammetry\"}}, \"required\": [\"technique\"], \"title\": \"CVItem\", \"type\": \"object\"}, \"Chronoamperometry\": {\"additionalProperties\": false, \"description\": \"CA: hold constant potential(s) and record the current.\\n\\nSequence: optional pre-step (once), then ``cycles`` times step 1 and the\\noptional step 2; a duration of 0 disables an optional step.\", \"properties\": {\"cycles\": {\"default\": 1, \"description\": \"Number of times the sequence is executed\", \"maximum\": 100000, \"minimum\": 1, \"title\": \"Cycles\", \"type\": \"integer\"}, \"potential_reference\": {\"default\": \"reference_electrode\", \"description\": \"Reference for all potential settings and potential limits\", \"enum\": [\"reference_electrode\", \"open_circuit\"], \"title\": \"Potential Reference\", \"type\": \"string\"}, \"current_range\": {\"default\": 1.0, \"description\": \"Largest expected abs(current); the hardware current range is chosen to cover it [A]\", \"minimum\": 0, \"title\": \"Current Range\", \"type\": \"number\"}, \"current_autorange\": {\"default\": true, \"description\": \"Let the hardware switch current ranges automatically; current_range is then the start range\", \"title\": \"Current Autorange\", \"type\": \"boolean\"}, \"sample_period\": {\"default\": 1.0, \"description\": \"Requested time between two samples [s]\", \"maximum\": 3600, \"minimum\": 0.0001, \"title\": \"Sample Period\", \"type\": \"number\"}, \"record_delta_current\": {\"default\": 0, \"description\": \"Additionally record a sample whenever the current changed by this much; 0 disables it. Hardware without this feature ignores it [A]\", \"minimum\": 0, \"title\": \"Record Delta Current\", \"type\": \"number\"}, \"pre_step_potential\": {\"default\": 0, \"description\": \"Conditioning potential before step 1 [V]\", \"title\": \"Pre Step Potential\", \"type\": \"number\"}, \"pre_step_duration\": {\"default\": 0, \"description\": \"Duration of the pre-step; 0 disables it [s]\", \"minimum\": 0, \"title\": \"Pre Step Duration\", \"type\": \"number\"}, \"step1_potential\": {\"default\": 0, \"description\": \"Potential of step 1 [V]\", \"title\": \"Step1 Potential\", \"type\": \"number\"}, \"step1_duration\": {\"default\": 10, \"description\": \"Duration of step 1 [s]\", \"minimum\": 0, \"title\": \"Step1 Duration\", \"type\": \"number\"}, \"step2_potential\": {\"default\": 0, \"description\": \"Potential of step 2 [V]\", \"title\": \"Step2 Potential\", \"type\": \"number\"}, \"step2_duration\": {\"default\": 0, \"description\": \"Duration of step 2; 0 disables it [s]\", \"minimum\": 0, \"title\": \"Step2 Duration\", \"type\": \"number\"}, \"current_limit\": {\"default\": 0, \"description\": \"Stop when abs(current) exceeds this value [A]\", \"minimum\": 0, \"title\": \"Current Limit\", \"type\": \"number\"}, \"current_limit_enable\": {\"default\": false, \"description\": \"Enable the current limit\", \"title\": \"Current Limit Enable\", \"type\": \"boolean\"}}, \"title\": \"Chronoamperometry\", \"type\": \"object\"}, \"Chronopotentiometry\": {\"additionalProperties\": false, \"description\": \"CP: apply constant current(s) and record the potential (basis of GCPL).\\n\\nSequence as in CA. Some hardware (e.g. BioLogic) requires ``current_autorange=False``.\", \"properties\": {\"cycles\": {\"default\": 1, \"description\": \"Number of times the sequence is executed\", \"maximum\": 100000, \"minimum\": 1, \"title\": \"Cycles\", \"type\": \"integer\"}, \"potential_reference\": {\"default\": \"reference_electrode\", \"description\": \"Reference for all potential settings and potential limits\", \"enum\": [\"reference_electrode\", \"open_circuit\"], \"title\": \"Potential Reference\", \"type\": \"string\"}, \"current_range\": {\"default\": 1.0, \"description\": \"Largest expected abs(current); the hardware current range is chosen to cover it [A]\", \"minimum\": 0, \"title\": \"Current Range\", \"type\": \"number\"}, \"current_autorange\": {\"default\": true, \"description\": \"Let the hardware switch current ranges automatically; current_range is then the start range\", \"title\": \"Current Autorange\", \"type\": \"boolean\"}, \"sample_period\": {\"default\": 1.0, \"description\": \"Requested time between two samples [s]\", \"maximum\": 3600, \"minimum\": 0.0001, \"title\": \"Sample Period\", \"type\": \"number\"}, \"record_delta_potential\": {\"default\": 0, \"description\": \"Additionally record a sample whenever the potential changed by this much; 0 disables it. Hardware without this feature ignores it [V]\", \"minimum\": 0, \"title\": \"Record Delta Potential\", \"type\": \"number\"}, \"pre_step_current\": {\"default\": 0, \"description\": \"Conditioning current before step 1 [A]\", \"title\": \"Pre Step Current\", \"type\": \"number\"}, \"pre_step_duration\": {\"default\": 0, \"description\": \"Duration of the pre-step; 0 disables it [s]\", \"minimum\": 0, \"title\": \"Pre Step Duration\", \"type\": \"number\"}, \"step1_current\": {\"default\": 0, \"description\": \"Current of step 1 [A]\", \"title\": \"Step1 Current\", \"type\": \"number\"}, \"step1_duration\": {\"default\": 10, \"description\": \"Duration of step 1 [s]\", \"minimum\": 0, \"title\": \"Step1 Duration\", \"type\": \"number\"}, \"step2_current\": {\"default\": 0, \"description\": \"Current of step 2 [A]\", \"title\": \"Step2 Current\", \"type\": \"number\"}, \"step2_duration\": {\"default\": 0, \"description\": \"Duration of step 2; 0 disables it [s]\", \"minimum\": 0, \"title\": \"Step2 Duration\", \"type\": \"number\"}, \"potential_limit_low\": {\"default\": -10, \"description\": \"Stop when the potential falls below this value [V]\", \"title\": \"Potential Limit Low\", \"type\": \"number\"}, \"potential_limit_high\": {\"default\": 10, \"description\": \"Stop when the potential rises above this value [V]\", \"title\": \"Potential Limit High\", \"type\": \"number\"}, \"potential_limit_enable\": {\"default\": false, \"description\": \"Enable the potential limits\", \"title\": \"Potential Limit Enable\", \"type\": \"boolean\"}}, \"title\": \"Chronopotentiometry\", \"type\": \"object\"}, \"CyclicVoltammetry\": {\"additionalProperties\": false, \"description\": \"CV: sweep between the vertex potentials ``cycles`` times, then to ``final_potential``.\\n\\nPositive direction: initial -> upper -> lower -> initial; negative: initial -> lower -> upper -> initial.\", \"properties\": {\"cycles\": {\"default\": 1, \"description\": \"Number of times the sequence is executed\", \"maximum\": 100000, \"minimum\": 1, \"title\": \"Cycles\", \"type\": \"integer\"}, \"potential_reference\": {\"default\": \"reference_electrode\", \"description\": \"Reference for all potential settings and potential limits\", \"enum\": [\"reference_electrode\", \"open_circuit\"], \"title\": \"Potential Reference\", \"type\": \"string\"}, \"current_range\": {\"default\": 1.0, \"description\": \"Largest expected abs(current); the hardware current range is chosen to cover it [A]\", \"minimum\": 0, \"title\": \"Current Range\", \"type\": \"number\"}, \"current_autorange\": {\"default\": true, \"description\": \"Let the hardware switch current ranges automatically; current_range is then the start range\", \"title\": \"Current Autorange\", \"type\": \"boolean\"}, \"initial_potential\": {\"default\": 0, \"description\": \"Start potential of the sweep [V]\", \"title\": \"Initial Potential\", \"type\": \"number\"}, \"final_potential\": {\"default\": 0, \"description\": \"End potential of the sweep [V]\", \"title\": \"Final Potential\", \"type\": \"number\"}, \"scan_rate\": {\"default\": 0.01, \"description\": \"Sweep rate [V/s]\", \"maximum\": 1000.0, \"minimum\": 1e-06, \"title\": \"Scan Rate\", \"type\": \"number\"}, \"step_size\": {\"default\": 0.001, \"description\": \"Potential increment between two data points [V]\", \"maximum\": 1, \"minimum\": 1e-06, \"title\": \"Step Size\", \"type\": \"number\"}, \"upper_vertex_potential\": {\"default\": 0, \"description\": \"Upper (more positive) reversal potential [V]\", \"title\": \"Upper Vertex Potential\", \"type\": \"number\"}, \"lower_vertex_potential\": {\"default\": 0, \"description\": \"Lower (more negative) reversal potential [V]\", \"title\": \"Lower Vertex Potential\", \"type\": \"number\"}, \"initial_scan_direction\": {\"default\": \"positive\", \"description\": \"positive goes to the upper vertex first, negative to the lower vertex first\", \"enum\": [\"positive\", \"negative\"], \"title\": \"Initial Scan Direction\", \"type\": \"string\"}}, \"title\": \"CyclicVoltammetry\", \"type\": \"object\"}, \"EISItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"EIS\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/ImpedanceSpectroscopy\"}}, \"required\": [\"technique\"], \"title\": \"EISItem\", \"type\": \"object\"}, \"ImpedanceSpectroscopy\": {\"additionalProperties\": false, \"description\": \"EIS: impedance at ``dc_potential`` from ``frequency_start`` to ``frequency_end``, log spaced\", \"properties\": {\"potential_reference\": {\"default\": \"reference_electrode\", \"description\": \"Reference for all potential settings and potential limits\", \"enum\": [\"reference_electrode\", \"open_circuit\"], \"title\": \"Potential Reference\", \"type\": \"string\"}, \"current_range\": {\"default\": 1.0, \"description\": \"Largest expected abs(current); the hardware current range is chosen to cover it [A]\", \"minimum\": 0, \"title\": \"Current Range\", \"type\": \"number\"}, \"current_autorange\": {\"default\": true, \"description\": \"Let the hardware switch current ranges automatically; current_range is then the start range\", \"title\": \"Current Autorange\", \"type\": \"boolean\"}, \"sample_period\": {\"default\": 1.0, \"description\": \"Requested time between two samples [s]\", \"maximum\": 3600, \"minimum\": 0.0001, \"title\": \"Sample Period\", \"type\": \"number\"}, \"equilibration_duration\": {\"default\": 1, \"description\": \"Time held at the DC potential before the sweep [s]\", \"minimum\": 0, \"title\": \"Equilibration Duration\", \"type\": \"number\"}, \"frequency_start\": {\"default\": 100000.0, \"description\": \"First excitation frequency [Hz]\", \"maximum\": 10000000.0, \"minimum\": 1e-06, \"title\": \"Frequency Start\", \"type\": \"number\"}, \"frequency_end\": {\"default\": 0.1, \"description\": \"Last excitation frequency [Hz]\", \"maximum\": 10000000.0, \"minimum\": 1e-06, \"title\": \"Frequency End\", \"type\": \"number\"}, \"points_per_decade\": {\"default\": 10, \"description\": \"Number of frequency points per decade\", \"maximum\": 1000, \"minimum\": 1, \"title\": \"Points Per Decade\", \"type\": \"integer\"}, \"ac_amplitude\": {\"default\": 0.01, \"description\": \"RMS amplitude of the AC excitation [V]\", \"minimum\": 0, \"title\": \"Ac Amplitude\", \"type\": \"number\"}, \"dc_potential\": {\"default\": 0, \"description\": \"DC potential during the measurement [V]\", \"title\": \"Dc Potential\", \"type\": \"number\"}}, \"title\": \"ImpedanceSpectroscopy\", \"type\": \"object\"}, \"LSVItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"LSV\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/LinearSweepVoltammetry\"}}, \"required\": [\"technique\"], \"title\": \"LSVItem\", \"type\": \"object\"}, \"LinearSweepVoltammetry\": {\"additionalProperties\": false, \"description\": \"LSV: one linear sweep from initial to final potential\", \"properties\": {\"potential_reference\": {\"default\": \"reference_electrode\", \"description\": \"Reference for all potential settings and potential limits\", \"enum\": [\"reference_electrode\", \"open_circuit\"], \"title\": \"Potential Reference\", \"type\": \"string\"}, \"current_range\": {\"default\": 1.0, \"description\": \"Largest expected abs(current); the hardware current range is chosen to cover it [A]\", \"minimum\": 0, \"title\": \"Current Range\", \"type\": \"number\"}, \"current_autorange\": {\"default\": true, \"description\": \"Let the hardware switch current ranges automatically; current_range is then the start range\", \"title\": \"Current Autorange\", \"type\": \"boolean\"}, \"initial_potential\": {\"default\": 0, \"description\": \"Start potential of the sweep [V]\", \"title\": \"Initial Potential\", \"type\": \"number\"}, \"final_potential\": {\"default\": 0, \"description\": \"End potential of the sweep [V]\", \"title\": \"Final Potential\", \"type\": \"number\"}, \"scan_rate\": {\"default\": 0.01, \"description\": \"Sweep rate [V/s]\", \"maximum\": 1000.0, \"minimum\": 1e-06, \"title\": \"Scan Rate\", \"type\": \"number\"}, \"step_size\": {\"default\": 0.001, \"description\": \"Potential increment between two data points [V]\", \"maximum\": 1, \"minimum\": 1e-06, \"title\": \"Step Size\", \"type\": \"number\"}}, \"title\": \"LinearSweepVoltammetry\", \"type\": \"object\"}, \"OCVItem\": {\"additionalProperties\": false, \"properties\": {\"id\": {\"minLength\": 1, \"title\": \"Id\", \"type\": \"string\"}, \"technique\": {\"const\": \"OCV\", \"title\": \"Technique\", \"type\": \"string\"}, \"parameters\": {\"$ref\": \"#/$defs/OpenCircuitVoltage\"}}, \"required\": [\"technique\"], \"title\": \"OCVItem\", \"type\": \"object\"}, \"OpenCircuitVoltage\": {\"additionalProperties\": false, \"description\": \"OCV: record the resting potential of the cell; no current flows.\\n\\nStops after ``duration`` or, if enabled, once abs(dE/dt) stays below ``stability_threshold``.\", \"properties\": {\"sample_period\": {\"default\": 1.0, \"description\": \"Requested time between two samples [s]\", \"maximum\": 3600, \"minimum\": 0.0001, \"title\": \"Sample Period\", \"type\": \"number\"}, \"record_delta_potential\": {\"default\": 0, \"description\": \"Additionally record a sample whenever the potential changed by this much; 0 disables it. Hardware without this feature ignores it [V]\", \"minimum\": 0, \"title\": \"Record Delta Potential\", \"type\": \"number\"}, \"duration\": {\"default\": 60, \"description\": \"Total measurement time [s]\", \"maximum\": 1000000.0, \"minimum\": 0, \"title\": \"Duration\", \"type\": \"number\"}, \"stability_threshold\": {\"default\": 0, \"description\": \"Stop early once abs(dE/dt) stays below this value [V/s]\", \"minimum\": 0, \"title\": \"Stability Threshold\", \"type\": \"number\"}, \"stability_enable\": {\"default\": false, \"description\": \"Enable the stability stop criterion\", \"title\": \"Stability Enable\", \"type\": \"boolean\"}}, \"title\": \"OpenCircuitVoltage\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"CA\": \"#/$defs/CAItem\", \"CP\": \"#/$defs/CPItem\", \"CV\": \"#/$defs/CVItem\", \"EIS\": \"#/$defs/EISItem\", \"LSV\": \"#/$defs/LSVItem\", \"OCV\": \"#/$defs/OCVItem\"}, \"propertyName\": \"technique\"}, \"oneOf\": [{\"$ref\": \"#/$defs/OCVItem\"}, {\"$ref\": \"#/$defs/CAItem\"}, {\"$ref\": \"#/$defs/CPItem\"}, {\"$ref\": \"#/$defs/LSVItem\"}, {\"$ref\": \"#/$defs/CVItem\"}, {\"$ref\": \"#/$defs/EISItem\"}]}",
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "JSON Schema of a queue item as accepted by submit: one variant per technique of this instrument, selected by the technique member",
+     "readonly": true
+    },
+    "_move": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "ids": {
+         "maxlen": 1000,
+         "members": {
+          "type": "string"
+         },
+         "minlen": 1,
+         "type": "array"
+        },
+        "position": {
+         "max": 1000,
+         "min": 0,
+         "type": "int"
+        }
+       },
+       "optional": [],
+       "type": "struct"
+      },
+      "type": "command"
+     },
+     "description": "Move pending items to position (index after taking them out), keeping their given order"
+    },
+    "_prepare": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Load the queue onto the device without starting it; returns at once\n\nStatus shows PREPARING during the upload, then PREPARED (or ERROR). A\nrunning acquisition is stopped first."
+    },
+    "_queue": {
+     "datainfo": {
+      "type": "string"
+     },
+     "description": "Pending items as JSON array, the running or held item first; members: id, technique, parameters, state",
+     "readonly": true
+    },
+    "_queue_length": {
+     "datainfo": {
+      "max": 1000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of pending items including the running one",
+     "readonly": true
+    },
+    "_remove": {
+     "datainfo": {
+      "argument": {
+       "maxlen": 1000,
+       "members": {
+        "type": "string"
+       },
+       "minlen": 1,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Delete pending items by ID. In Frappy GUI, enter one ID per field."
+    },
+    "_submit": {
+     "datainfo": {
+      "argument": {
+       "members": {
+        "items": {
+         "type": "string"
+        },
+        "position": {
+         "max": 1000,
+         "min": -1,
+         "type": "int"
+        }
+       },
+       "optional": [
+        "position"
+       ],
+       "type": "struct"
+      },
+      "result": {
+       "maxlen": 1000,
+       "members": {
+        "type": "string"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Add a JSON item or array of items at position (-1 appends); return their ids"
+    },
+    "go": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Start the pending items, loading them first if not prepared, or resume a held queue. No-op while busy"
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "HELD": 151,
+         "IDLE": 100,
+         "PREPARED": 150,
+         "PREPARING": 340,
+         "STOP_FAILED": 402,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "stop": {
+     "datainfo": {
+      "type": "command"
+     },
+     "description": "Halt the running item, keep its data and unload the device; pending items stay queued\n\nIf the device does not confirm the stop, status shows STOP_FAILED and go\nis refused; call stop again. Refused while the device is being loaded."
+    }
+   },
+   "acquisition_channels": {
+    "current": "queue_current",
+    "cycle": "queue_cycle",
+    "potential": "queue_potential",
+    "sequence": "queue_sequence",
+    "t": "queue_t",
+    "temperature": "queue_temperature"
+   },
+   "description": "Editable technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.sim.queue.SimQueue",
+   "interface_classes": [
+    "AcquisitionController"
+   ]
+  },
+  "queue_current": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L162"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "type": "double",
+        "unit": "A"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return all buffered currents [A], oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "_update_interval": {
+     "datainfo": {
+      "max": 3600.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "Acquisition time per value update; value is the mean of the samples recorded in each interval. 0 publishes every sample",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "type": "double",
+      "unit": "A"
+     },
+     "description": "Mean current of the latest update_interval",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel current of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.CurrentChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  },
+  "queue_cycle": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L173"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "max": 16777216,
+        "min": 0,
+        "type": "int"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return the cycle index of all buffered samples, oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 16777216,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Cycle index of the latest sample",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel cycle of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.CycleChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  },
+  "queue_potential": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L151"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "type": "double",
+        "unit": "V"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return all buffered potentials [V], oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "_update_interval": {
+     "datainfo": {
+      "max": 3600.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "Acquisition time per value update; value is the mean of the samples recorded in each interval. 0 publishes every sample",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "type": "double",
+      "unit": "V"
+     },
+     "description": "Mean potential of the latest update_interval",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel potential of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.PotentialChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  },
+  "queue_sequence": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L184"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "max": 16777216,
+        "min": 0,
+        "type": "int"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return the run number of all buffered samples, oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "max": 16777216,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Run number of the latest sample",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel sequence of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.SequenceChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  },
+  "queue_t": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L139"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "min": 0.0,
+        "type": "double",
+        "unit": "s"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return all buffered sample times [s], oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "Acquisition time of the latest sample",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel t of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.TimeChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  },
+  "queue_temperature": {
+   "_implementation_url": {
+    "state": "dirty",
+    "url": "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/blob/fc2ad678e212a4b3a87f0cf9728fdd52f242b91f/src/nodebook/modules/potentiostat/base/channels.py#L210"
+   },
+   "accessibles": {
+    "_get_data": {
+     "datainfo": {
+      "result": {
+       "maxlen": 1000000,
+       "members": {
+        "type": "double",
+        "unit": "°C"
+       },
+       "minlen": 0,
+       "type": "array"
+      },
+      "type": "command"
+     },
+     "description": "Return all buffered temperatures [degC], oldest first"
+    },
+    "_n_points": {
+     "datainfo": {
+      "max": 1000000,
+      "min": 0,
+      "type": "int"
+     },
+     "description": "Number of samples currently buffered",
+     "group": "progress",
+     "readonly": true
+    },
+    "_update_interval": {
+     "datainfo": {
+      "max": 3600.0,
+      "min": 0.0,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "Acquisition time per value update; value is the mean of the samples recorded in each interval. 0 publishes every sample",
+     "readonly": false
+    },
+    "pollinterval": {
+     "datainfo": {
+      "max": 120.0,
+      "min": 0.1,
+      "type": "double",
+      "unit": "s"
+     },
+     "description": "default poll interval",
+     "readonly": false
+    },
+    "status": {
+     "datainfo": {
+      "members": [
+       {
+        "members": {
+         "BUSY": 300,
+         "ERROR": 400,
+         "IDLE": 100,
+         "WARN": 200
+        },
+        "type": "enum"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "type": "tuple"
+     },
+     "description": "current status of the module",
+     "readonly": true
+    },
+    "value": {
+     "datainfo": {
+      "type": "double",
+      "unit": "°C"
+     },
+     "description": "Mean cell temperature of the latest update_interval",
+     "readonly": true
+    }
+   },
+   "description": "Acquisition channel temperature of the technique queue",
+   "features": [],
+   "implementation": "nodebook.modules.potentiostat.base.channels.TemperatureChannel",
+   "interface_classes": [
+    "AcquisitionChannel",
+    "Readable"
+   ]
+  }
+ },
+ "schemata": [
+  "https://raw.githubusercontent.com/SampleEnvironment/SECoP/refs/heads/master/schema/version-2.0.yaml",
+  "https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/raw/main/schema/nodebook.yaml"
+ ],
+ "systems": {
+  "potentiostat_channel": {
+   "description": "simulated potentiostat channel",
+   "modules": {
+    "current": "queue_current",
+    "current_monitor": "galvanostat",
+    "cycle": "queue_cycle",
+    "potential": "queue_potential",
+    "potential_monitor": "potentiostat",
+    "queue": "queue",
+    "sequence": "queue_sequence",
+    "t": "queue_t",
+    "temperature": "queue_temperature"
+   },
+   "system": "PotentiostatChannel"
+  }
+ }
+}

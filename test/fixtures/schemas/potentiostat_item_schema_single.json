@@ -1,0 +1,114 @@
+{
+ "$defs": {
+  "CyclicVoltammetry": {
+   "additionalProperties": false,
+   "description": "CV: sweep between the vertex potentials ``cycles`` times, then to ``final_potential``.\n\nPositive direction: initial -> upper -> lower -> initial; negative: initial -> lower -> upper -> initial.",
+   "properties": {
+    "cycles": {
+     "default": 1,
+     "description": "Number of times the sequence is executed",
+     "maximum": 100000,
+     "minimum": 1,
+     "title": "Cycles",
+     "type": "integer"
+    },
+    "potential_reference": {
+     "default": "reference_electrode",
+     "description": "Reference for all potential settings and potential limits",
+     "enum": [
+      "reference_electrode",
+      "open_circuit"
+     ],
+     "title": "Potential Reference",
+     "type": "string"
+    },
+    "current_range": {
+     "default": 1.0,
+     "description": "Largest expected abs(current); the hardware current range is chosen to cover it [A]",
+     "minimum": 0,
+     "title": "Current Range",
+     "type": "number"
+    },
+    "current_autorange": {
+     "default": true,
+     "description": "Let the hardware switch current ranges automatically; current_range is then the start range",
+     "title": "Current Autorange",
+     "type": "boolean"
+    },
+    "initial_potential": {
+     "default": 0,
+     "description": "Start potential of the sweep [V]",
+     "title": "Initial Potential",
+     "type": "number"
+    },
+    "final_potential": {
+     "default": 0,
+     "description": "End potential of the sweep [V]",
+     "title": "Final Potential",
+     "type": "number"
+    },
+    "scan_rate": {
+     "default": 0.01,
+     "description": "Sweep rate [V/s]",
+     "maximum": 1000.0,
+     "minimum": 1e-06,
+     "title": "Scan Rate",
+     "type": "number"
+    },
+    "step_size": {
+     "default": 0.001,
+     "description": "Potential increment between two data points [V]",
+     "maximum": 1,
+     "minimum": 1e-06,
+     "title": "Step Size",
+     "type": "number"
+    },
+    "upper_vertex_potential": {
+     "default": 0,
+     "description": "Upper (more positive) reversal potential [V]",
+     "title": "Upper Vertex Potential",
+     "type": "number"
+    },
+    "lower_vertex_potential": {
+     "default": 0,
+     "description": "Lower (more negative) reversal potential [V]",
+     "title": "Lower Vertex Potential",
+     "type": "number"
+    },
+    "initial_scan_direction": {
+     "default": "positive",
+     "description": "positive goes to the upper vertex first, negative to the lower vertex first",
+     "enum": [
+      "positive",
+      "negative"
+     ],
+     "title": "Initial Scan Direction",
+     "type": "string"
+    }
+   },
+   "title": "CyclicVoltammetry",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "minLength": 1,
+   "title": "Id",
+   "type": "string"
+  },
+  "technique": {
+   "const": "CV",
+   "title": "Technique",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/CyclicVoltammetry"
+  }
+ },
+ "required": [
+  "technique"
+ ],
+ "title": "CVItem",
+ "type": "object"
+}

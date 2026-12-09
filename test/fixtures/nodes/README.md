@@ -9,6 +9,7 @@ resolves them.
 | Files | Repository | Commit |
 |---|---|---|
 | `nodebook_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/nodebook> | `394518b` (2026-12-01) |
+| `nodebook_potentiostat.json` (the simulated potentiostat, `sim_potentiostat_cfg.py`) | the same | `2e27051` (2026-12-08), read from its running sim node |
 | `rockit_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it> | `ee441f3` (2026-12-01) |
 | `rockit_abstraction_layer_ftir_dilution.json` (with the MFC group of the FTIR dilution and the sample changer), `rockit_hardware_sample_changer.json` (with the sample changer) | the same | `6c48a9c` (2026-12-07), read from its running sim nodes |
 
