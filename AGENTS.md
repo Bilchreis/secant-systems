@@ -27,6 +27,15 @@ service itself reads nothing but `lib/`. So code in `lib/` may use only other
 - Styling: only classes secant-service already uses, inline styles, theme CSS
   variables and `sv-shape`. Tailwind does not scan this repository.
 - Don't declare long arrays (spectra) in a view; show them with `sv_plot`.
+- A view that needs state of its own (a form, an item open for editing)
+  renders a LiveView component from `lib/` and runs commands from it with
+  `SecantServiceWeb.SystemView.run_command/4`; a script comes as a runtime
+  colocated hook in that component, and the view should work without it
+  where it can. See "Views with state" in secant-service's
+  `guides/system-views.md`, and `HZB.Systems.PotentiostatChannel.QueueEditor`
+  for an example. In `update/2` assign from `sys` only what the template
+  shows, each piece by itself, and test the update size
+  (`test/update_size_test.exs`).
 - Every view gets a test with `SecantSystems.ViewCase` (`render_view/4`,
   `match_view/3`), covering live and historical rendering and absent optional
   roles.

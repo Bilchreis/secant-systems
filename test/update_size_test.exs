@@ -55,6 +55,31 @@ defmodule HZB.Systems.UpdateSizeTest do
     end
   end
 
+  test "potentiostat channel: a reading re-sends nothing of the queue editor" do
+    alias HZB.Systems.PotentiostatChannel
+    alias SecantSystems.Samples.Potentiostat
+
+    queue = Potentiostat.queue([{"a", "CV", "running"}, {"b", "CA", "queued"}])
+
+    for schema <- [Potentiostat.schema(), "{}"] do
+      old =
+        view_context(PotentiostatChannel, 0, Potentiostat.modules(),
+          values: %{{"queue", "_item_schema"} => schema, {"queue", "_queue"} => queue}
+        )
+
+      %SystemView{body: body} = PotentiostatChannel.view(0)
+
+      info =
+        SecantServiceWeb.SystemView.Widgets.parameter(old, "potential_monitor", "value").datainfo
+
+      new = %{old | values: Map.put(old.values, {"potential_monitor", "value"}, number(info))}
+
+      {first, update} = render_twice(body, old, new)
+      assert first > 2_000
+      assert update < 300, "#{update} B re-sent (first render #{first} B)"
+    end
+  end
+
   # the bytes one value change may re-send. A loop that reads `@sys` re-sends
   # its loop-variable parts on every update (a few bytes per row; the ROCK-IT
   # drawing's MFC boxes, their places and titles); a panel re-sent whole

@@ -5,10 +5,21 @@ defmodule HZB.Systems.PotentiostatChannel do
   channels `t`, `potential`, `current`, `cycle`, `sequence` and optionally
   `frequency`; two monitors show the present potential and current.
 
-  Draft from the schema only: no node declares this system yet (the
-  potentiostat-refactor branch of nodebook has the modules). Items are
-  submitted to the queue as JSON through `_submit`; the queue itself
-  (`_queue`, a JSON string) is shown as text.
+  The queue's items (`_queue`) are shown as a list that can be reordered
+  (dragged, or moved with buttons), edited (click an item) and pruned, and a
+  new item is entered in a form generated from the queue's `_item_schema`.
+  The finished runs (`_history`) are listed below, and one dragged into the
+  queue runs again. All of it is in `HZB.Systems.PotentiostatChannel.QueueEditor`. A node
+  without `_item_schema` takes the item as JSON in the `_submit` field.
+
+  The voltammogram plots the recorded current against the recorded
+  potential, a line per cycle, for the running item: it starts afresh when
+  `_current_item` changes and keeps the last run while the queue is idle.
+  The running item of a technique with cycles shows which cycle runs, on
+  its row and in the voltammogram's heading
+  (`HZB.Systems.PotentiostatChannel.Cycle`).
+  nodebook's simulated potentiostat declares the system
+  (`test/fixtures/nodes/nodebook_potentiostat.json`).
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
@@ -17,9 +28,13 @@ defmodule HZB.Systems.PotentiostatChannel do
 
   import SecantServiceWeb.SystemView.Widgets
 
+  alias SecantServiceWeb.SystemView.Widgets
+
   import HZB.Systems.View,
     only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
+  alias HZB.Systems.PotentiostatChannel.Cycle
+  alias HZB.Systems.PotentiostatChannel.QueueEditor
   alias HZB.Systems.View
 
   @queue_info [
@@ -53,10 +68,16 @@ defmodule HZB.Systems.PotentiostatChannel do
       },
       optional:
         Map.merge(
-          %{"queue" => ["_queue" | Enum.map(@queue_info, &elem(&1, 0))]},
+          %{
+            "queue" => [
+              "_queue",
+              "_history",
+              "_item_schema" | Enum.map(@queue_info, &elem(&1, 0))
+            ]
+          },
           Map.new(@channels, fn {role, _} -> {role, ~w(value)} end)
         ),
-      commands: %{"queue" => ~w(go hold stop _clear _submit _remove)}
+      commands: %{"queue" => ~w(go hold stop _clear _submit _remove _move _edit)}
     })
   end
 
@@ -71,11 +92,15 @@ defmodule HZB.Systems.PotentiostatChannel do
     role = &View.role(assigns.at, &1)
 
     assigns =
-      View.derive(assigns, fn _assigns ->
+      View.derive(assigns, fn a ->
         %{
           queue: role.("queue"),
+          editor_id: Widgets.dom_id(a.sys, [:queue_editor, role.("queue")]),
+          cycle_id: Widgets.dom_id(a.sys, [:cycle, role.("queue")]),
           potential: role.("potential_monitor"),
           current: role.("current_monitor"),
+          xy: Map.new(~w(potential current cycle), &{&1, role.(&1)}),
+          sequence: role.("sequence"),
           queue_info: @queue_info,
           channels: for({name, label} <- @channels, do: {role.(name), label})
         }
@@ -97,23 +122,16 @@ defmodule HZB.Systems.PotentiostatChannel do
         <.field :for={{param, label} <- @queue_info} :if={reads?(@sys, @queue, param)} label={label}>
           <.sv_value sys={@sys} role={@queue} param={param} />
         </.field>
-        <details
-          :if={reads?(@sys, @queue, "_queue")}
-          phx-mounted={JS.ignore_attributes(["open"])}
-          class="text-sm"
-        >
-          <summary class="opacity-70">Pending items (JSON)</summary>
-          <pre class="font-mono text-xs whitespace-pre-wrap"><.sv_value sys={@sys} role={@queue} param="_queue" /></pre>
-        </details>
-        <.sv_command
-          :if={runs?(@sys, @queue, "_submit")}
+        <.live_component
+          module={QueueEditor}
+          id={@editor_id}
           sys={@sys}
           role={@queue}
-          command="_submit"
-          label="Submit"
+          cycle={@xy["cycle"]}
+          sequence={@sequence}
         />
         <.sv_command
-          :if={runs?(@sys, @queue, "_remove")}
+          :if={not reads?(@sys, @queue, "_queue") and runs?(@sys, @queue, "_remove")}
           sys={@sys}
           role={@queue}
           command="_remove"
@@ -125,6 +143,29 @@ defmodule HZB.Systems.PotentiostatChannel do
           role={@queue}
           command="_clear"
           label="Clear"
+        />
+      </.section>
+      <.section
+        :if={present?(@sys, @xy["potential"]) and present?(@sys, @xy["current"])}
+        title="Voltammogram"
+      >
+        <:actions>
+          <.live_component
+            module={Cycle}
+            id={@cycle_id}
+            sys={@sys}
+            queue={@queue}
+            cycle={@xy["cycle"]}
+            sequence={@sequence}
+          />
+        </:actions>
+        <.sv_xy_plot
+          sys={@sys}
+          x={@xy["potential"]}
+          y={@xy["current"]}
+          series={@xy["cycle"]}
+          segment={{@queue, "_current_item"}}
+          height={320}
         />
       </.section>
       <.section title="Cell">
