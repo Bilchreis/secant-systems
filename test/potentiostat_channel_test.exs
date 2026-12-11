@@ -32,8 +32,28 @@ defmodule HZB.Systems.PotentiostatChannelTest do
         html = render(values: values, mode: mode)
         assert html =~ "CV"
         assert html =~ "0.4500 V"
-        assert html =~ "Pending items"
+        assert html =~ "Pending"
       end
+    end
+
+    test "the queue's state is one line of small type, only of what the node has" do
+      html = render(values: %{{"queue", "_queue_length"} => 2})
+      line = "section > div > p.text-xs"
+      assert text(html, line) =~ ~r/Pending\s+2/
+      assert count(html, line <> " > span") == 4
+
+      html = render(modules: [without: ~w(_current_item _current_technique)])
+      assert count(html, line <> " > span") == 2
+
+      without = ~w(_queue_length _current_item _current_technique _current_sequence)
+      assert count(render(modules: [without: without]), line) == 0
+    end
+
+    test "the cell is under the voltammogram, beside the queue" do
+      html = render()
+      assert count(html, "div.grid > *") == 2
+      assert text(html, "div.grid > div > section:nth-child(1) h3") =~ "Voltammogram"
+      assert text(html, "div.grid > div > section:nth-child(2) h3") =~ "Cell"
     end
 
     test "shows only the commands the node has" do
@@ -129,6 +149,34 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       end
     end
 
+    test "queued items are numbered from 1, and the title says how many wait" do
+      html = render(values: %{{"queue", "_queue"} => @queue})
+      place = "ol[id$=-items] > li span[title^=place]"
+      assert html |> text(place) |> String.split() == ~w(1 2)
+      assert count(html, "ol[id$=-items] > li:nth-child(1) span[title^=place]") == 0
+      assert text(html, "[id$=-queue] h4") =~ "2 waiting"
+    end
+
+    test "the queue says what can be done with it" do
+      values = %{
+        {"queue", "_queue"} => @queue,
+        {"queue", "_item_schema"} => Potentiostat.schema()
+      }
+
+      hint = "[id$=-queue] h4 + p"
+
+      assert text(render(values: values), hint) =~ "Drag an item"
+      assert text(render(values: values), hint) =~ "change its parameters"
+
+      for opts <- [[mode: :historical], [writable?: false]] do
+        html = render([values: values] ++ opts)
+        refute text(html, hint) =~ "Drag"
+        assert text(html, hint) =~ "see its parameters"
+      end
+
+      assert count(render(values: %{{"queue", "_queue"} => "[]"}), hint) == 0
+    end
+
     test "a row names the parameters that differ from the technique's defaults" do
       schema = %{{"queue", "_item_schema"} => Potentiostat.schema()}
       html = render(values: Map.put(schema, {"queue", "_queue"}, @queue))
@@ -144,7 +192,10 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       html = render(values: %{{"queue", "_queue"} => queue})
 
       assert text(html, "ol[id$=-items] > li:nth-child(1)") =~ "+2 more"
-      assert [title] = attribute(html, "ol[id$=-items] > li:nth-child(1) span[title]", "title")
+
+      assert [title] =
+               attribute(html, "ol[id$=-items] > li:nth-child(1) span.truncate[title]", "title")
+
       assert title =~ "p6=6"
       refute text(html, "ol[id$=-items] > li:nth-child(2)") =~ "defaults"
     end
@@ -233,7 +284,15 @@ defmodule HZB.Systems.PotentiostatChannelTest do
     test "with the list there is no _remove field" do
       html = render(values: %{{"queue", "_queue"} => @queue})
       assert count(html, "input[name=command][value=_remove]") == 0
-      assert count(html, "input[name=command][value=_clear]") == 1
+      assert count(html, "[id$=-queue] input[name=command][value=_clear]") == 1
+    end
+
+    test "a recorded session has no field to clear or remove" do
+      for modules <- [[], [without: ["_queue"]]] do
+        html = render(modules: modules, mode: :historical)
+        assert count(html, "input[name=command][value=_clear]") == 0
+        assert count(html, "input[name=command][value=_remove]") == 0
+      end
     end
   end
 
@@ -384,9 +443,11 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       assert count(html, "[id$=-lists] p[id$=-items][data-queue]") == 1
     end
 
-    test "the form has a Submit button" do
+    test "the form has a button that adds the item, and folds away" do
       html = controls(values: %{{"queue", "_item_schema"} => Potentiostat.schema()})
-      assert count(html, "form[id$=-form][phx-submit=submit] button[type=submit]") == 1
+      form = "details[id$=-new][open] > form[id$=-form][phx-submit=submit]"
+      assert text(html, form <> " button[type=submit]") =~ "Add to queue"
+      assert text(html, "details[id$=-new] > summary") =~ "Add an item"
     end
   end
 
@@ -425,6 +486,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       assert attribute(html, "[id$=-history] li", "draggable") == ~w(true true true)
       assert count(html, "[id$=-history] button[phx-click=again]") == 3
       assert count(html, "[id$=-lists][phx-hook] [id$=-history]") == 1
+      assert text(html, "[id$=-history] h4 + p") =~ "run it again"
     end
 
     test "only show in a recorded session, while disconnected or without _submit" do
@@ -432,6 +494,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
         html = runs(opts)
         assert attribute(html, "[id$=-history] li", "draggable") == ~w(false false false)
         assert count(html, "[id$=-history] button") == 0
+        assert count(html, "[id$=-history] h4 + p") == 0
       end
     end
 

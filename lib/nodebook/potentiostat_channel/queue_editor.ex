@@ -5,6 +5,12 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   of which can be queued again, and a form for a new item generated from
   `_item_schema` (`HZB.Systems.PotentiostatChannel.ItemSchema`).
 
+  It is laid out as titled panels set into the section, each saying what
+  can be done in it: the queue (its items numbered in the order they run,
+  the running one marked, with the queue's `_clear`), the finished runs, and
+  the form for a new item, which folds away. An item opened for editing
+  shows its form in the queue's panel, under the list.
+
   A LiveView component, because it has state a view body cannot hold: the
   chosen technique, what the user typed, and the item open for editing. It
   is given `sys` and the queue's role path as `role`, and runs the queue's
@@ -33,6 +39,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   alias HZB.Systems.PotentiostatChannel.Cycle
   alias HZB.Systems.PotentiostatChannel.ItemSchema
+  alias Phoenix.LiveView.JS
   alias SecantServiceWeb.SystemView
   alias SecantServiceWeb.SystemView.Widgets
 
@@ -41,10 +48,15 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   @commands ~w(_submit _move _edit _remove)
 
+  # commands shown as the page's own command field, not run from here
+  @fields ~w(_clear)
+
   @impl true
   def update(%{sys: sys, role: role, id: id} = assigns, socket) do
     live? = sys.mode == :live
-    present = for command <- @commands, Widgets.command(sys, role, command), do: command
+
+    present =
+      for command <- @commands ++ @fields, Widgets.command(sys, role, command), do: command
 
     {:ok,
      socket
@@ -442,30 +454,81 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex flex-col gap-2">
-      <div id={@id <> "-lists"} class="flex flex-col gap-2" phx-hook=".Queue">
-        <.queue_list
-          :if={@queue != :absent}
-          id={@id}
-          myself={@myself}
-          queue={@queue}
-          techniques={@techniques}
-          open_id={@editing && @editing.id}
-          can_move?={@can_act? and "_move" in @commands}
-          can_remove?={@can_act? and "_remove" in @commands}
-          moving?={match?({:pending, _}, @runs["_move"])}
-          removing?={match?({:pending, _}, @runs["_remove"])}
-          cycle={@cycle}
-        />
-        <.history_list
+    <div id={@id} class="flex flex-col gap-3">
+      <div id={@id <> "-lists"} class="flex flex-col gap-3" phx-hook=".Queue">
+        <.panel
+          :if={@queue != :absent or (@live? and ("_clear" in @commands or "_remove" in @commands))}
+          id={@id <> "-queue"}
+          title="Queue"
+          note={waiting(@queue)}
+          hint={
+            queue_hint(
+              @queue,
+              @can_act? and "_move" in @commands,
+              @can_act? and "_edit" in @commands and @techniques != nil
+            )
+          }
+        >
+          <:actions>
+            <.sv_command
+              :if={"_clear" in @commands and @live?}
+              sys={@sys}
+              role={@role}
+              command="_clear"
+              label="Clear queue"
+            />
+          </:actions>
+          <.queue_list
+            :if={@queue != :absent}
+            id={@id}
+            myself={@myself}
+            queue={@queue}
+            techniques={@techniques}
+            open_id={@editing && @editing.id}
+            can_move?={@can_act? and "_move" in @commands}
+            can_remove?={@can_act? and "_remove" in @commands}
+            moving?={match?({:pending, _}, @runs["_move"])}
+            removing?={match?({:pending, _}, @runs["_remove"])}
+            cycle={@cycle}
+          />
+          <.sv_command
+            :if={@queue == :absent and "_remove" in @commands and @live?}
+            sys={@sys}
+            role={@role}
+            command="_remove"
+            label="Remove"
+          />
+          <.feedback id={@id <> "-list-feedback"} runs={[@runs["_move"], @runs["_remove"]]} />
+          <p :if={@notice} id={@id <> "-notice"} class="text-sm opacity-70">{@notice}</p>
+          <.edit_form
+            :if={@editing}
+            id={@id <> "-edit"}
+            myself={@myself}
+            editing={@editing}
+            item={find_item(@queue, @editing.id)}
+            can_save?={@can_act? and "_edit" in @commands and @editing.technique != nil}
+          />
+        </.panel>
+        <.panel
           :if={@history != []}
-          id={@id}
-          myself={@myself}
-          history={@history}
-          techniques={@techniques}
-          can_submit?={@can_act? and "_submit" in @commands and @queue != :absent}
-          submitting?={match?({:pending, _}, @runs["_submit"])}
-        />
+          id={@id <> "-history"}
+          title="Finished runs"
+          note="newest first"
+          hint={
+            if(@can_act? and "_submit" in @commands and @queue != :absent,
+              do: "Drag a run into the queue, or press ↺, to run it again with the same parameters."
+            )
+          }
+        >
+          <.history_list
+            id={@id}
+            myself={@myself}
+            history={@history}
+            techniques={@techniques}
+            can_submit?={@can_act? and "_submit" in @commands and @queue != :absent}
+            submitting?={match?({:pending, _}, @runs["_submit"])}
+          />
+        </.panel>
       </div>
       <.feedback
         id={@id <> "-again-feedback"}
@@ -585,69 +648,134 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           }
         }
       </script>
-      <.feedback id={@id <> "-list-feedback"} runs={[@runs["_move"], @runs["_remove"]]} />
-      <p :if={@notice} id={@id <> "-notice"} class="text-sm opacity-70">{@notice}</p>
-      <.edit_form
-        :if={@editing}
-        id={@id <> "-edit"}
-        myself={@myself}
-        editing={@editing}
-        item={find_item(@queue, @editing.id)}
-        can_save?={@can_act? and "_edit" in @commands and @editing.technique != nil}
-      />
-      <form
+      <details
         :if={(@editing == nil and @techniques) && "_submit" in @commands && @can_act?}
-        id={@id <> "-form"}
-        phx-change="change"
-        phx-submit="submit"
-        phx-target={@myself}
-        class="flex flex-col gap-2"
+        id={@id <> "-new"}
+        open
+        phx-mounted={JS.ignore_attributes(["open"])}
+        class="rounded-box bg-base-200 p-2 min-w-0"
+        style={inset()}
       >
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <label for={@id <> "-technique"} class="font-semibold">New item</label>
-          <select id={@id <> "-technique"} name="technique" class="select select-sm">
-            <option
-              :for={technique <- @techniques}
-              value={technique.name}
-              selected={technique.name == @technique.name}
+        <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide">
+          Add an item
+        </summary>
+        <form
+          id={@id <> "-form"}
+          phx-change="change"
+          phx-submit="submit"
+          phx-target={@myself}
+          class="flex flex-col gap-2 mt-1"
+        >
+          <p class="text-xs opacity-60">
+            Choose a technique and set its parameters; the item goes to the end of the queue.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <label for={@id <> "-technique"} class="font-semibold">Technique</label>
+            <select
+              id={@id <> "-technique"}
+              name="technique"
+              class="select select-sm"
+              style="width: 12rem;"
             >
-              {technique.name}
-            </option>
-          </select>
-        </div>
-        <p :if={@technique.description} class="text-xs opacity-70 whitespace-pre-line">
-          {@technique.description}
-        </p>
-        <.parameter
-          :for={field <- @technique.fields}
-          id={field_id(@id <> "-p", field)}
-          field={field}
-          value={Map.get(@entries, field.name, "")}
-          error={@errors[field.name]}
-        />
-        <div class="flex items-center justify-end gap-2">
-          <.feedback
-            id={@id <> "-submit-feedback"}
-            runs={[@submit_from == :form && @runs["_submit"]]}
-            invalid={@submit_from == :form && @drafts["_submit"] && @drafts["_submit"].error}
-          />
-          <button
-            type="submit"
-            id={@id <> "-submit"}
-            class="btn btn-sm btn-primary"
-            disabled={match?({:pending, _}, @runs["_submit"])}
-          >
-            Submit
-          </button>
-        </div>
-      </form>
-      <.sv_command
+              <option
+                :for={technique <- @techniques}
+                value={technique.name}
+                selected={technique.name == @technique.name}
+              >
+                {technique.name}
+              </option>
+            </select>
+          </div>
+          <p :if={@technique.description} class="text-xs opacity-70 whitespace-pre-line">
+            {@technique.description}
+          </p>
+          <div class="flex flex-col gap-2 border-t border-line pt-2">
+            <.parameter
+              :for={field <- @technique.fields}
+              id={field_id(@id <> "-p", field)}
+              field={field}
+              value={Map.get(@entries, field.name, "")}
+              error={@errors[field.name]}
+            />
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <.feedback
+              id={@id <> "-submit-feedback"}
+              runs={[@submit_from == :form && @runs["_submit"]]}
+              invalid={@submit_from == :form && @drafts["_submit"] && @drafts["_submit"].error}
+            />
+            <button
+              type="submit"
+              id={@id <> "-submit"}
+              class="btn btn-sm btn-primary"
+              disabled={match?({:pending, _}, @runs["_submit"])}
+            >
+              Add to queue
+            </button>
+          </div>
+        </form>
+      </details>
+      <.panel
         :if={@techniques == nil and "_submit" in @commands and @live?}
-        sys={@sys}
-        role={@role}
-        command="_submit"
-        label="Submit"
-      />
+        title="Add an item"
+        hint="This node does not describe its items: enter one as JSON."
+      >
+        <.sv_command sys={@sys} role={@role} command="_submit" label="Submit" />
+      </.panel>
+    </div>
+    """
+  end
+
+  # how many items wait, beside the queue's title
+  defp waiting({:items, items}) do
+    case Enum.count(items, &(&1.state == "queued")) do
+      0 -> nil
+      n -> "#{n} waiting"
+    end
+  end
+
+  defp waiting(_queue), do: nil
+
+  defp queue_hint({:items, [_ | _]}, can_move?, editable?) do
+    click =
+      if editable?,
+        do: "click an item to change its parameters.",
+        else: "click an item to see its parameters."
+
+    if can_move?,
+      do: "Runs from the top. Drag an item to another place, " <> click,
+      else: "Runs from the top; " <> click
+  end
+
+  defp queue_hint(_queue, _can_move?, _editable?), do: nil
+
+  # a panel reads as set into the section, its rows as lying on it
+  defp inset, do: "box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.14);"
+
+  attr :id, :string, default: nil
+  attr :title, :string, required: true
+  attr :note, :string, default: nil, doc: "beside the title"
+  attr :hint, :string, default: nil, doc: "what can be done here"
+  slot :actions
+  slot :inner_block, required: true
+
+  # a titled part of the editor
+  defp panel(assigns) do
+    ~H"""
+    <div id={@id} class="rounded-box bg-base-200 p-2 flex flex-col gap-2 min-w-0" style={inset()}>
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h4 class="text-xs font-semibold uppercase tracking-wide">
+            {@title}
+            <span :if={@note} class="font-normal opacity-60" style="text-transform: none;">
+              · {@note}
+            </span>
+          </h4>
+          <p :if={@hint} class="text-xs opacity-60">{@hint}</p>
+        </div>
+        <div :if={@actions != []} class="shrink-0">{render_slot(@actions)}</div>
+      </div>
+      {render_slot(@inner_block)}
     </div>
     """
   end
@@ -690,9 +818,9 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       phx-change="edit_change"
       phx-submit="save"
       phx-target={@myself}
-      class="flex flex-col gap-2 rounded border p-2"
+      class="flex flex-col gap-2 rounded-field border border-primary bg-base-100 shadow-sm p-2"
     >
-      <.edit_title item={@item} />
+      <.edit_title item={@item} verb="Edit" />
       <.parameter
         :for={field <- @editing.technique.fields}
         id={field_id(@id <> "-p", field)}
@@ -734,8 +862,11 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp edit_form(assigns) do
     ~H"""
-    <div id={@id} class="flex flex-col gap-1 rounded border p-2 text-sm">
-      <.edit_title item={@item} />
+    <div
+      id={@id}
+      class="flex flex-col gap-1 rounded-field border border-primary bg-base-100 shadow-sm p-2 text-sm"
+    >
+      <.edit_title item={@item} verb="Parameters of" />
       <div :for={{name, value} <- @editing.parameters} class="flex flex-wrap justify-between gap-2">
         <span class="opacity-70">{name}</span>
         <span class="font-mono">{ItemSchema.show(value)}</span>
@@ -756,13 +887,23 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   end
 
   attr :item, :map, default: nil
+  attr :verb, :string, required: true
 
   defp edit_title(assigns) do
     ~H"""
-    <div :if={@item} class="flex items-center gap-2 text-sm">
-      <span class="font-semibold">{@item.technique}</span>
-      <span :if={@item.state != "queued"} class="badge badge-sm badge-warning">{@item.state}</span>
-      <span class="font-mono text-xs opacity-70 truncate">{@item.id}</span>
+    <div
+      :if={@item}
+      class="flex items-center gap-2 text-sm border-b border-line"
+      style="padding-bottom: 0.5rem;"
+    >
+      <span class="text-xs font-semibold uppercase tracking-wide opacity-70 shrink-0">{@verb}</span>
+      <span class="font-mono font-semibold">{@item.technique}</span>
+      <span :if={@item.state != "queued"} class="badge badge-sm badge-soft badge-warning">
+        {@item.state}
+      </span>
+      <span class="font-mono text-xs opacity-50 truncate" title={"item " <> @item.id}>
+        {@item.id}
+      </span>
     </div>
     """
   end
@@ -778,44 +919,43 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   # the queue or with its button (appended)
   defp history_list(assigns) do
     ~H"""
-    <div id={@id <> "-history"} class="flex flex-col gap-1">
-      <p class="text-xs font-semibold opacity-70">Finished runs</p>
-      <ol class="flex flex-col gap-1 max-h-48 overflow-y-auto">
-        <li
-          :for={run <- @history}
-          id={@id <> "-run-#{run.sequence}"}
-          data-run={run.sequence}
-          draggable={to_string(@can_submit? and not @submitting?)}
-          class="flex items-center gap-2 rounded border border-dashed px-2 py-1 text-sm min-w-0"
-          style={if(@can_submit?, do: "cursor: grab;")}
+    <ol class="flex flex-col gap-1 max-h-48 overflow-y-auto">
+      <li
+        :for={run <- @history}
+        id={@id <> "-run-#{run.sequence}"}
+        data-run={run.sequence}
+        draggable={to_string(@can_submit? and not @submitting?)}
+        class="flex items-center gap-2 rounded-field border border-line bg-base-100 px-2 py-1 text-sm min-w-0"
+        style={if(@can_submit?, do: "cursor: grab;")}
+      >
+        <span class="font-mono text-xs opacity-60 shrink-0" title={"run #{run.sequence}"}>
+          #{run.sequence}
+        </span>
+        <span class="font-mono font-semibold shrink-0">{run.technique}</span>
+        <span :if={run.state != "done"} class="badge badge-sm badge-soft badge-warning shrink-0">
+          {run.state}
+        </span>
+        <span
+          class="truncate text-xs opacity-70 min-w-0 flex-1"
+          title={summary(run, @techniques, :all)}
         >
-          <span class="font-mono text-xs opacity-70 shrink-0">#{run.sequence}</span>
-          <span class="font-mono font-semibold shrink-0">{run.technique}</span>
-          <span :if={run.state != "done"} class="badge badge-sm badge-warning shrink-0">
-            {run.state}
-          </span>
-          <span
-            class="truncate text-xs opacity-70 min-w-0 flex-1"
-            title={summary(run, @techniques, :all)}
-          >
-            {short_summary(run, @techniques)}
-          </span>
-          <button
-            :if={@can_submit?}
-            type="button"
-            id={@id <> "-run-#{run.sequence}-again"}
-            title="Queue again"
-            class="btn btn-xs btn-ghost shrink-0"
-            phx-click="again"
-            phx-value-run={run.sequence}
-            phx-target={@myself}
-            disabled={@submitting?}
-          >
-            ↺
-          </button>
-        </li>
-      </ol>
-    </div>
+          {short_summary(run, @techniques)}
+        </span>
+        <button
+          :if={@can_submit?}
+          type="button"
+          id={@id <> "-run-#{run.sequence}-again"}
+          title="Run again: add to the end of the queue"
+          class="btn btn-xs btn-ghost shrink-0"
+          phx-click="again"
+          phx-value-run={run.sequence}
+          phx-target={@myself}
+          disabled={@submitting?}
+        >
+          ↺
+        </button>
+      </li>
+    </ol>
     """
   end
 
@@ -832,16 +972,29 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp queue_list(%{queue: {:items, []}} = assigns) do
     ~H"""
-    <p id={@id <> "-items"} class="text-sm opacity-70" data-queue>The queue is empty.</p>
+    <p
+      id={@id <> "-items"}
+      class="rounded-field border border-dashed border-line px-2 py-2 text-center text-sm opacity-70"
+      data-queue
+    >
+      The queue is empty.
+    </p>
     """
   end
 
   defp queue_list(%{queue: {:items, items}} = assigns) do
     queued = for %{state: "queued", id: id} <- items, do: id
 
+    # a queued item with its place among those that wait
+    {rows, _next} =
+      Enum.map_reduce(items, 1, fn
+        %{state: "queued"} = item, place -> {{item, place}, place + 1}
+        item, place -> {{item, nil}, place}
+      end)
+
     assigns =
       assign(assigns,
-        items: items,
+        rows: rows,
         first: List.first(queued),
         last: List.last(queued)
       )
@@ -849,16 +1002,17 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     ~H"""
     <ol id={@id <> "-items"} class="flex flex-col gap-1" data-queue>
       <li
-        :for={item <- @items}
+        :for={{item, place} <- @rows}
         id={item_id(@id, item)}
         data-id={item.id}
         data-state={item.state}
+        data-open={item.id == @open_id}
         draggable={to_string(@can_move? and item.state == "queued" and not @moving?)}
         class={[
-          "flex items-center gap-2 rounded border px-2 py-1 text-sm min-w-0",
-          item.id == @open_id && "bg-base-200"
+          "flex items-center gap-2 rounded-field border bg-base-100 shadow-sm px-2 py-1 text-sm min-w-0",
+          if(item.id == @open_id, do: "border-primary", else: "border-line")
         ]}
-        style={if(@can_move? and item.state == "queued", do: "cursor: grab;")}
+        style={row_style(item, @can_move?)}
       >
         <div
           role="button"
@@ -869,10 +1023,27 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           phx-key="Enter"
           phx-value-id={item.id}
           phx-target={@myself}
+          title="Show this item's parameters"
           class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
         >
+          <span
+            :if={place}
+            class="font-mono text-xs opacity-60 shrink-0 text-right"
+            style="min-width: 2ch;"
+            title={"place #{place} in the queue"}
+          >
+            {place}
+          </span>
+          <span
+            :if={!place}
+            class="font-mono text-xs shrink-0 text-right"
+            style="min-width: 2ch; color: var(--color-st-busy);"
+            aria-hidden="true"
+          >
+            ▸
+          </span>
           <span class="font-mono font-semibold shrink-0">{item.technique}</span>
-          <span :if={item.state != "queued"} class="badge badge-sm badge-warning shrink-0">
+          <span :if={item.state != "queued"} class="badge badge-sm badge-soft badge-warning shrink-0">
             {item.state}
           </span>
           <Cycle.badge
@@ -916,7 +1087,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             :if={@can_remove?}
             type="button"
             id={item_id(@id, item) <> "-remove"}
-            title="Remove"
+            title="Remove from the queue"
             class="btn btn-xs btn-ghost join-item text-error"
             phx-click="remove"
             phx-value-id={item.id}
@@ -945,6 +1116,11 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     """
   end
 
+  # the item that runs (or is held) carries the colour of a busy status
+  defp row_style(%{state: "queued"}, true), do: "cursor: grab;"
+  defp row_style(%{state: "queued"}, false), do: nil
+  defp row_style(_running, _can_move?), do: "border-left: 3px solid var(--color-st-busy);"
+
   attr :id, :string, required: true
   attr :field, :map, required: true
   attr :value, :string, required: true
@@ -952,44 +1128,49 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp parameter(assigns) do
     ~H"""
-    <div class="flex flex-col text-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <label for={@id} class="opacity-70">{@field.title}</label>
-        <%= case @field.kind do %>
-          <% :boolean -> %>
-            <span>
-              <input type="hidden" name={"p[#{@field.name}]"} value="false" />
-              <input
-                type="checkbox"
-                id={@id}
-                name={"p[#{@field.name}]"}
-                value="true"
-                checked={@value == "true"}
-                class="checkbox checkbox-sm"
-              />
-            </span>
-          <% :enum -> %>
-            <select id={@id} name={"p[#{@field.name}]"} class="select select-sm">
-              <option :for={option <- @field.options} value={option} selected={option == @value}>
-                {option}
-              </option>
-            </select>
-          <% kind -> %>
+    <div class="flex items-center justify-between gap-3 text-sm">
+      <div class="min-w-0 flex-1">
+        <label for={@id}>{@field.title}</label>
+        <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
+        <p :if={@error} id={@id <> "-error"} class="text-xs text-error">{@error}</p>
+      </div>
+      <%= case @field.kind do %>
+        <% :boolean -> %>
+          <span class="shrink-0">
+            <input type="hidden" name={"p[#{@field.name}]"} value="false" />
             <input
-              type="text"
-              inputmode={if(kind in [:number, :integer], do: "decimal")}
+              type="checkbox"
               id={@id}
               name={"p[#{@field.name}]"}
-              value={@value}
-              autocomplete="off"
-              phx-debounce="300"
-              class={["input input-sm font-mono text-right", @error && "input-error"]}
-              style="width: 12rem;"
+              value="true"
+              checked={@value == "true"}
+              class="checkbox checkbox-sm"
             />
-        <% end %>
-      </div>
-      <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
-      <p :if={@error} id={@id <> "-error"} class="text-xs text-error">{@error}</p>
+          </span>
+        <% :enum -> %>
+          <select
+            id={@id}
+            name={"p[#{@field.name}]"}
+            class="select select-sm shrink-0"
+            style="width: 12rem;"
+          >
+            <option :for={option <- @field.options} value={option} selected={option == @value}>
+              {option}
+            </option>
+          </select>
+        <% kind -> %>
+          <input
+            type="text"
+            inputmode={if(kind in [:number, :integer], do: "decimal")}
+            id={@id}
+            name={"p[#{@field.name}]"}
+            value={@value}
+            autocomplete="off"
+            phx-debounce="300"
+            class={["input input-sm font-mono text-right shrink-0", @error && "input-error"]}
+            style="width: 12rem;"
+          />
+      <% end %>
     </div>
     """
   end
