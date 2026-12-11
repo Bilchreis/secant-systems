@@ -5,6 +5,11 @@ defmodule HZB.Systems.PotentiostatChannel do
   channels `t`, `potential`, `current`, `cycle`, `sequence` and optionally
   `frequency`; two monitors show the present potential and current.
 
+  The queue has one column and the voltammogram, with the cell under it, the
+  other. The queue's counters (`_queue_length` and the running item's id,
+  technique and run number) are a line of small type: the list shows the
+  same better.
+
   The queue's items (`_queue`) are shown as a list that can be reordered
   (dragged, or moved with buttons), edited (click an item) and pruned, and a
   new item is entered in a form generated from the queue's `_item_schema`.
@@ -37,11 +42,12 @@ defmodule HZB.Systems.PotentiostatChannel do
   alias HZB.Systems.PotentiostatChannel.QueueEditor
   alias HZB.Systems.View
 
+  # the queue's state in a line of small type: the list below shows it better
   @queue_info [
-    {"_queue_length", "Pending items"},
-    {"_current_item", "Running item"},
+    {"_queue_length", "Pending"},
+    {"_current_sequence", "Run"},
     {"_current_technique", "Technique"},
-    {"_current_sequence", "Run"}
+    {"_current_item", "Item"}
   ]
 
   @channels [
@@ -108,7 +114,7 @@ defmodule HZB.Systems.PotentiostatChannel do
 
     ~H"""
     <.grid>
-      <.section title={@title} subtitle="Queue">
+      <.section title={@title} subtitle="Technique queue">
         <:actions>
           <.status sys={@sys} role={@queue} />
           <.sv_command
@@ -119,9 +125,14 @@ defmodule HZB.Systems.PotentiostatChannel do
             command={command}
           />
         </:actions>
-        <.field :for={{param, label} <- @queue_info} :if={reads?(@sys, @queue, param)} label={label}>
-          <.sv_value sys={@sys} role={@queue} param={param} />
-        </.field>
+        <p
+          :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
+          class="flex flex-wrap gap-x-3 text-xs opacity-60"
+        >
+          <span :for={{param, label} <- @queue_info} :if={reads?(@sys, @queue, param)}>
+            {label} <.sv_value sys={@sys} role={@queue} param={param} />
+          </span>
+        </p>
         <.live_component
           module={QueueEditor}
           id={@editor_id}
@@ -130,60 +141,48 @@ defmodule HZB.Systems.PotentiostatChannel do
           cycle={@xy["cycle"]}
           sequence={@sequence}
         />
-        <.sv_command
-          :if={not reads?(@sys, @queue, "_queue") and runs?(@sys, @queue, "_remove")}
-          sys={@sys}
-          role={@queue}
-          command="_remove"
-          label="Remove"
-        />
-        <.sv_command
-          :if={runs?(@sys, @queue, "_clear")}
-          sys={@sys}
-          role={@queue}
-          command="_clear"
-          label="Clear"
-        />
       </.section>
-      <.section
-        :if={present?(@sys, @xy["potential"]) and present?(@sys, @xy["current"])}
-        title="Voltammogram"
-      >
-        <:actions>
-          <.live_component
-            module={Cycle}
-            id={@cycle_id}
+      <div class="flex flex-col gap-3 min-w-0">
+        <.section
+          :if={present?(@sys, @xy["potential"]) and present?(@sys, @xy["current"])}
+          title="Voltammogram"
+        >
+          <:actions>
+            <.live_component
+              module={Cycle}
+              id={@cycle_id}
+              sys={@sys}
+              queue={@queue}
+              cycle={@xy["cycle"]}
+              sequence={@sequence}
+            />
+          </:actions>
+          <.sv_xy_plot
             sys={@sys}
-            queue={@queue}
-            cycle={@xy["cycle"]}
-            sequence={@sequence}
+            x={@xy["potential"]}
+            y={@xy["current"]}
+            series={@xy["cycle"]}
+            segment={{@queue, "_current_item"}}
+            height={320}
           />
-        </:actions>
-        <.sv_xy_plot
-          sys={@sys}
-          x={@xy["potential"]}
-          y={@xy["current"]}
-          series={@xy["cycle"]}
-          segment={{@queue, "_current_item"}}
-          height={320}
-        />
-      </.section>
-      <.section title="Cell">
-        <.field label="Potential">
-          <.readout sys={@sys} role={@potential} param="value" digits={4} />
-        </.field>
-        <.field label="Current">
-          <.readout sys={@sys} role={@current} param="value" digits={4} />
-        </.field>
-        <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
-          <summary class="opacity-70">Last sample</summary>
-          <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
-            <.readout sys={@sys} role={role} param="value" digits={4} />
+        </.section>
+        <.section title="Cell">
+          <.field label="Potential">
+            <.readout sys={@sys} role={@potential} param="value" digits={4} />
           </.field>
-        </details>
-        <.sv_plot sys={@sys} role={@potential} height={200} />
-        <.sv_plot sys={@sys} role={@current} height={200} />
-      </.section>
+          <.field label="Current">
+            <.readout sys={@sys} role={@current} param="value" digits={4} />
+          </.field>
+          <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
+            <summary class="opacity-70">Last sample</summary>
+            <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
+              <.readout sys={@sys} role={role} param="value" digits={4} />
+            </.field>
+          </details>
+          <.sv_plot sys={@sys} role={@potential} height={200} />
+          <.sv_plot sys={@sys} role={@current} height={200} />
+        </.section>
+      </div>
     </.grid>
     """
   end

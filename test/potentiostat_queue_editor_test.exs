@@ -479,7 +479,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       assert count_of(doc, "form[id$=-edit][phx-submit=save]") == 1
       assert text_of(doc, "form[id$=-edit]") =~ "CA"
       assert count_of(doc, "form[id$=-edit] [id$=-cancel]") == 1
-      assert count_of(doc, "li.bg-base-200[data-id=b]") == 1
+      assert count_of(doc, "li[data-open][data-id=b]") == 1
+      assert count_of(doc, "li[data-open]") == 1
 
       assert doc
              |> LazyHTML.query(~s(form[id$=-edit] input[name="p[cycles]"]))
