@@ -93,6 +93,52 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchemaTest do
       assert {:ok, [%{name: "A", fields: [%{name: "n"}]}]} = ItemSchema.parse(schema)
     end
 
+    test "takes the unit a description ends with out of it" do
+      ca = technique("CA")
+      assert %{unit: "V", description: "Potential of step 1"} = field(ca, "step1_potential")
+      assert %{unit: "V/s", description: "Sweep rate"} = field(technique("CV"), "scan_rate")
+      assert %{unit: nil, description: "Number of times" <> _} = field(ca, "cycles")
+
+      {:ok, [technique]} =
+        ItemSchema.parse(
+          schema_of(%{
+            "a" => %{"type" => "number", "description" => "[mA]"},
+            "b" => %{"type" => "number", "description" => "One of [1, 2] or more"},
+            "c" => %{"type" => "number"}
+          })
+        )
+
+      assert %{unit: nil, description: "[mA]"} = field(technique, "a")
+      assert %{unit: nil, description: "One of [1, 2] or more"} = field(technique, "b")
+      assert %{unit: nil, description: nil} = field(technique, "c")
+    end
+
+    test "a field knows the switch that enables it, which comes before it" do
+      ca = technique("CA")
+      assert field(ca, "current_limit").enabled_by == "current_limit_enable"
+      assert field(ca, "current_limit_enable").enabled_by == nil
+      assert field(ca, "current_range").enabled_by == nil
+
+      assert ca.fields |> Enum.map(& &1.name) |> Enum.take(-2) ==
+               ~w(current_limit_enable current_limit)
+
+      cp = technique("CP")
+
+      assert cp.fields |> Enum.map(& &1.name) |> Enum.take(-3) ==
+               ~w(potential_limit_enable potential_limit_low potential_limit_high)
+
+      assert field(cp, "potential_limit_high").enabled_by == "potential_limit_enable"
+      assert field(technique("OCV"), "stability_threshold").enabled_by == "stability_enable"
+    end
+
+    test "enabled?/2 follows the switch's entry" do
+      limit = field(technique("CA"), "current_limit")
+      assert ItemSchema.enabled?(limit, %{"current_limit_enable" => "true"})
+      refute ItemSchema.enabled?(limit, %{"current_limit_enable" => "false"})
+      assert ItemSchema.enabled?(limit, %{})
+      assert ItemSchema.enabled?(field(technique("CA"), "cycles"), %{})
+    end
+
     test "refuses what is not a schema of items" do
       assert ItemSchema.parse("{") == :error
       assert ItemSchema.parse("{}") == :error

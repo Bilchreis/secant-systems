@@ -17,12 +17,18 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   @typedoc """
   A parameter of a technique. `kind` decides its control: `:json` is
-  anything the form has no control for, entered as JSON text.
+  anything the form has no control for, entered as JSON text. `unit` is
+  the unit a description ends with in brackets ("Potential of step 1 [V]"),
+  which is then left out of `description`. `enabled_by` names the boolean
+  field that switches this one on: `current_limit_enable` for
+  `current_limit`, `potential_limit_enable` for `potential_limit_low`.
   """
   @type field :: %{
           name: String.t(),
           title: String.t(),
           description: String.t() | nil,
+          unit: String.t() | nil,
+          enabled_by: String.t() | nil,
           kind: :number | :integer | :boolean | :enum | :string | :json,
           default: term(),
           has_default: boolean(),
@@ -37,7 +43,8 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   @doc """
   The techniques of a schema, in the schema's order with their fields in
-  the schema's order, or `:error` when it is not JSON or lists none.
+  the schema's order (but a switch before what it switches, see `t:field/0`),
+  or `:error` when it is not JSON or lists none.
   """
   @spec parse(term()) :: {:ok, [technique()]} | :error
   def parse(json) when is_binary(json) do
@@ -72,7 +79,8 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
       %{
         name: name,
         description: text(parameters["description"]),
-        fields: for({field, %Jason.OrderedObject{} = info} <- fields, do: field(field, info))
+        fields:
+          switched(for({field, %Jason.OrderedObject{} = info} <- fields, do: field(field, info)))
       }
     else
       _ -> nil
@@ -93,13 +101,47 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   defp resolve(other, _root), do: other
 
+  # Each field with the switch (`<base>_enable`) of the base its name
+  # starts with, and each switch moved up to before the first field it
+  # switches: the form then reads "enable, then what is enabled".
+  defp switched(fields) do
+    switches =
+      for %{kind: :boolean, name: name} <- fields,
+          String.ends_with?(name, "_enable"),
+          do: {String.replace_suffix(name, "_enable", ""), name}
+
+    fields =
+      Enum.map(fields, fn field ->
+        switch =
+          Enum.find_value(switches, fn {base, switch} ->
+            if field.name == base or String.starts_with?(field.name, base <> "_"),
+              do: switch != field.name && switch
+          end)
+
+        %{field | enabled_by: switch || nil}
+      end)
+
+    Enum.reduce(switches, fields, fn {_base, name}, fields ->
+      switch = Enum.find(fields, &(&1.name == name))
+      rest = List.delete(fields, switch)
+
+      case Enum.find_index(rest, &(&1.enabled_by == name)) do
+        nil -> fields
+        index -> List.insert_at(rest, index, switch)
+      end
+    end)
+  end
+
   defp field(name, info) do
     {kind, options} = kind(info)
+    {description, unit} = unit(text(info["description"]))
 
     %{
       name: name,
       title: text(info["title"]) || name,
-      description: text(info["description"]),
+      description: description,
+      unit: unit,
+      enabled_by: nil,
       kind: kind,
       default: info["default"],
       has_default: Enum.any?(info.values, &match?({"default", _}, &1)),
@@ -108,6 +150,24 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
       options: options
     }
   end
+
+  # a description's unit: what it ends with in brackets
+  defp unit(nil), do: {nil, nil}
+
+  defp unit(description) do
+    case Regex.run(~r/^(.*\S)\s*\[([^\[\]]{1,12})\]\s*$/s, description) do
+      [_, rest, unit] -> {rest, unit}
+      _ -> {description, nil}
+    end
+  end
+
+  @doc """
+  Whether the form's entries switch `field` on: true unless the field has a
+  switch (`enabled_by`) that is off.
+  """
+  @spec enabled?(field(), entries()) :: boolean()
+  def enabled?(%{enabled_by: nil}, _entries), do: true
+  def enabled?(%{enabled_by: switch}, entries), do: Map.get(entries, switch) != "false"
 
   defp kind(info) do
     case {info["enum"], info["type"]} do

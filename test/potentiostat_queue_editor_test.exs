@@ -255,6 +255,41 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
     end
   end
 
+  describe "running next, clearing and duplicating" do
+    defp submitted do
+      receive do
+        {:sv_command, "queue", "_submit", arg} ->
+          %{"items" => items, "position" => position} = Jason.decode!(arg)
+          {Jason.decode!(items), position}
+      after
+        0 -> nil
+      end
+    end
+
+    test "Run next submits the form's item first among those that wait" do
+      with_queue() |> update() |> event("submit", %{"place" => "next", "technique" => "OCV"})
+      assert {%{"technique" => "OCV"}, 0} = submitted()
+    end
+
+    test "clear runs _clear, unless the node lacks it or the session is recorded" do
+      with_queue() |> update() |> event("clear", %{})
+      assert_received {:sv_command, "queue", "_clear", nil}
+
+      with_queue(@queue, mode: :historical) |> update() |> event("clear", %{})
+      refute_received {:sv_command, _, _, _}
+    end
+
+    test "duplicate submits a copy of the item at the end, without its id" do
+      socket = with_queue() |> update() |> event("duplicate", %{"id" => "d"})
+      assert {item, -1} = submitted()
+      assert item == %{"technique" => "OCV", "parameters" => %{"duration" => 120}}
+      assert socket.assigns.submit_from == :history
+
+      with_queue() |> update() |> event("duplicate", %{"id" => "nope"})
+      assert submitted() == nil
+    end
+  end
+
   describe "queuing a finished run again" do
     @history Potentiostat.history([
                {1, "OCV", "done", %{"duration" => 10, "sample_period" => 0.5}},
@@ -459,7 +494,13 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
         |> update(%{sys | writes: %{target("_submit") => {:error, "IsBusy: preparing"}}})
         |> html()
 
-      assert text_of(doc, "[id$=-again-feedback]") =~ "IsBusy: preparing"
+      # without the name of the SECoP error class, which the tooltip keeps
+      assert text_of(doc, "[id$=-again-feedback]") =~ "preparing"
+      refute text_of(doc, "[id$=-again-feedback]") =~ "IsBusy"
+
+      assert doc |> LazyHTML.query("[id$=-again-feedback] [title]") |> LazyHTML.attribute("title") ==
+               ["IsBusy: preparing"]
+
       assert count_of(doc, "[id$=-submit-feedback]") == 0
 
       doc =
@@ -519,6 +560,39 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
         assert text_of(doc, "div[id$=-edit]") =~ "120"
         assert count_of(doc, "div[id$=-edit] [id$=-close]") == 1
       end
+    end
+
+    test "an open item can be duplicated, and a running one warns what saving does" do
+      doc = opened("b") |> html()
+      assert count_of(doc, "form[id$=-edit] button[id$=-duplicate][phx-click=duplicate]") == 1
+      assert count_of(doc, "[id$=-edit-running]") == 0
+
+      doc = opened("a") |> html()
+      assert text_of(doc, "[id$=-edit-running]") =~ "Saving ends the present run"
+
+      doc =
+        with_queue(@queue, mode: :historical)
+        |> update()
+        |> event("open", %{"id" => "b"})
+        |> html()
+
+      assert count_of(doc, "button[id$=-duplicate]") == 0
+    end
+
+    test "a field whose switch is off is locked, and follows the switch" do
+      limit = ~s(form[id$=-edit] input[name="p[current_limit]"])
+      socket = opened("b")
+      assert count_of(html(socket), limit <> "[disabled]") == 1
+
+      socket = event(socket, "edit_change", %{"p" => %{"current_limit_enable" => "true"}})
+      assert count_of(html(socket), limit <> "[disabled]") == 0
+      assert count_of(html(socket), limit) == 1
+    end
+
+    test "Run next shows only while something waits" do
+      assert count_of(html(update(with_queue())), "button[id$=-submit-next][name=place]") == 1
+      idle = with_queue(Potentiostat.queue([{"a", "CV", "running"}]))
+      assert count_of(html(update(idle)), "button[id$=-submit-next]") == 0
     end
 
     test "the notice of an item that left the queue" do

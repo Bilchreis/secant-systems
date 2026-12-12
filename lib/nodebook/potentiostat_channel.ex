@@ -4,18 +4,26 @@ defmodule HZB.Systems.PotentiostatChannel do
   queue of techniques (`queue`, an `AcquisitionController`) records the
   channels `t`, `potential`, `current`, `cycle`, `sequence` and optionally
   `frequency`; two monitors show the present potential and current.
+  The cell's plots show the recorded potential and current while the queue
+  runs and the monitors otherwise, or either as the user fixes it
+  (`HZB.Systems.PotentiostatChannel.CellPlots`): on some potentiostats the
+  monitors do not read all the time while a technique runs.
 
   The queue has one column and the voltammogram, with the cell under it, the
-  other. The queue's counters (`_queue_length` and the running item's id,
-  technique and run number) are a line of small type: the list shows the
-  same better.
+  other. Under the queue's status come the buttons that start, pause and
+  stop it (`HZB.Systems.PotentiostatChannel.Controls`), which work only
+  where the queue's status lets them and say what the queue waits for. The
+  queue's counters (`_queue_length` and the running item's id, technique and
+  run number) are folded away at the bottom as "Node values": the list
+  shows the same better.
 
   The queue's items (`_queue`) are shown as a list that can be reordered
   (dragged, or moved with buttons), edited (click an item) and pruned, and a
   new item is entered in a form generated from the queue's `_item_schema`.
-  The finished runs (`_history`) are listed below, and one dragged into the
-  queue runs again. All of it is in `HZB.Systems.PotentiostatChannel.QueueEditor`. A node
-  without `_item_schema` takes the item as JSON in the `_submit` field.
+  The finished runs (`_history`) are listed below with when they ended and
+  how long they took, and one dragged into the queue runs again. All of it
+  is in `HZB.Systems.PotentiostatChannel.QueueEditor`. A node without
+  `_item_schema` takes the item as JSON in the `_submit` field.
 
   The voltammogram plots the recorded current against the recorded
   potential, a line per cycle, for the running item: it starts afresh when
@@ -36,18 +44,21 @@ defmodule HZB.Systems.PotentiostatChannel do
   alias SecantServiceWeb.SystemView.Widgets
 
   import HZB.Systems.View,
-    only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
+    only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, status: 1]
 
+  alias HZB.Systems.PotentiostatChannel.CellPlots
+  alias HZB.Systems.PotentiostatChannel.Controls
   alias HZB.Systems.PotentiostatChannel.Cycle
   alias HZB.Systems.PotentiostatChannel.QueueEditor
   alias HZB.Systems.View
 
-  # the queue's state in a line of small type: the list below shows it better
+  # the queue's own counters, folded away under the list, which shows the
+  # same better: for who implements or tests the node
   @queue_info [
-    {"_queue_length", "Pending"},
+    {"_queue_length", "Waiting"},
     {"_current_sequence", "Run"},
     {"_current_technique", "Technique"},
-    {"_current_item", "Item"}
+    {"_current_item", "Item id"}
   ]
 
   @channels [
@@ -102,7 +113,9 @@ defmodule HZB.Systems.PotentiostatChannel do
         %{
           queue: role.("queue"),
           editor_id: Widgets.dom_id(a.sys, [:queue_editor, role.("queue")]),
+          controls_id: Widgets.dom_id(a.sys, [:controls, role.("queue")]),
           cycle_id: Widgets.dom_id(a.sys, [:cycle, role.("queue")]),
+          plots_id: Widgets.dom_id(a.sys, [:cell_plots, role.("queue")]),
           potential: role.("potential_monitor"),
           current: role.("current_monitor"),
           xy: Map.new(~w(potential current cycle), &{&1, role.(&1)}),
@@ -114,25 +127,11 @@ defmodule HZB.Systems.PotentiostatChannel do
 
     ~H"""
     <.grid>
-      <.section title={@title} subtitle="Technique queue">
+      <.section title={@title} subtitle="Measurement queue">
         <:actions>
           <.status sys={@sys} role={@queue} />
-          <.sv_command
-            :for={command <- ~w(go hold stop)}
-            :if={runs?(@sys, @queue, command)}
-            sys={@sys}
-            role={@queue}
-            command={command}
-          />
         </:actions>
-        <p
-          :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
-          class="flex flex-wrap gap-x-3 text-xs opacity-60"
-        >
-          <span :for={{param, label} <- @queue_info} :if={reads?(@sys, @queue, param)}>
-            {label} <.sv_value sys={@sys} role={@queue} param={param} />
-          </span>
-        </p>
+        <.live_component module={Controls} id={@controls_id} sys={@sys} role={@queue} />
         <.live_component
           module={QueueEditor}
           id={@editor_id}
@@ -141,6 +140,21 @@ defmodule HZB.Systems.PotentiostatChannel do
           cycle={@xy["cycle"]}
           sequence={@sequence}
         />
+        <details
+          :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
+          phx-mounted={JS.ignore_attributes(["open"])}
+          class="text-xs"
+        >
+          <summary class="opacity-60 cursor-pointer">Node values</summary>
+          <div
+            :for={{param, label} <- @queue_info}
+            :if={reads?(@sys, @queue, param)}
+            class="flex flex-wrap justify-between gap-x-3 opacity-70"
+          >
+            <span>{label} <span class="font-mono opacity-70">{@queue}:{param}</span></span>
+            <.sv_value sys={@sys} role={@queue} param={param} />
+          </div>
+        </details>
       </.section>
       <div class="flex flex-col gap-3 min-w-0">
         <.section
@@ -174,13 +188,19 @@ defmodule HZB.Systems.PotentiostatChannel do
             <.readout sys={@sys} role={@current} param="value" digits={4} />
           </.field>
           <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
-            <summary class="opacity-70">Last sample</summary>
+            <summary class="opacity-70 cursor-pointer">Latest recorded sample</summary>
             <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
               <.readout sys={@sys} role={role} param="value" digits={4} />
             </.field>
           </details>
-          <.sv_plot sys={@sys} role={@potential} height={200} />
-          <.sv_plot sys={@sys} role={@current} height={200} />
+          <.live_component
+            module={CellPlots}
+            id={@plots_id}
+            sys={@sys}
+            queue={@queue}
+            monitors={{@potential, @current}}
+            recorded={{@xy["potential"], @xy["current"]}}
+          />
         </.section>
       </div>
     </.grid>

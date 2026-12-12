@@ -37,6 +37,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   import SecantServiceWeb.SystemView.Widgets, only: [sv_command: 1]
 
+  alias HZB.Systems.PotentiostatChannel.Controls
   alias HZB.Systems.PotentiostatChannel.Cycle
   alias HZB.Systems.PotentiostatChannel.ItemSchema
   alias Phoenix.LiveView.JS
@@ -46,17 +47,14 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   # parameters of an item named in its row before "+n more"
   @summary_length 4
 
-  @commands ~w(_submit _move _edit _remove)
-
-  # commands shown as the page's own command field, not run from here
-  @fields ~w(_clear)
+  @commands ~w(_submit _move _edit _remove _clear)
 
   @impl true
   def update(%{sys: sys, role: role, id: id} = assigns, socket) do
     live? = sys.mode == :live
 
     present =
-      for command <- @commands ++ @fields, Widgets.command(sys, role, command), do: command
+      for command <- @commands, Widgets.command(sys, role, command), do: command
 
     {:ok,
      socket
@@ -195,13 +193,25 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
          technique when is_binary(technique) <- entry["technique"],
          {:ok, parameters} <- parameters(entry["parameters"]) do
       state = if is_binary(entry["state"]), do: entry["state"], else: "done"
-      %{sequence: sequence, technique: technique, parameters: parameters, state: state}
+
+      %{
+        sequence: sequence,
+        technique: technique,
+        parameters: parameters,
+        state: state,
+        started: time(entry["started"]),
+        ended: time(entry["ended"])
+      }
     else
       _ -> nil
     end
   end
 
   defp past_run(_other), do: nil
+
+  # a unix time of the node, nil for anything else
+  defp time(seconds) when is_number(seconds) and seconds > 0, do: seconds
+  defp time(_other), do: nil
 
   ## Events
 
@@ -228,7 +238,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
     case ItemSchema.item(technique, entries) do
       {:ok, item} when not is_nil(technique) ->
-        arg = Jason.encode!(%{"items" => Jason.encode!(item), "position" => -1})
+        position = if params["place"] == "next", do: 0, else: -1
+        arg = Jason.encode!(%{"items" => Jason.encode!(item), "position" => position})
         {:noreply, socket |> assign(errors: %{}, submit_from: :form) |> run("_submit", arg)}
 
       {:error, errors} ->
@@ -293,6 +304,17 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       else: {:noreply, socket}
   end
 
+  def handle_event("clear", _params, socket), do: {:noreply, run(socket, "_clear", nil)}
+
+  # a copy of an item of the queue, with its parameters as the node has
+  # them, at the end of the queue
+  def handle_event("duplicate", %{"id" => id}, socket) when is_binary(id) do
+    case find_item(socket.assigns.queue, id) do
+      nil -> {:noreply, socket}
+      item -> {:noreply, socket |> assign(submit_from: :history) |> resubmit(item, -1)}
+    end
+  end
+
   def handle_event("drop", %{"id" => id} = params, socket) when is_binary(id) do
     before = params["before"]
     {:noreply, move(socket, id, fn rest -> index_of(rest, before) end)}
@@ -305,15 +327,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
     with %{} = past <- Enum.find(history, &(to_string(&1.sequence) == to_string(sequence))),
          position when is_integer(position) <- submit_position(queue, params["before"]) do
-      item = %Jason.OrderedObject{
-        values: [
-          {"technique", past.technique},
-          {"parameters", %Jason.OrderedObject{values: past.parameters}}
-        ]
-      }
-
-      arg = Jason.encode!(%{"items" => Jason.encode!(item), "position" => position})
-      {:noreply, socket |> assign(submit_from: :history) |> run("_submit", arg)}
+      {:noreply, socket |> assign(submit_from: :history) |> resubmit(past, position)}
     else
       _ -> {:noreply, socket}
     end
@@ -326,6 +340,23 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     do: {:noreply, move(socket, id, fn _rest, index -> index + 1 end)}
 
   def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  # `_submit` of a new item with the technique and parameters of `source`
+  # (an item or a finished run), without its id
+  defp resubmit(socket, source, position) do
+    item = %Jason.OrderedObject{
+      values: [
+        {"technique", source.technique},
+        {"parameters", %Jason.OrderedObject{values: source.parameters}}
+      ]
+    }
+
+    run(
+      socket,
+      "_submit",
+      Jason.encode!(%{"items" => Jason.encode!(item), "position" => position})
+    )
+  end
 
   # What the user typed into the fields of `technique`, over `entries`.
   defp typed(nil, entries, _params), do: entries
@@ -419,7 +450,10 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   defp follow_editing(%{assigns: %{editing: editing, queue: queue}} = socket) do
     case find_item(queue, editing.id) do
       nil ->
-        assign(socket, editing: nil, notice: "Item #{editing.id} is no longer in the queue.")
+        assign(socket,
+          editing: nil,
+          notice: "The measurement you had open is no longer in the queue."
+        )
 
       item ->
         editing = %{editing | parameters: item.parameters}
@@ -470,13 +504,19 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           }
         >
           <:actions>
-            <.sv_command
-              :if={"_clear" in @commands and @live?}
-              sys={@sys}
-              role={@role}
-              command="_clear"
-              label="Clear queue"
-            />
+            <button
+              :if={"_clear" in @commands and @live? and @queue != {:items, []}}
+              type="button"
+              id={@id <> "-clear"}
+              class="btn btn-xs btn-ghost"
+              title={"Remove every waiting measurement (#{@role}:_clear)"}
+              phx-click="clear"
+              phx-target={@myself}
+              data-confirm="Remove every waiting measurement from the queue?"
+              disabled={not @can_act? or match?({:pending, _}, @runs["_clear"])}
+            >
+              Clear queue
+            </button>
           </:actions>
           <.queue_list
             :if={@queue != :absent}
@@ -498,7 +538,10 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             command="_remove"
             label="Remove"
           />
-          <.feedback id={@id <> "-list-feedback"} runs={[@runs["_move"], @runs["_remove"]]} />
+          <.feedback
+            id={@id <> "-list-feedback"}
+            runs={[@runs["_move"], @runs["_remove"], @runs["_clear"]]}
+          />
           <p :if={@notice} id={@id <> "-notice"} class="text-sm opacity-70">{@notice}</p>
           <.edit_form
             :if={@editing}
@@ -507,6 +550,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             editing={@editing}
             item={find_item(@queue, @editing.id)}
             can_save?={@can_act? and "_edit" in @commands and @editing.technique != nil}
+            can_copy?={@can_act? and "_submit" in @commands}
+            copying?={match?({:pending, _}, @runs["_submit"])}
           />
         </.panel>
         <.panel
@@ -516,7 +561,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           note="newest first"
           hint={
             if(@can_act? and "_submit" in @commands and @queue != :absent,
-              do: "Drag a run into the queue, or press ↺, to run it again with the same parameters."
+              do: "Drag a run into the queue, or press ↺, to run it again with the same settings."
             )
           }
         >
@@ -582,6 +627,18 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               this.stop()
             })
             this.el.addEventListener("dragend", () => this.stop())
+            this.localTimes()
+          },
+          updated() {
+            this.localTimes()
+          },
+          // the times of the finished runs in the browser's time zone
+          localTimes() {
+            const format = {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}
+            this.el.querySelectorAll("time[data-local-time]").forEach((el) => {
+              const at = new Date(el.getAttribute("datetime"))
+              if (!isNaN(at)) el.textContent = at.toLocaleString(undefined, format)
+            })
           },
           destroyed() {
             this.stop()
@@ -657,7 +714,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         style={inset()}
       >
         <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide">
-          Add an item
+          Add a measurement
         </summary>
         <form
           id={@id <> "-form"}
@@ -667,7 +724,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           class="flex flex-col gap-2 mt-1"
         >
           <p class="text-xs opacity-60">
-            Choose a technique and set its parameters; the item goes to the end of the queue.
+            Choose a technique and set its parameters. Add to queue puts it at the end.
           </p>
           <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
             <label for={@id <> "-technique"} class="font-semibold">Technique</label>
@@ -681,6 +738,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
                 :for={technique <- @techniques}
                 value={technique.name}
                 selected={technique.name == @technique.name}
+                title={about(technique)}
               >
                 {technique.name}
               </option>
@@ -696,6 +754,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               field={field}
               value={Map.get(@entries, field.name, "")}
               error={@errors[field.name]}
+              enabled={ItemSchema.enabled?(field, @entries)}
             />
           </div>
           <div class="flex items-center justify-end gap-2">
@@ -705,9 +764,22 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               invalid={@submit_from == :form && @drafts["_submit"] && @drafts["_submit"].error}
             />
             <button
+              :if={waiting(@queue)}
+              type="submit"
+              name="place"
+              value="next"
+              id={@id <> "-submit-next"}
+              class="btn btn-sm btn-ghost"
+              title="Put it first among the waiting measurements"
+              disabled={match?({:pending, _}, @runs["_submit"])}
+            >
+              Run next
+            </button>
+            <button
               type="submit"
               id={@id <> "-submit"}
               class="btn btn-sm btn-primary"
+              title={"Put it at the end of the queue (#{@role}:_submit)"}
               disabled={match?({:pending, _}, @runs["_submit"])}
             >
               Add to queue
@@ -717,8 +789,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       </details>
       <.panel
         :if={@techniques == nil and "_submit" in @commands and @live?}
-        title="Add an item"
-        hint="This node does not describe its items: enter one as JSON."
+        title="Add a measurement"
+        hint="This node does not describe its techniques: enter the measurement as JSON."
       >
         <.sv_command sys={@sys} role={@role} command="_submit" label="Submit" />
       </.panel>
@@ -739,11 +811,11 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   defp queue_hint({:items, [_ | _]}, can_move?, editable?) do
     click =
       if editable?,
-        do: "click an item to change its parameters.",
-        else: "click an item to see its parameters."
+        do: "click one to change its parameters.",
+        else: "click one to see its parameters."
 
     if can_move?,
-      do: "Runs from the top. Drag an item to another place, " <> click,
+      do: "Runs from the top. Drag a measurement to another place, " <> click,
       else: "Runs from the top; " <> click
   end
 
@@ -797,7 +869,9 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     <p :if={@pending? or @message} id={@id} class="flex items-center gap-2 text-xs">
       <span :if={@pending?} class="loading loading-spinner loading-xs"></span>
       <span :if={@pending?} class="opacity-70">Sending…</span>
-      <span :if={not @pending? and @message} class="text-error">{@message}</span>
+      <span :if={not @pending? and @message} class="text-error" title={@message}>
+        {Controls.friendly(@message)}
+      </span>
     </p>
     """
   end
@@ -810,6 +884,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   attr :editing, :map, required: true
   attr :item, :map, default: nil
   attr :can_save?, :boolean, required: true
+  attr :can_copy?, :boolean, default: false
+  attr :copying?, :boolean, default: false
 
   defp edit_form(%{can_save?: true} = assigns) do
     ~H"""
@@ -821,12 +897,22 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       class="flex flex-col gap-2 rounded-field border border-primary bg-base-100 shadow-sm p-2"
     >
       <.edit_title item={@item} verb="Edit" />
+      <p
+        :if={@item && @item.state != "queued"}
+        id={@id <> "-running"}
+        class="text-xs"
+        style="color: var(--color-st-busy);"
+      >
+        This measurement is running. Saving ends the present run and continues with the new
+        parameters as a new run, where the instrument allows it.
+      </p>
       <.parameter
         :for={field <- @editing.technique.fields}
         id={field_id(@id <> "-p", field)}
         field={field}
         value={Map.get(@editing.entries, field.name, "")}
         error={@editing.errors[field.name]}
+        enabled={ItemSchema.enabled?(field, @editing.entries)}
       />
       <div class="flex items-center justify-end gap-2">
         <p
@@ -837,7 +923,15 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           <span class="loading loading-spinner loading-xs"></span>
           <span class="opacity-70">Sending…</span>
         </p>
-        <p :if={@editing.error} id={@id <> "-error"} class="text-xs text-error">{@editing.error}</p>
+        <p
+          :if={@editing.error}
+          id={@id <> "-error"}
+          class="text-xs text-error"
+          title={@editing.error}
+        >
+          {Controls.friendly(@editing.error)}
+        </p>
+        <.copy_button :if={@can_copy?} id={@id} myself={@myself} item={@item} busy?={@copying?} />
         <button
           type="button"
           id={@id <> "-cancel"}
@@ -871,7 +965,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         <span class="opacity-70">{name}</span>
         <span class="font-mono">{ItemSchema.show(value)}</span>
       </div>
-      <div class="flex justify-end">
+      <div class="flex items-center justify-end gap-2">
+        <.copy_button :if={@can_copy?} id={@id} myself={@myself} item={@item} busy?={@copying?} />
         <button
           type="button"
           id={@id <> "-close"}
@@ -883,6 +978,30 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         </button>
       </div>
     </div>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :myself, :any, required: true
+  attr :item, :map, default: nil
+  attr :busy?, :boolean, required: true
+
+  # a copy of the open item at the end of the queue
+  defp copy_button(assigns) do
+    ~H"""
+    <button
+      :if={@item}
+      type="button"
+      id={@id <> "-duplicate"}
+      class="btn btn-sm btn-ghost"
+      title="Add a copy of this measurement to the end of the queue"
+      phx-click="duplicate"
+      phx-value-id={@item.id}
+      phx-target={@myself}
+      disabled={@busy?}
+    >
+      Duplicate
+    </button>
     """
   end
 
@@ -899,10 +1018,10 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       <span class="text-xs font-semibold uppercase tracking-wide opacity-70 shrink-0">{@verb}</span>
       <span class="font-mono font-semibold">{@item.technique}</span>
       <span :if={@item.state != "queued"} class="badge badge-sm badge-soft badge-warning">
-        {@item.state}
+        {if(@item.state == "held", do: "paused", else: @item.state)}
       </span>
-      <span class="font-mono text-xs opacity-50 truncate" title={"item " <> @item.id}>
-        {@item.id}
+      <span class="font-mono text-xs opacity-50 truncate min-w-0" title={"item id " <> @item.id}>
+        {String.slice(@item.id, 0, 8)}
       </span>
     </div>
     """
@@ -928,25 +1047,36 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         class="flex items-center gap-2 rounded-field border border-line bg-base-100 px-2 py-1 text-sm min-w-0"
         style={if(@can_submit?, do: "cursor: grab;")}
       >
-        <span class="font-mono text-xs opacity-60 shrink-0" title={"run #{run.sequence}"}>
-          #{run.sequence}
+        <span class="text-xs opacity-60 shrink-0" title={"run #{run.sequence}"}>
+          Run {run.sequence}
         </span>
-        <span class="font-mono font-semibold shrink-0">{run.technique}</span>
-        <span :if={run.state != "done"} class="badge badge-sm badge-soft badge-warning shrink-0">
-          {run.state}
+        <span class="font-mono font-semibold shrink-0" title={about(run.technique, @techniques)}>
+          {run.technique}
         </span>
         <span
-          class="truncate text-xs opacity-70 min-w-0 flex-1"
-          title={summary(run, @techniques, :all)}
+          :if={run.state != "done"}
+          class={["badge badge-sm badge-soft shrink-0", run_tone(run.state)]}
+          title={run_state(run.state)}
         >
+          {run.state}
+        </span>
+        <span class="truncate text-xs opacity-70 min-w-0 flex-1" title={raw_summary(run)}>
           {short_summary(run, @techniques)}
+        </span>
+        <span
+          :if={run.ended}
+          class="text-xs opacity-60 shrink-0 whitespace-nowrap"
+          title={"started " <> clock(run.started) <> ", ended " <> clock(run.ended)}
+        >
+          <time datetime={iso(run.ended)} data-local-time>{clock(run.ended)}</time>
+          <span :if={run.started}>· {duration(run.ended - run.started)}</span>
         </span>
         <button
           :if={@can_submit?}
           type="button"
           id={@id <> "-run-#{run.sequence}-again"}
           title="Run again: add to the end of the queue"
-          class="btn btn-xs btn-ghost shrink-0"
+          class="btn btn-xs btn-ghost btn-square shrink-0"
           phx-click="again"
           phx-value-run={run.sequence}
           phx-target={@myself}
@@ -1023,7 +1153,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           phx-key="Enter"
           phx-value-id={item.id}
           phx-target={@myself}
-          title="Show this item's parameters"
+          title="Show this measurement's parameters"
           class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
         >
           <span
@@ -1042,9 +1172,11 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           >
             ▸
           </span>
-          <span class="font-mono font-semibold shrink-0">{item.technique}</span>
+          <span class="font-mono font-semibold shrink-0" title={about(item.technique, @techniques)}>
+            {item.technique}
+          </span>
           <span :if={item.state != "queued"} class="badge badge-sm badge-soft badge-warning shrink-0">
-            {item.state}
+            {if(item.state == "held", do: "paused", else: item.state)}
           </span>
           <Cycle.badge
             :if={(item.state != "queued" and @cycle) && Cycle.count(item, @techniques)}
@@ -1052,7 +1184,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             index={@cycle}
             count={Cycle.count(item, @techniques)}
           />
-          <span class="truncate text-xs opacity-70 min-w-0" title={summary(item, @techniques, :all)}>
+          <span class="truncate text-xs opacity-70 min-w-0" title={raw_summary(item)}>
             {short_summary(item, @techniques)}
           </span>
         </div>
@@ -1062,7 +1194,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             type="button"
             id={item_id(@id, item) <> "-up"}
             title="Move up"
-            class="btn btn-xs btn-ghost join-item"
+            class="btn btn-xs btn-ghost btn-square join-item"
             phx-click="up"
             phx-value-id={item.id}
             phx-target={@myself}
@@ -1075,7 +1207,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             type="button"
             id={item_id(@id, item) <> "-down"}
             title="Move down"
-            class="btn btn-xs btn-ghost join-item"
+            class="btn btn-xs btn-ghost btn-square join-item"
             phx-click="down"
             phx-value-id={item.id}
             phx-target={@myself}
@@ -1088,7 +1220,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             type="button"
             id={item_id(@id, item) <> "-remove"}
             title="Remove from the queue"
-            class="btn btn-xs btn-ghost join-item text-error"
+            class="btn btn-xs btn-ghost btn-square join-item text-error"
             phx-click="remove"
             phx-value-id={item.id}
             phx-target={@myself}
@@ -1125,10 +1257,18 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   attr :field, :map, required: true
   attr :value, :string, required: true
   attr :error, :string, default: nil
+  attr :enabled, :boolean, default: true, doc: "false: its switch is off"
 
+  # A parameter of a technique: what it is on the left, its control with
+  # the unit on the right. One whose switch is off is greyed and locked.
   defp parameter(assigns) do
     ~H"""
-    <div class="flex items-center justify-between gap-3 text-sm">
+    <div
+      class={["flex items-center justify-between gap-3 text-sm", not @enabled && "opacity-50"]}
+      title={
+        if(@enabled, do: @field.name, else: "#{@field.name}: switched on by #{@field.enabled_by}")
+      }
+    >
       <div class="min-w-0 flex-1">
         <label for={@id}>{@field.title}</label>
         <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
@@ -1153,35 +1293,53 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
             name={"p[#{@field.name}]"}
             class="select select-sm shrink-0"
             style="width: 12rem;"
+            disabled={not @enabled}
           >
             <option :for={option <- @field.options} value={option} selected={option == @value}>
-              {option}
+              {option_label(option)}
             </option>
           </select>
         <% kind -> %>
-          <input
-            type="text"
-            inputmode={if(kind in [:number, :integer], do: "decimal")}
-            id={@id}
-            name={"p[#{@field.name}]"}
-            value={@value}
-            autocomplete="off"
-            phx-debounce="300"
-            class={["input input-sm font-mono text-right shrink-0", @error && "input-error"]}
-            style="width: 12rem;"
-          />
+          <div class="flex items-center gap-1 shrink-0" style="width: 12rem;">
+            <input
+              type="text"
+              inputmode={if(kind in [:number, :integer], do: "decimal")}
+              id={@id}
+              name={"p[#{@field.name}]"}
+              value={@value}
+              autocomplete="off"
+              phx-debounce="300"
+              disabled={not @enabled}
+              class={[
+                "input input-sm font-mono text-right min-w-0 flex-1",
+                @error && "input-error"
+              ]}
+            />
+            <span
+              :if={@field.unit}
+              class="font-mono text-xs opacity-70 shrink-0"
+              style="min-width: 3ch;"
+            >
+              {@field.unit}
+            </span>
+          </div>
       <% end %>
     </div>
     """
   end
 
+  # an option as the node spells it ("reference_electrode"), in words
+  defp option_label(option),
+    do: option |> String.replace("_", " ") |> String.capitalize()
+
   defp item_id(id, item), do: id <> "-item-" <> Base.encode16(item.id, case: :lower)
   defp field_id(prefix, field), do: prefix <> "-" <> Base.encode16(field.name, case: :lower)
 
-  # The parameters of an item as `name=value, …`: those that differ from
-  # the technique's defaults when the schema has the technique (an item at
-  # its defaults says so), else all of them; at most `limit`.
-  defp summary(item, techniques, limit) do
+  # The settings of an item in words ("Cycles 5, Step1 Potential 1.0 V"):
+  # those that differ from the technique's defaults when the schema has the
+  # technique (an item at its defaults says so), else all of them as the
+  # node names them; at most `@summary_length`.
+  defp short_summary(item, techniques) do
     technique = Enum.find(techniques || [], &(&1.name == item.technique))
 
     shown =
@@ -1190,22 +1348,24 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         technique -> Enum.reject(item.parameters, &default?(technique, &1))
       end
 
-    case {shown, technique, limit} do
-      {[], nil, _} ->
+    case {shown, technique} do
+      {[], nil} ->
         ""
 
-      {[], _technique, _} ->
-        "defaults"
+      {[], _technique} ->
+        "default settings"
 
-      {shown, _, :all} ->
-        Enum.map_join(shown, ", ", &pair/1)
-
-      {shown, _, limit} ->
-        shown |> Enum.take(limit) |> Enum.map_join(", ", &pair/1) |> more(shown, limit)
+      {shown, technique} ->
+        shown
+        |> Enum.take(@summary_length)
+        |> Enum.map_join(", ", &setting(technique, &1))
+        |> more(shown, @summary_length)
     end
   end
 
-  defp short_summary(item, techniques), do: summary(item, techniques, @summary_length)
+  # every parameter the item lists, as the node names it
+  defp raw_summary(%{parameters: []}), do: "no parameters set: the technique's defaults"
+  defp raw_summary(%{parameters: parameters}), do: Enum.map_join(parameters, ", ", &pair/1)
 
   defp default?(technique, {name, value}) do
     case Enum.find(technique.fields, &(&1.name == name)) do
@@ -1216,8 +1376,64 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp pair({name, value}), do: name <> "=" <> ItemSchema.show(value)
 
+  defp setting(nil, parameter), do: pair(parameter)
+
+  defp setting(technique, {name, value} = parameter) do
+    case Enum.find(technique.fields, &(&1.name == name)) do
+      nil -> pair(parameter)
+      %{unit: nil} = field -> field.title <> " " <> shown_value(field, value)
+      field -> field.title <> " " <> shown_value(field, value) <> " " <> field.unit
+    end
+  end
+
+  defp shown_value(%{kind: :enum}, value) when is_binary(value), do: option_label(value)
+  defp shown_value(_field, value), do: ItemSchema.show(value)
+
   defp more(text, shown, limit) when length(shown) > limit,
     do: text <> ", +#{length(shown) - limit} more"
 
   defp more(text, _shown, _limit), do: text
+
+  # what a technique is, for a tooltip: the first line of its description
+  defp about(%{description: description}) when is_binary(description),
+    do: description |> String.split("\n", parts: 2) |> hd() |> String.trim()
+
+  defp about(_technique), do: nil
+
+  defp about(name, techniques),
+    do: about(Enum.find(techniques || [], &(&1.name == name)))
+
+  ## Finished runs
+
+  defp run_tone(state) when state in ~w(failed interrupted), do: "badge-error"
+  defp run_tone("stopped"), do: "badge-warning"
+  defp run_tone(_state), do: nil
+
+  defp run_state("stopped"), do: "Stopped before it finished; its data is kept"
+  defp run_state("failed"), do: "Ended with an error of the instrument"
+  defp run_state("interrupted"), do: "The node restarted while it ran"
+
+  defp run_state("edited"),
+    do: "Its parameters were changed while it ran; it continued as a new run"
+
+  defp run_state(state), do: state
+
+  # A time of the node as text: UTC here, which the browser rewrites to
+  # its own time zone (`data-local-time`, the `.Queue` hook).
+  defp clock(nil), do: "unknown"
+
+  defp clock(seconds) do
+    seconds |> trunc() |> DateTime.from_unix!() |> Calendar.strftime("%b %-d, %H:%M UTC")
+  end
+
+  defp iso(seconds), do: seconds |> trunc() |> DateTime.from_unix!() |> DateTime.to_iso8601()
+
+  defp duration(seconds) when seconds < 60, do: "#{max(round(seconds), 0)} s"
+  defp duration(seconds) when seconds < 3600, do: "#{round(seconds / 60)} min"
+
+  defp duration(seconds) do
+    minutes = round(seconds / 60)
+
+    "#{div(minutes, 60)} h #{minutes |> rem(60) |> Integer.to_string() |> String.pad_leading(2, "0")} min"
+  end
 end
