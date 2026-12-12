@@ -25,6 +25,7 @@ defmodule HZB.Systems.PotentiostatChannel.CellPlotsTest do
         %{
           id: "plots",
           sys: sys,
+          queue: "queue",
           monitors: {"potential_monitor", "current_monitor"},
           recorded: {"potential", "current"}
         },
@@ -66,12 +67,31 @@ defmodule HZB.Systems.PotentiostatChannel.CellPlotsTest do
     |> LazyHTML.attribute("aria-pressed")
   end
 
-  test "starts at the monitors" do
-    sys = sys()
-    html = sys |> update() |> html(sys)
+  test "starts by following the queue: the monitors while it does not run" do
+    for status <- [[100, "idle"], [151, "held"], [340, "loading queue"]] do
+      sys = sys([], values: %{{"queue", "status"} => status})
+      html = sys |> update() |> html(sys)
+      assert plots(html) == Enum.map(~w(potential_monitor current_monitor), &plot_id/1)
+      assert pressed(html, "auto") == ["true"]
+      assert pressed(html, "monitors") == ["false"]
+      assert pressed(html, "recorded") == ["false"]
+    end
+  end
+
+  test "following the queue, shows the recorded channels while it runs" do
+    idle = sys([], values: %{{"queue", "status"} => [100, "idle"]})
+    busy = sys([], values: %{{"queue", "status"} => [300, "running CV (run 1)"]})
+
+    socket = update(idle)
+    assert plots(html(update(socket, busy), busy)) == Enum.map(~w(potential current), &plot_id/1)
+    assert plots(html(update(socket, idle), idle)) |> hd() == plot_id("potential_monitor")
+  end
+
+  test "a fixed choice stays whatever the queue does" do
+    busy = sys([], values: %{{"queue", "status"} => [300, "running"]})
+    html = busy |> update() |> choose("monitors") |> html(busy)
     assert plots(html) == Enum.map(~w(potential_monitor current_monitor), &plot_id/1)
     assert pressed(html, "monitors") == ["true"]
-    assert pressed(html, "recorded") == ["false"]
   end
 
   test "switches to the recorded channels and back, live and recorded" do
@@ -97,7 +117,7 @@ defmodule HZB.Systems.PotentiostatChannel.CellPlotsTest do
 
   test "ignores a source it does not know" do
     socket = sys() |> update() |> choose("nope")
-    assert socket.assigns.source == "monitors"
+    assert socket.assigns.source == "auto"
   end
 
   test "shows the monitors, without a switch, when a recorded channel is absent" do
