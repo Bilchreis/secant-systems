@@ -4,6 +4,10 @@ defmodule HZB.Systems.PotentiostatChannel do
   queue of techniques (`queue`, an `AcquisitionController`) records the
   channels `t`, `potential`, `current`, `cycle`, `sequence` and optionally
   `frequency`; two monitors show the present potential and current.
+  The cell's plots show the monitors or, switched over, the recorded
+  potential and current (`HZB.Systems.PotentiostatChannel.CellPlots`): on
+  some potentiostats the monitors do not read all the time while a
+  technique runs.
 
   The queue has one column and the voltammogram, with the cell under it, the
   other. The queue's counters (`_queue_length` and the running item's id,
@@ -38,6 +42,7 @@ defmodule HZB.Systems.PotentiostatChannel do
   import HZB.Systems.View,
     only: [section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3, status: 1]
 
+  alias HZB.Systems.PotentiostatChannel.CellPlots
   alias HZB.Systems.PotentiostatChannel.Cycle
   alias HZB.Systems.PotentiostatChannel.QueueEditor
   alias HZB.Systems.View
@@ -103,6 +108,7 @@ defmodule HZB.Systems.PotentiostatChannel do
           queue: role.("queue"),
           editor_id: Widgets.dom_id(a.sys, [:queue_editor, role.("queue")]),
           cycle_id: Widgets.dom_id(a.sys, [:cycle, role.("queue")]),
+          plots_id: Widgets.dom_id(a.sys, [:cell_plots, role.("queue")]),
           potential: role.("potential_monitor"),
           current: role.("current_monitor"),
           xy: Map.new(~w(potential current cycle), &{&1, role.(&1)}),
@@ -179,8 +185,13 @@ defmodule HZB.Systems.PotentiostatChannel do
               <.readout sys={@sys} role={role} param="value" digits={4} />
             </.field>
           </details>
-          <.sv_plot sys={@sys} role={@potential} height={200} />
-          <.sv_plot sys={@sys} role={@current} height={200} />
+          <.live_component
+            module={CellPlots}
+            id={@plots_id}
+            sys={@sys}
+            monitors={{@potential, @current}}
+            recorded={{@xy["potential"], @xy["current"]}}
+          />
         </.section>
       </div>
     </.grid>

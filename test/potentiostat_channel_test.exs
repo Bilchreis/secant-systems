@@ -56,6 +56,24 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       assert text(html, "div.grid > div > section:nth-child(2) h3") =~ "Cell"
     end
 
+    test "the cell plots the monitors, with a switch to the recorded channels" do
+      for mode <- [:live, :historical] do
+        html = render(mode: mode)
+        assert attribute(html, "[id$=-monitors]", "aria-pressed") == ["true"]
+        assert attribute(html, "[id$=-recorded]", "aria-pressed") == ["false"]
+        assert count(html, "[data-source=monitors] [id^=history-svplot-]") == 2
+      end
+    end
+
+    test "no switch without the recorded potential or current" do
+      for missing <- ~w(potential current) do
+        roles = ~w(queue potential_monitor current_monitor potential current) -- [missing]
+        html = render(modules: [only: roles])
+        assert count(html, "button[phx-click=source]") == 0
+        assert count(html, "[data-source=monitors] [id^=history-svplot-]") == 2
+      end
+    end
+
     test "shows only the commands the node has" do
       html = render(modules: [without: ["hold"]])
       assert count(html, "form[phx-submit=sv_command] input[name=command][value=go]") == 1
