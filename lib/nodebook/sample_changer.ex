@@ -22,9 +22,20 @@ defmodule HZB.Systems.SampleChanger do
   ID, and scrolls for the rest; the drawing has the same size for a storage
   of six slots and one of a hundred.
 
-  `figure/1` is the drawing without its frame, an SVG group `size/2` large,
+  `figure/1` is the drawing without its frame, an SVG group `size/3` large,
   for the drawing of a setup the sample changer is part of
-  (`HZB.Systems.RockitHardware.Synoptic`).
+  (`HZB.Systems.RockitHardware.Synoptic`,
+  `HZB.Systems.RockitAbstractionLayer.Overview`). A setup draws the holder
+  where the sample is measured, in what it is measured in (`holder/1`), and
+  the figure then leaves it out: the way of a sample ends at the
+  measurement position's box, where the setup's line to the sample starts.
+  In a `:row` the stations are their boxes side by side, the way between
+  them, and the rack beside the storage's box, its slots in two columns:
+  a strip for a drawing with little room above or below it. In a `:grid`
+  they are two by two: the storage's box and the rack above, the
+  measurement position and the robot below, the way from the rack down to
+  the robot and on to the measurement position, whose box is at the
+  bottom left, where a setup's line starts.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
@@ -66,6 +77,12 @@ defmodule HZB.Systems.SampleChanger do
   @max_rows 6
   # the distance of the pictures to the boxes
   @below 14
+  # a :row: the way between two boxes, the rack's width and the rows of
+  # slots it shows at least and at most (two slots a row; more scroll)
+  @row_way 30
+  @row_rack 300
+  @row_min_rows 2
+  @row_max_rows 3
 
   def system, do: "SampleChanger"
   def versions, do: [0]
@@ -123,14 +140,27 @@ defmodule HZB.Systems.SampleChanger do
   end
 
   @doc """
-  The width and height of `figure/1` for the sample changer at `at`: wider
-  with a robot, higher with more slots, up to those the rack shows.
+  The width and height of `figure/1` for the sample changer at `at`, in
+  `layout` (`:stacked`, `:row` or `:grid`): wider with a robot (but for a
+  `:grid`), higher with more slots, up to those the rack shows.
   """
-  def size(sys, at) do
+  def size(sys, at, layout \\ :stacked)
+
+  def size(sys, at, :stacked) do
     stations = if present?(sys, View.role(at, "robot")), do: 3, else: 2
 
     {stations * @station + (stations - 1) * @gap,
      pictures(slot_count(sys, View.role(at, "storage"))) + @below + @box}
+  end
+
+  def size(sys, at, :row) do
+    %{storage_box_x: x} = row_places(present?(sys, View.role(at, "robot")))
+    {x + @station, max(@box, row_rack(slot_count(sys, View.role(at, "storage"))))}
+  end
+
+  def size(sys, at, :grid) do
+    {2 * @station + @row_way,
+     row_rack(slot_count(sys, View.role(at, "storage"))) + @row_way + @position_box}
   end
 
   @doc """
@@ -138,21 +168,33 @@ defmodule HZB.Systems.SampleChanger do
   `{x, y}` of the middle of its lower edge: where a drawing of a setup
   starts its line to what the sample is measured in.
   """
-  def position_anchor(sys, at) do
+  def position_anchor(sys, at, layout \\ :stacked)
+
+  def position_anchor(sys, at, :stacked) do
     {div(@station, 2),
      pictures(slot_count(sys, View.role(at, "storage"))) + @below + @position_box}
   end
+
+  def position_anchor(_sys, _at, :row), do: {div(@station, 2), @position_box}
+
+  def position_anchor(sys, at, :grid), do: {div(@station, 2), elem(size(sys, at, :grid), 1)}
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
   attr :x, :integer, default: 0
   attr :y, :integer, default: 0
+  attr :layout, :atom, default: :stacked, values: [:stacked, :row, :grid]
+
+  attr :holder, :boolean,
+    default: true,
+    doc: "false: the setup draws the holder (`holder/1`); `:row` never has it"
 
   @doc """
   The sample changer at `at` as an SVG group at `x`, `y` of a
-  `HZB.Systems.View.drawing/1`, `size/2` large: the measurement position,
-  the robot (where there is one) and the storage, each a picture above its
-  box. Its widgets have the key `"drawing"`.
+  `HZB.Systems.View.drawing/1`, `size/3` large. `:stacked`: the
+  measurement position, the robot (where there is one) and the storage,
+  each a picture above its box; `:row`: their boxes side by side, the rack
+  beside the storage's; `:grid`: their boxes and the rack two by two. Its widgets have the key `"drawing"`.
   """
   def figure(assigns) do
     storage = View.role(assigns.at, "storage")
@@ -165,11 +207,8 @@ defmodule HZB.Systems.SampleChanger do
         robot? = present?(sys, robot)
         count = slot_count(sys, storage)
         mounted = sample(View.current(sys, position, "value"))
-        pictures = pictures(count)
-        middle = div(pictures, 2)
-        storage_x = if robot?, do: 2 * (@station + @gap), else: @station + @gap
-        rack_x = storage_x + div(@station - @rack, 2)
-        cell_x = div(@station - @cell_w, 2)
+        places = places(assigns.layout, robot?, count)
+        %{middle: middle, cell_x: cell_x} = places
 
         %{
           storage: storage,
@@ -179,17 +218,22 @@ defmodule HZB.Systems.SampleChanger do
           transform: "translate(#{assigns.x} #{assigns.y})",
           station: @station,
           label_style: "font-family: var(--font-sans, sans-serif);",
-          robot_box: %{x: @station + @gap, height: @box},
+          robot_box: %{x: places.robot_box_x, y: places.robot_y, height: @box},
+          position_y: places.position_y,
+          storage_y: places.storage_y,
           position_box: @position_box,
           frame: %{width: @cell_w + 24, height: @cell_h + 24},
-          boxes_y: pictures + @below,
+          boxes_y: places.boxes_y,
           middle: middle,
           mounted: mounted,
           slot_count: count,
-          holder: %{x: cell_x, y: middle - div(@cell_h, 2)},
+          holder:
+            (assigns.holder and assigns.layout == :stacked) &&
+              %{x: cell_x, y: middle - div(@cell_h, 2)},
+          robot_picture?: robot? and assigns.layout == :stacked,
           robot_x: @station + @gap + div(@station, 2),
-          storage_x: storage_x,
-          rack: %{x: rack_x, width: @rack, height: pictures},
+          storage_x: places.storage_box_x,
+          rack: places.rack,
           slots:
             for {id, index} <- Enum.with_index(slot_ids(sys, storage, count)) do
               %{
@@ -204,15 +248,7 @@ defmodule HZB.Systems.SampleChanger do
                   end
               }
             end,
-          # the way of a sample, in pieces between the pictures
-          way:
-            if robot? do
-              robot_x = @station + @gap + div(@station, 2)
-
-              "M#{cell_x + @cell_w + 12} #{middle} H#{robot_x - 44} M#{robot_x + 46} #{middle} H#{rack_x}"
-            else
-              "M#{cell_x + @cell_w + 12} #{middle} H#{rack_x}"
-            end,
+          way: way(assigns.layout, assigns.holder, robot?, places),
           moving?: busy?(View.current(sys, position, "status"))
         }
       end)
@@ -228,39 +264,41 @@ defmodule HZB.Systems.SampleChanger do
       />
 
       <%!-- the measurement position: a holder with the sample in it --%>
-      <rect
-        x={@holder.x - 12}
-        y={@holder.y - 12}
-        width={@frame.width}
-        height={@frame.height}
-        rx="10"
-        fill="var(--color-base-100)"
-        stroke="currentColor"
-      />
-      <g>
-        <title>Measurement position: {@mounted || "nothing mounted"}</title>
+      <g :if={@holder}>
         <rect
-          x={@holder.x}
-          y={@holder.y}
-          width={@frame.width - 24}
-          height={@frame.height - 24}
-          rx="6"
-          {holder_style(@mounted)}
+          x={@holder.x - 12}
+          y={@holder.y - 12}
+          width={@frame.width}
+          height={@frame.height}
+          rx="10"
+          fill="var(--color-base-100)"
+          stroke="currentColor"
         />
-        <text
-          x={@holder.x + div(@frame.width - 24, 2)}
-          y={@holder.y + 17}
-          text-anchor="middle"
-          font-size="11"
-          font-family="var(--font-mono, monospace)"
-          fill="currentColor"
-        >
-          {short(@mounted)}
-        </text>
+        <g>
+          <title>Measurement position: {@mounted || "nothing mounted"}</title>
+          <rect
+            x={@holder.x}
+            y={@holder.y}
+            width={@frame.width - 24}
+            height={@frame.height - 24}
+            rx="6"
+            {holder_style(@mounted)}
+          />
+          <text
+            x={@holder.x + div(@frame.width - 24, 2)}
+            y={@holder.y + 17}
+            text-anchor="middle"
+            font-size="11"
+            font-family="var(--font-mono, monospace)"
+            fill="currentColor"
+          >
+            {short(@mounted)}
+          </text>
+        </g>
       </g>
 
       <%!-- the robot, in the colour of its status --%>
-      <.sv_svg_state :if={@robot?} sys={@sys} role={@robot} param="status" key="drawing">
+      <.sv_svg_state :if={@robot_picture?} sys={@sys} role={@robot} param="status" key="drawing">
         <title>Robot</title>
         <path
           d={"M#{@robot_x - 6} #{@middle + 30} V#{@middle + 14} L#{@robot_x - 20} #{@middle - 16} L#{@robot_x + 20} #{@middle - 30}"}
@@ -293,11 +331,11 @@ defmodule HZB.Systems.SampleChanger do
 
       <%!-- the storage: a rack of slots, that scrolls when there are more
             than it shows --%>
-      <foreignObject x={@rack.x} y="0" width={@rack.width} height={@rack.height}>
+      <foreignObject x={@rack.x} y={@rack.y} width={@rack.width} height={@rack.height}>
         <div
           xmlns="http://www.w3.org/1999/xhtml"
           class="rounded-box border bg-base-100 text-xs"
-          style="box-sizing: border-box; height: 100%; overflow-y: auto; scrollbar-width: thin; padding: 5px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 26px; gap: 6px; align-content: start;"
+          style={"box-sizing: border-box; height: 100%; overflow-y: auto; scrollbar-width: thin; padding: 5px; display: grid; grid-template-columns: repeat(#{@rack.columns}, minmax(0, 1fr)); grid-auto-rows: 26px; gap: 6px; align-content: start;"}
           role="list"
           aria-label="Storage slots"
           tabindex="0"
@@ -318,7 +356,7 @@ defmodule HZB.Systems.SampleChanger do
       <foreignObject
         overflow="visible"
         x="0"
-        y={@boxes_y}
+        y={@position_y}
         width={@station}
         height={@position_box}
       >
@@ -364,7 +402,7 @@ defmodule HZB.Systems.SampleChanger do
         :if={@robot?}
         overflow="visible"
         x={@robot_box.x}
-        y={@boxes_y}
+        y={@robot_box.y}
         width={@station}
         height={@robot_box.height}
       >
@@ -403,7 +441,7 @@ defmodule HZB.Systems.SampleChanger do
           </div>
         </.drawing_box>
       </foreignObject>
-      <foreignObject overflow="visible" x={@storage_x} y={@boxes_y} width={@station} height="76">
+      <foreignObject overflow="visible" x={@storage_x} y={@storage_y} width={@station} height="76">
         <.drawing_box title="Storage">
           <:note>{@slot_count} slots</:note>
           <:status><.sv_status sys={@sys} role={@storage} key="drawing" /></:status>
@@ -419,6 +457,41 @@ defmodule HZB.Systems.SampleChanger do
         </.drawing_box>
       </foreignObject>
     </g>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :key, :string, default: "drawing"
+
+  @doc """
+  The holder of the measurement position of the sample changer at `at`,
+  with the sample in it, as HTML for a box of a setup's drawing
+  (`HZB.Systems.View.drawing_box/1`), in what the sample is measured in:
+  filled like a held slot with the sample's ID (cut off when long, whole in
+  its tooltip), dashed and empty with none. Draw `figure/1` with
+  `holder={false}` beside it.
+  """
+  def holder(assigns) do
+    position = View.role(assigns.at, "position")
+
+    assigns =
+      View.derive(assigns, fn assigns ->
+        %{
+          position: position,
+          mounted: sample(View.current(assigns.sys, position, "value"))
+        }
+      end)
+
+    ~H"""
+    <div
+      title={"Measurement position: #{@mounted || "nothing mounted"}"}
+      style={holder_box_style(@mounted)}
+    >
+      <span class="truncate" style="min-width: 0;">
+        <.sv_value sys={@sys} role={@position} param="value" key={@key} blank="nothing mounted" />
+      </span>
+    </div>
     """
   end
 
@@ -546,6 +619,118 @@ defmodule HZB.Systems.SampleChanger do
   # the height of the pictures above the boxes: that of the rack
   defp pictures(count), do: (count |> max(@min_rows) |> min(@max_rows)) * @row + 10
 
+  # the height of the rack of a :row, two slots a row
+  defp row_rack(count),
+    do: (div(count + 1, 2) |> max(@row_min_rows) |> min(@row_max_rows)) * @row + 10
+
+  # where the parts of the figure are, in `layout`: the boxes' left edges
+  # and top, the rack, the middle of the way and the holder's left edge
+  defp places(:stacked, robot?, count) do
+    pictures = pictures(count)
+    storage_x = if robot?, do: 2 * (@station + @gap), else: @station + @gap
+
+    rack_x = storage_x + div(@station - @rack, 2)
+
+    %{
+      robot_box_x: @station + @gap,
+      storage_box_x: storage_x,
+      boxes_y: pictures + @below,
+      position_y: pictures + @below,
+      robot_y: pictures + @below,
+      storage_y: pictures + @below,
+      middle: div(pictures, 2),
+      rack_x: rack_x,
+      rack: %{x: rack_x, y: 0, width: @rack, height: pictures, columns: 1},
+      cell_x: div(@station - @cell_w, 2)
+    }
+  end
+
+  defp places(:row, robot?, count) do
+    places = row_places(robot?)
+    rack = %{x: places.rack_x, y: 0, width: @row_rack, height: row_rack(count), columns: 2}
+
+    Map.merge(places, %{
+      boxes_y: 0,
+      position_y: 0,
+      robot_y: 0,
+      storage_y: 0,
+      middle: div(@position_box, 2),
+      rack: rack,
+      cell_x: 0
+    })
+  end
+
+  # a :grid: the storage's box and the rack above, the measurement position
+  # and the robot below them
+  defp places(:grid, _robot?, count) do
+    rack_h = row_rack(count)
+    right = @station + @row_way
+    bottom = rack_h + @row_way
+
+    %{
+      robot_box_x: right,
+      storage_box_x: 0,
+      boxes_y: bottom,
+      position_y: bottom,
+      robot_y: bottom,
+      storage_y: 0,
+      middle: bottom + div(@position_box, 2),
+      rack_x: right,
+      rack: %{x: right, y: 0, width: @station, height: rack_h, columns: 2},
+      cell_x: 0
+    }
+  end
+
+  # a :row from the left: the measurement position, the way, the robot (where
+  # there is one), the way, the rack and the storage
+  defp row_places(robot?) do
+    robot_x = @station + @row_way
+    rack_x = if robot?, do: robot_x + @station + @row_way, else: robot_x
+
+    %{robot_box_x: robot_x, rack_x: rack_x, storage_box_x: rack_x + @row_rack + @gap}
+  end
+
+  # the way of a sample, in pieces between the pictures, or in a :row
+  # between the boxes; without the holder from the measurement position's
+  # box
+  defp way(:row, _holder?, true, places) do
+    m = places.middle
+
+    "M#{@station} #{m} H#{places.robot_box_x} M#{places.robot_box_x + @station} #{m} H#{places.rack_x}"
+  end
+
+  defp way(:row, _holder?, false, places),
+    do: "M#{@station} #{places.middle} H#{places.rack_x}"
+
+  # a :grid: down from the rack to the robot, and on to the measurement
+  # position; without a robot down from the rack and over to it
+  defp way(:grid, _holder?, true, places) do
+    centre = places.rack_x + div(@station, 2)
+
+    "M#{@station} #{places.middle} H#{places.robot_box_x} M#{centre} #{places.rack.height} V#{places.robot_y}"
+  end
+
+  defp way(:grid, _holder?, false, places) do
+    centre = places.rack_x + div(@station, 2)
+    "M#{centre} #{places.rack.height} V#{places.middle} H#{@station}"
+  end
+
+  defp way(:stacked, holder?, robot?, places) do
+    m = places.middle
+
+    start =
+      if holder?,
+        do: "M#{places.cell_x + @cell_w + 12} #{m}",
+        else: "M#{div(@station, 2)} #{places.boxes_y} V#{m}"
+
+    if robot? do
+      robot_x = @station + @gap + div(@station, 2)
+      "#{start} H#{robot_x - 44} M#{robot_x + 46} #{m} H#{places.rack_x}"
+    else
+      "#{start} H#{places.rack_x}"
+    end
+  end
+
   # a status of the busy kind (300 to 399): something is on its way
   defp busy?([code | _text]) when is_integer(code), do: code >= 300 and code < 400
   defp busy?(_status), do: false
@@ -579,6 +764,16 @@ defmodule HZB.Systems.SampleChanger do
 
   defp holder_style(_sample),
     do: [fill: @held, stroke: "currentColor"]
+
+  @holder_box "display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; box-sizing: border-box; height: 24px; padding: 0 8px; border-radius: 6px;"
+
+  defp holder_box_style(nil),
+    do:
+      @holder_box <>
+        " border: 1px dashed color-mix(in oklab, currentColor 50%, transparent); opacity: 0.7;"
+
+  defp holder_box_style(_sample),
+    do: @holder_box <> " border: 1px solid currentColor; background-color: #{@held};"
 
   defp slot_title(%{state: :empty} = slot), do: "Slot #{slot.number}: empty"
 

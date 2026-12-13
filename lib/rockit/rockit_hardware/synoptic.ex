@@ -23,8 +23,9 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
   A setup with a sample changer (`sample_changer`, optional) has it in the
   top right (`HZB.Systems.SampleChanger.figure/1`), with a line from its
   measurement position to the reactor cell, which is where a mounted sample
-  is: the reactor temperature's box names the sample, above its
-  temperature.
+  is: the holder with the sample (`HZB.Systems.SampleChanger.holder/1`) is
+  in the reactor temperature's box, above the sample's temperature, and
+  not in the sample changer's figure.
 
   A setup may be without the MFC of the FTIR dilution (`gas_dosing.mfc_10`,
   optional): its place in the line is then drawn empty, the line's inlet
@@ -375,22 +376,8 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
           <.sv_input sys={@sys} role={@r.heater} param="target" key="drawing" />
           <.trend sys={@sys} role={@r.heater} row />
           <%!-- the sample the changer has mounted: it is in the cell --%>
-          <span
-            :if={@changer}
-            style="display: flex; gap: 4px; width: 100%; min-width: 0;"
-          >
-            Sample:
-            <b class="truncate" style="min-width: 0;">
-              <.sv_value
-                sys={@sys}
-                role={@changer.position}
-                param="value"
-                key="reactor"
-                blank="none"
-              />
-            </b>
-          </span>
-          <span :if={!@changer}>Sample:</span>
+          <SampleChanger.holder :if={@changer} sys={@sys} at={@r.sample_changer} />
+          <span>Sample:</span>
           <.readout sys={@sys} role={@r.sample} param="value" key="drawing" digits={1} width={9} />
           <.trend sys={@sys} role={@r.sample} />
         </.drawing_box>
@@ -446,6 +433,7 @@ defmodule HZB.Systems.RockitHardware.Synoptic do
         at={@r.sample_changer}
         x={@changer.x}
         y={@changer.y}
+        holder={false}
       />
 
       <%!-- the analyzers, coloured by their status, with a spinner while busy --%>
