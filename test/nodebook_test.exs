@@ -307,6 +307,140 @@ defmodule HZB.Systems.NodebookTest do
     end
   end
 
+  describe "SampleChanger in a setup's drawing" do
+    import Phoenix.Component, only: [sigil_H: 2]
+    import Phoenix.LiveViewTest, only: [render_component: 2]
+
+    alias HZB.Systems.SampleChanger
+
+    @values %{
+      {"storage", "value"} => ["S1", "", "S3", "", "", ""],
+      {"position", "value"} => "S3",
+      {"position", "status"} => [301, "mounting"]
+    }
+
+    defp render_setup(body, values \\ @values) do
+      node = load_node("nodebook_sample_changer")
+
+      render_component(SecantSystems.ViewCase.Body,
+        id: "body",
+        sys: node_context(node, "sample_changer", values: values),
+        body: body
+      )
+      |> LazyHTML.from_fragment()
+    end
+
+    test "in a row: the boxes side by side, the way between them, no holder" do
+      doc =
+        render_setup(fn assigns ->
+          ~H"""
+          <svg><SampleChanger.figure sys={@sys} layout={:row} holder={false} /></svg>
+          """
+        end)
+
+      sys = node_context(load_node("nodebook_sample_changer"), "sample_changer")
+      assert SampleChanger.size(sys, nil, :row) == {1120, 106}
+      assert SampleChanger.position_anchor(sys, nil, :row) == {125, 104}
+
+      boxes =
+        for fo <- LazyHTML.query(doc, "foreignObject[y='0']"),
+            [x] = LazyHTML.attribute(fo, "x"),
+            do: x
+
+      # the measurement position, the robot, the rack and the storage
+      assert Enum.sort_by(boxes, &String.to_integer/1) == ~w(0 280 560 870)
+
+      # the slots in two columns, all six shown
+      rack = LazyHTML.query(doc, ~s([role="list"]))
+      assert rack |> LazyHTML.attribute("style") |> hd() =~ "repeat(2, "
+      assert rack |> LazyHTML.query(~s([role="listitem"])) |> Enum.count() == 6
+
+      # no pictures of the holder or the robot; the way, lit while moving
+      assert LazyHTML.query(doc, "g > title") |> Enum.count() == 0
+      assert LazyHTML.query(doc, ".sv-svg-state") |> Enum.count() == 0
+
+      assert doc
+             |> LazyHTML.query(
+               ~s|path[d="M250 52 H280 M530 52 H560"][stroke="var(--color-info)"]|
+             )
+             |> Enum.count() == 1
+    end
+
+    test "two by two: the storage and its rack above, the measurement position and the robot below" do
+      doc =
+        render_setup(fn assigns ->
+          ~H"""
+          <svg><SampleChanger.figure sys={@sys} layout={:grid} holder={false} /></svg>
+          """
+        end)
+
+      sys = node_context(load_node("nodebook_sample_changer"), "sample_changer")
+      assert SampleChanger.size(sys, nil, :grid) == {530, 240}
+      # the bottom left: where a setup's line starts
+      assert SampleChanger.position_anchor(sys, nil, :grid) == {125, 240}
+
+      places =
+        for fo <- LazyHTML.query(doc, "foreignObject"),
+            [x] = LazyHTML.attribute(fo, "x"),
+            [y] = LazyHTML.attribute(fo, "y"),
+            title = fo |> LazyHTML.query(".font-semibold") |> LazyHTML.text(),
+            do: {title, x, y}
+
+      assert Enum.sort(places) == [
+               {"", "280", "0"},
+               {"Measurement position", "0", "136"},
+               {"Robot", "280", "136"},
+               {"Storage", "0", "0"}
+             ]
+
+      # the slots in two columns; no pictures of the holder or the robot
+      assert doc |> LazyHTML.query(~s([role="list"])) |> LazyHTML.attribute("style") |> hd() =~
+               "repeat(2, "
+
+      assert LazyHTML.query(doc, "g > title") |> Enum.count() == 0
+
+      # the way down from the rack to the robot and on, lit while moving
+      assert doc
+             |> LazyHTML.query(
+               ~s|path[d="M250 188 H280 M405 106 V136"][stroke="var(--color-info)"]|
+             )
+             |> Enum.count() == 1
+    end
+
+    test "stacked without the holder: the way ends at the measurement position's box" do
+      doc =
+        render_setup(fn assigns ->
+          ~H"""
+          <svg><SampleChanger.figure sys={@sys} holder={false} /></svg>
+          """
+        end)
+
+      assert LazyHTML.query(doc, "g > title") |> LazyHTML.text() == "Robot"
+
+      assert LazyHTML.query(doc, ~s|path[d="M125 216 V101 H341 M431 101 H526"]|) |> Enum.count() ==
+               1
+    end
+
+    test "the holder: the sample's ID filled like a held slot, dashed with none" do
+      holder = fn values ->
+        render_setup(
+          fn assigns -> ~H"<SampleChanger.holder sys={@sys} />" end,
+          values
+        )
+        |> LazyHTML.query(~s([title^="Measurement position"]))
+      end
+
+      mounted = holder.(@values)
+      assert LazyHTML.attribute(mounted, "title") == ["Measurement position: S3"]
+      assert LazyHTML.text(mounted) =~ "S3"
+      assert mounted |> LazyHTML.attribute("style") |> hd() =~ "background-color"
+
+      empty = holder.(%{{"position", "value"} => ""})
+      assert LazyHTML.attribute(empty, "title") == ["Measurement position: nothing mounted"]
+      assert empty |> LazyHTML.attribute("style") |> hd() =~ "1px dashed"
+    end
+  end
+
   describe "GasMixture" do
     @value %{
       "gas_list" => ["H2", "CO", "CO2", "N2"],

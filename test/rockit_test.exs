@@ -9,6 +9,9 @@ defmodule HZB.Systems.RockitTest do
   alias HZB.Systems.{RockitGasRouting, RockitValveManifold}
   alias HZB.Systems.RockitAbstractionLayer.Overview
 
+  # the abstraction layer's drawing, higher where there is a sample changer
+  @overview ~s(svg[viewBox*=" 1750 "])
+
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
 
   describe "ReactorCell" do
@@ -267,14 +270,20 @@ defmodule HZB.Systems.RockitTest do
         assert LazyHTML.query(drawing, ~s|g[transform="translate(1214 88)"]|) |> Enum.count() == 1
         assert LazyHTML.query(drawing, ~s|path[d="M1339 408 V468 H1192"]|) |> Enum.count() == 1
 
-        # that box names the sample, and has the room for it
+        # that box has the holder with the sample, and the room for it; the
+        # changer's figure is without it
         [reactor] =
           drawing
           |> LazyHTML.query(~s|foreignObject[y="377"][height="150"] .hzb-box|)
           |> Enum.to_list()
 
         assert LazyHTML.text(reactor) =~ "Reactor temperature"
-        assert reactor |> LazyHTML.query("b.truncate") |> LazyHTML.text() =~ "S2"
+
+        assert reactor
+               |> LazyHTML.query(~s([title="Measurement position: S2"]))
+               |> LazyHTML.text() =~ "S2"
+
+        refute drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~ "Measurement position"
 
         # and its panel is with the other parts' panels
         assert doc |> LazyHTML.query("details") |> LazyHTML.text() =~ "Next sample"
@@ -319,7 +328,7 @@ defmodule HZB.Systems.RockitTest do
           |> Enum.to_list()
 
         assert LazyHTML.text(reactor) =~ "Sample:"
-        assert reactor |> LazyHTML.query("b.truncate") |> Enum.count() == 0
+        assert reactor |> LazyHTML.query(~s([title^="Measurement position"])) |> Enum.count() == 0
       end
     end
 
@@ -402,7 +411,7 @@ defmodule HZB.Systems.RockitTest do
           |> render_node_view("abstraction_layer", values: values, mode: mode)
           |> LazyHTML.from_fragment()
 
-        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+        drawing = LazyHTML.query(doc, @overview)
         shown = LazyHTML.text(drawing)
 
         for n <- 1..3, do: assert(shown =~ "MFC group #{n}")
@@ -451,7 +460,7 @@ defmodule HZB.Systems.RockitTest do
         html = render_node_view(node, "abstraction_layer", values: values, mode: mode)
         refute html =~ ~r/>\s*missing\s*</
         doc = LazyHTML.from_fragment(html)
-        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+        drawing = LazyHTML.query(doc, @overview)
 
         # the group's box, where its line starts
         box = LazyHTML.query(drawing, ~s|foreignObject[x="10"][y="480"] .hzb-box|)
@@ -488,7 +497,7 @@ defmodule HZB.Systems.RockitTest do
         html = render_node_view(node, "abstraction_layer", mode: mode)
         refute html =~ ~r/>\s*missing\s*</
         doc = LazyHTML.from_fragment(html)
-        drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+        drawing = LazyHTML.query(doc, @overview)
 
         assert LazyHTML.query(drawing, ~s|foreignObject[x="10"] .hzb-box|) |> Enum.count() == 3
         refute LazyHTML.text(drawing) =~ "MFC group 4"
@@ -529,6 +538,223 @@ defmodule HZB.Systems.RockitTest do
       assert Enum.count(gases) == 9
     end
 
+    test "the drawing has the reactor's readings and, above it, the sample changer, live and recorded" do
+      node = load_node("rockit_abstraction_layer_reactor")
+
+      values = %{
+        {"heating.temperature", "value"} => 251.5,
+        {"heating.temperature", "target"} => 300.0,
+        {"sample_temperature.temperature", "value"} => 249.0,
+        {"reactor_pressure.pressure", "value"} => 1.25,
+        {"sample_changer.storage", "value"} => ["S1", "S2", "", "", "", ""],
+        {"sample_changer.position", "value"} => "S2"
+      }
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, "abstraction_layer", values: values, mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, @overview)
+
+        # higher by the sample changer and the plots above it
+        assert [viewbox] = drawing |> Enum.at(0) |> LazyHTML.attribute("viewBox")
+        assert viewbox == "0 -322 1750 962"
+
+        # the reactor's box on the reactor line, as high as its rows
+        [reactor] =
+          drawing
+          |> LazyHTML.query(~s|foreignObject[x="656"][y="29"][height="123"] .hzb-box|)
+          |> Enum.to_list()
+
+        shown = LazyHTML.text(reactor)
+        assert shown =~ "Reactor"
+        assert shown =~ "251.5 °C"
+        assert shown =~ "249.0 °C"
+        assert shown =~ "1.250 bar"
+        # the holder with the sample: it is in the reactor, not in the changer
+        assert reactor
+               |> LazyHTML.query(~s([title="Measurement position: S2"]))
+               |> LazyHTML.text() =~ "S2"
+
+        refute drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~ "Measurement position"
+
+        # its heater's target, set from the drawing in a live view only
+        assert reactor
+               |> LazyHTML.query(~s|input[name="value"]:not([disabled])|)
+               |> Enum.count() == if(mode == :live, do: 1, else: 0)
+
+        # the sample changer two by two in the top right, and a line from its
+        # measurement position down, over to the reactor and into its box
+        assert LazyHTML.text(drawing) =~ "Sample changer"
+
+        assert drawing
+               |> LazyHTML.query(~s(foreignObject [role="list"] [role="listitem"]))
+               |> Enum.flat_map(&LazyHTML.attribute(&1, "title")) ==
+                 ["Slot 1: S1", "Slot 2: S2, at the measurement position"] ++
+                   for(n <- 3..6, do: "Slot #{n}: empty")
+
+        assert LazyHTML.query(drawing, ~s|g[transform="translate(1196 -282)"]|) |> Enum.count() ==
+                 1
+
+        assert LazyHTML.query(drawing, ~s|path[d="M1321 -42 V0 H781 V17"]|) |> Enum.count() == 1
+
+        # their panels below, folded
+        details = doc |> LazyHTML.query("details") |> LazyHTML.text()
+        assert details =~ "Reactor, sample changer in detail"
+        assert details =~ "Heating"
+        assert details =~ "Sample temperature"
+        assert details =~ "Reactor pressure"
+        assert details =~ "Next sample"
+      end
+    end
+
+    test "a setup without the reactor's parts or the sample changer leaves them out" do
+      # without the gas analysis too, which has the drawing higher by its plots
+      node =
+        "rockit_abstraction_layer_reactor"
+        |> load_node()
+        |> without_role("abstraction_layer", "gas_analysis")
+
+      without = fn roles ->
+        Enum.reduce(roles, node, &without_role(&2, "abstraction_layer", &1))
+      end
+
+      parts = ~w(heating sample_temperature reactor_pressure sample_changer)
+
+      for {node, height, details} <- [
+            # a node from before them, and one that has left them all out
+            {load_node("rockit_abstraction_layer"), 32, nil},
+            {without.(parts), 32, nil},
+            {without.(["sample_changer"]), 95, "Reactor in detail"},
+            {without.(~w(heating sample_temperature reactor_pressure)), 60,
+             "Sample changer in detail"}
+          ],
+          mode <- [:live, :historical] do
+        assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
+        html = render_node_view(node, "abstraction_layer", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        drawing = LazyHTML.query(doc, @overview)
+
+        changer? = details == "Sample changer in detail"
+        [viewbox] = drawing |> Enum.at(0) |> LazyHTML.attribute("viewBox")
+        assert viewbox == "0 0 1750 640" or changer?
+        assert LazyHTML.text(drawing) =~ "Sample changer" == changer?
+
+        [reactor] =
+          drawing
+          |> LazyHTML.query(~s|foreignObject[x="656"][height="#{height}"] .hzb-box|)
+          |> Enum.to_list()
+
+        assert LazyHTML.text(reactor) =~ "Reactor"
+        # the reactor's rows only where it has its parts
+        assert LazyHTML.text(reactor) =~ "Heater" == (details == "Reactor in detail")
+
+        # their panels, folded, those the setup has
+        summaries =
+          doc |> LazyHTML.query("details > summary") |> Enum.map(&String.trim(LazyHTML.text(&1)))
+
+        assert Enum.filter(summaries, &(&1 =~ ~r/Reactor|Sample changer/)) == List.wrap(details)
+      end
+
+      # without the heater only: no target to set, the rest as ever
+      reactor =
+        without.(["heating"])
+        |> render_node_view("abstraction_layer")
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s|#{@overview} foreignObject[x="656"] .hzb-box|)
+
+      refute LazyHTML.text(reactor) =~ "Heater"
+      assert LazyHTML.text(reactor) =~ "Pressure"
+      assert LazyHTML.query(reactor, "input") |> Enum.count() == 0
+    end
+
+    test "the gas analysis' plots, one at a time, in the top left, live and recorded" do
+      node = load_node("rockit_abstraction_layer_reactor")
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, "abstraction_layer", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        drawing = html |> LazyHTML.from_fragment() |> LazyHTML.query(@overview)
+
+        [box] =
+          drawing
+          |> LazyHTML.query(~s|foreignObject[x="10"][y="-310"][width="1156"][height="290"]|)
+          |> Enum.to_list()
+
+        # a tab for each analyzer's plot, the first one shown, and only it
+        assert box
+               |> LazyHTML.query(~s([aria-label="Gas analysis plot"] [role="tab"]))
+               |> Enum.map(&String.trim(LazyHTML.text(&1))) ==
+                 ["MS", "GC", "FTIR", "FTIR spectrum"]
+
+        assert box
+               |> LazyHTML.query(~s([aria-label="Gas analysis plot"] [aria-selected="true"]))
+               |> LazyHTML.text()
+               |> String.trim() == "MS"
+
+        assert [shown] = box |> LazyHTML.query("[data-plot]") |> LazyHTML.attribute("data-plot")
+        assert shown == "ms"
+        assert box |> LazyHTML.query(~s([id^="history-svplot-"])) |> Enum.count() == 1
+      end
+    end
+
+    test "the gas analysis' plots: only the analyzers the setup has, and none without any" do
+      node = load_node("rockit_abstraction_layer_reactor")
+
+      tabs = fn node ->
+        node
+        |> render_node_view("abstraction_layer")
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s(#{@overview} [aria-label="Gas analysis plot"] [role="tab"]))
+        |> Enum.map(&String.trim(LazyHTML.text(&1)))
+      end
+
+      # without the FTIR, then without the gas analysis
+      without_ftir = without_role(node, "gas_analysis_system", "ftir")
+      assert {:ok, _definition, _match} = match_node_view(without_ftir, "abstraction_layer")
+      assert tabs.(without_ftir) == ["MS", "GC"]
+
+      # without the sample changer, as wide as the drawing
+      assert node
+             |> without_role("abstraction_layer", "sample_changer")
+             |> render_node_view("abstraction_layer")
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query(~s|#{@overview} foreignObject[x="10"][width="1726"]|)
+             |> Enum.count() == 1
+
+      without = without_role(node, "abstraction_layer", "gas_analysis")
+      assert {:ok, _definition, _match} = match_node_view(without, "abstraction_layer")
+      assert tabs.(without) == []
+      refute without |> render_node_view("abstraction_layer") =~ "Gas analysis"
+    end
+
+    test "the gas analysis' plots: a tab shows its plot, while the setup has it" do
+      alias HZB.Systems.RockitGasAnalysis.Plots
+
+      node = load_node("rockit_abstraction_layer_reactor")
+      sys = node_context(node, "abstraction_layer")
+      {:ok, socket} = Plots.mount(%Phoenix.LiveView.Socket{})
+      {:ok, socket} = Plots.update(%{id: "plots", sys: sys, at: "gas_analysis"}, socket)
+      assert elem(socket.assigns.shown, 0) == "ms"
+
+      {:noreply, socket} = Plots.handle_event("show", %{"plot" => "ftir_spectrum"}, socket)
+
+      assert socket.assigns.shown ==
+               {"ftir_spectrum", "FTIR spectrum", "FTIR: spectrum", "gas_analysis.ftir.spectrum"}
+
+      # the setup loses the FTIR: the first plot it has
+      without =
+        node_context(without_role(node, "gas_analysis_system", "ftir"), "abstraction_layer")
+
+      {:ok, socket} = Plots.update(%{id: "plots", sys: without, at: "gas_analysis"}, socket)
+      assert elem(socket.assigns.shown, 0) == "ms"
+
+      # an unknown tab: the first
+      {:noreply, socket} = Plots.handle_event("show", %{"plot" => "nmr"}, socket)
+      assert elem(socket.assigns.shown, 0) == "ms"
+    end
+
     test "the drawing lights the way the modes lead the gas, from their value" do
       thick = fn modes ->
         load_node("rockit_abstraction_layer")
@@ -554,7 +780,7 @@ defmodule HZB.Systems.RockitTest do
       assert "M320 213 H360 C430 213 430 75 500 75" in lit
       refute "M320 75 H500" in lit
       # through the reactor, not past it, and on to the pump
-      assert "M610 160 V90 H710 M810 90 H910 V160" in lit
+      assert "M610 160 V90 H656 M906 90 H910 V160" in lit
       refute "M610 160 H910" in lit
       assert "M1630 75 H1690" in lit
       refute "M1330 160 H1690" in lit
@@ -566,7 +792,7 @@ defmodule HZB.Systems.RockitTest do
         |> render_node_view("abstraction_layer")
         |> LazyHTML.from_fragment()
 
-      drawing = LazyHTML.query(doc, ~s(svg[viewBox="0 0 1750 640"]))
+      drawing = LazyHTML.query(doc, @overview)
 
       zones =
         drawing
@@ -585,9 +811,9 @@ defmodule HZB.Systems.RockitTest do
       assert Enum.uniq(zones) == zones
       assert tints == zones
 
-      # the boxes of the groups and of the module have none
+      # the boxes of the groups, of the reactor and of the module have none
       assert drawing |> LazyHTML.query("foreignObject .hzb-box") |> Enum.count() ==
-               length(zones) + 4
+               length(zones) + 5
     end
 
     test "a mode's name too long for its box takes another line, not the box's border" do
