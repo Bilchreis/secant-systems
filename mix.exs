@@ -109,10 +109,12 @@ defmodule SecantSystems.MixProject do
           HZB.Systems.PotentiostatChannel
         ],
         "ROCK-IT systems": [~r/^HZB\.Systems\.(Rockit|ReactorCell)/],
+        "SOTEX systems": [~r/^HZB\.Systems\.BatteryHotel/],
         "Building blocks": [
           HZB.Systems.View,
           HZB.Systems.Regulated,
           HZB.Systems.Sensor,
+          HZB.Systems.SubsystemLinks,
           HZB.Systems.Compounds
         ],
         Roles: [~r/^HZB\.Systems\.\w+\.\w+$/],

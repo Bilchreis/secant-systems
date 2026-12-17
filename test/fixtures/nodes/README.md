@@ -13,6 +13,7 @@ resolves them.
 | `rockit_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it> | `ee441f3` (2026-12-01) |
 | `rockit_abstraction_layer_ftir_dilution.json` (with the MFC group of the FTIR dilution and the sample changer), `rockit_hardware_sample_changer.json` (with the sample changer) | the same | `6c48a9c` (2026-12-07), read from its running sim nodes |
 | `rockit_abstraction_layer_reactor.json` (the abstraction layer with the reactor's heating, sample temperature and pressure, and the gas analysis, as well) | the same | `aabf355` with changes not yet committed (2026-12-13), read from its running sim node |
+| `sotex_hotel.json` (the simulated battery hotel, `sim_hotel_cfg.py`, with its six slots proxied from the potentiostat, pressure and temperature nodes) | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/sotex-potentiostats> | `eca5bec` (2026-12-14), read from its running sim node |
 
 Each was captured by starting the sim node the way that repository's
 `test/test_secop_systems.py` does (with the device nodes it needs) and

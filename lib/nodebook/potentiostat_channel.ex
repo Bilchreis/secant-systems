@@ -106,6 +106,26 @@ defmodule HZB.Systems.PotentiostatChannel do
 
   @doc "The channel at `at`: queue, monitors and recorded channels."
   def panel(assigns) do
+    ~H"""
+    <.grid>
+      <.queue sys={@sys} at={@at} title={@title} />
+      <div class="flex flex-col gap-3 min-w-0">
+        <.plots sys={@sys} at={@at} />
+      </div>
+    </.grid>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+  attr :title, :string, default: "Potentiostat channel"
+
+  @doc """
+  The queue of the channel at `at`, one column of `panel/1`: its status and
+  buttons, the items and the finished runs. A system of systems that puts
+  something of its own in the other column takes this and `plots/1`.
+  """
+  def queue(assigns) do
     role = &View.role(assigns.at, &1)
 
     assigns =
@@ -114,96 +134,116 @@ defmodule HZB.Systems.PotentiostatChannel do
           queue: role.("queue"),
           editor_id: Widgets.dom_id(a.sys, [:queue_editor, role.("queue")]),
           controls_id: Widgets.dom_id(a.sys, [:controls, role.("queue")]),
+          cycle: role.("cycle"),
+          sequence: role.("sequence"),
+          queue_info: @queue_info
+        }
+      end)
+
+    ~H"""
+    <.section title={@title} subtitle="Measurement queue">
+      <:actions>
+        <.status sys={@sys} role={@queue} />
+      </:actions>
+      <.live_component module={Controls} id={@controls_id} sys={@sys} role={@queue} />
+      <.live_component
+        module={QueueEditor}
+        id={@editor_id}
+        sys={@sys}
+        role={@queue}
+        cycle={@cycle}
+        sequence={@sequence}
+      />
+      <details
+        :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
+        phx-mounted={JS.ignore_attributes(["open"])}
+        class="text-xs"
+      >
+        <summary class="opacity-60 cursor-pointer">Node values</summary>
+        <div
+          :for={{param, label} <- @queue_info}
+          :if={reads?(@sys, @queue, param)}
+          class="flex flex-wrap justify-between gap-x-3 opacity-70"
+        >
+          <span>{label} <span class="font-mono opacity-70">{@queue}:{param}</span></span>
+          <.sv_value sys={@sys} role={@queue} param={param} />
+        </div>
+      </details>
+    </.section>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+
+  @doc """
+  The plots of the channel at `at`, the other column of `panel/1`: the
+  voltammogram and the cell under it, as sections for a column of the
+  caller's.
+  """
+  def plots(assigns) do
+    role = &View.role(assigns.at, &1)
+
+    assigns =
+      View.derive(assigns, fn a ->
+        %{
+          queue: role.("queue"),
           cycle_id: Widgets.dom_id(a.sys, [:cycle, role.("queue")]),
           plots_id: Widgets.dom_id(a.sys, [:cell_plots, role.("queue")]),
           potential: role.("potential_monitor"),
           current: role.("current_monitor"),
           xy: Map.new(~w(potential current cycle), &{&1, role.(&1)}),
           sequence: role.("sequence"),
-          queue_info: @queue_info,
           channels: for({name, label} <- @channels, do: {role.(name), label})
         }
       end)
 
     ~H"""
-    <.grid>
-      <.section title={@title} subtitle="Measurement queue">
-        <:actions>
-          <.status sys={@sys} role={@queue} />
-        </:actions>
-        <.live_component module={Controls} id={@controls_id} sys={@sys} role={@queue} />
+    <.section
+      :if={present?(@sys, @xy["potential"]) and present?(@sys, @xy["current"])}
+      title="Voltammogram"
+    >
+      <:actions>
         <.live_component
-          module={QueueEditor}
-          id={@editor_id}
+          module={Cycle}
+          id={@cycle_id}
           sys={@sys}
-          role={@queue}
+          queue={@queue}
           cycle={@xy["cycle"]}
           sequence={@sequence}
         />
-        <details
-          :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
-          phx-mounted={JS.ignore_attributes(["open"])}
-          class="text-xs"
-        >
-          <summary class="opacity-60 cursor-pointer">Node values</summary>
-          <div
-            :for={{param, label} <- @queue_info}
-            :if={reads?(@sys, @queue, param)}
-            class="flex flex-wrap justify-between gap-x-3 opacity-70"
-          >
-            <span>{label} <span class="font-mono opacity-70">{@queue}:{param}</span></span>
-            <.sv_value sys={@sys} role={@queue} param={param} />
-          </div>
-        </details>
-      </.section>
-      <div class="flex flex-col gap-3 min-w-0">
-        <.section
-          :if={present?(@sys, @xy["potential"]) and present?(@sys, @xy["current"])}
-          title="Voltammogram"
-        >
-          <:actions>
-            <.live_component
-              module={Cycle}
-              id={@cycle_id}
-              sys={@sys}
-              queue={@queue}
-              cycle={@xy["cycle"]}
-              sequence={@sequence}
-            />
-          </:actions>
-          <.sv_xy_plot
-            sys={@sys}
-            x={@xy["potential"]}
-            y={@xy["current"]}
-            series={@xy["cycle"]}
-            segment={{@queue, "_current_item"}}
-            height={320}
-          />
-        </.section>
-        <.section title="Cell">
-          <.field label="Potential">
-            <.readout sys={@sys} role={@potential} param="value" digits={4} />
-          </.field>
-          <.field label="Current">
-            <.readout sys={@sys} role={@current} param="value" digits={4} />
-          </.field>
-          <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
-            <summary class="opacity-70 cursor-pointer">Latest recorded sample</summary>
-            <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
-              <.readout sys={@sys} role={role} param="value" digits={4} />
-            </.field>
-          </details>
-          <.live_component
-            module={CellPlots}
-            id={@plots_id}
-            sys={@sys}
-            queue={@queue}
-            monitors={{@potential, @current}}
-            recorded={{@xy["potential"], @xy["current"]}}
-          />
-        </.section>
-      </div>
-    </.grid>
+      </:actions>
+      <.sv_xy_plot
+        sys={@sys}
+        x={@xy["potential"]}
+        y={@xy["current"]}
+        series={@xy["cycle"]}
+        segment={{@queue, "_current_item"}}
+        height={320}
+      />
+    </.section>
+    <.section title="Cell">
+      <.field label="Potential">
+        <.readout sys={@sys} role={@potential} param="value" digits={4} />
+      </.field>
+      <.field label="Current">
+        <.readout sys={@sys} role={@current} param="value" digits={4} />
+      </.field>
+      <details phx-mounted={JS.ignore_attributes(["open"])} class="text-sm">
+        <summary class="opacity-70 cursor-pointer">Latest recorded sample</summary>
+        <.field :for={{role, label} <- @channels} :if={present?(@sys, role)} label={label}>
+          <.readout sys={@sys} role={role} param="value" digits={4} />
+        </.field>
+      </details>
+      <.live_component
+        module={CellPlots}
+        id={@plots_id}
+        sys={@sys}
+        queue={@queue}
+        monitors={{@potential, @current}}
+        recorded={{@xy["potential"], @xy["current"]}}
+      />
+    </.section>
     """
   end
 end

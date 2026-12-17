@@ -13,9 +13,11 @@ service itself reads nothing but `lib/`. So code in `lib/` may use only other
 - Working examples: `test/fixtures/systems_sample/` and `test/support/systems/`
   in secant-service.
 - Namespace: `HZB.Systems.<System>`; one file per system schema, under
-  `lib/<repository of the schema>/` (`lib/nodebook/`, `lib/rockit/`), role
+  `lib/<repository of the schema>/` (`lib/nodebook/`, `lib/rockit/`,
+  `lib/sotex/`), role
   modules in `lib/<repository>/<system>/`. Shared building blocks
-  (`HZB.Systems.View`, `Regulated`, `Sensor`, `Compounds`) sit in `lib/`.
+  (`HZB.Systems.View`, `Regulated`, `Sensor`, `Compounds`, `SubsystemLinks`)
+  sit in `lib/`.
 - Device definitions expose `declarations(at)` and `panel/1` (with `at`, the
   subsystem role path) so systems of systems reuse them; keep that pattern.
   Require only what a panel cannot do without (value, target, status), make
