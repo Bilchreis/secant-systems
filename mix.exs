@@ -114,7 +114,6 @@ defmodule SecantSystems.MixProject do
           HZB.Systems.View,
           HZB.Systems.Regulated,
           HZB.Systems.Sensor,
-          HZB.Systems.SubsystemLinks,
           HZB.Systems.Compounds
         ],
         Roles: [~r/^HZB\.Systems\.\w+\.\w+$/],

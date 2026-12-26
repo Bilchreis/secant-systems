@@ -146,18 +146,18 @@ defmodule HZB.Systems.PotentiostatChannel.ControlsTest do
   describe "pressing a button" do
     test "runs its command" do
       [100, "idle"] |> sys() |> update() |> press("go")
-      assert_received {:sv_command, "queue", "go", nil}
+      assert_received {:sv_command, "queue", "go", nil, _session}
 
       [300, "running"] |> sys(@running) |> update() |> press("hold") |> press("stop")
-      assert_received {:sv_command, "queue", "hold", nil}
-      assert_received {:sv_command, "queue", "stop", nil}
+      assert_received {:sv_command, "queue", "hold", nil, _session}
+      assert_received {:sv_command, "queue", "stop", nil, _session}
     end
 
     test "runs nothing where the button is off, or for another command" do
       [300, "running"] |> sys(@running) |> update() |> press("go")
       [100, "idle"] |> sys() |> update() |> press("stop") |> press("_clear")
       [100, "idle"] |> sys(@waiting, writable?: false) |> update() |> press("go")
-      refute_received {:sv_command, _role, _command, _arg}
+      refute_received {:sv_command, _role, _command, _arg, _session}
     end
 
     test "shows the node's refusal in words, the whole message in the tooltip" do

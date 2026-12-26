@@ -4,21 +4,16 @@ defmodule HZB.Systems.BatteryHotel.Overview do
   queue does and the cell's potential, current, pressure and temperature
   (`HZB.Systems.BatteryHotelSlot.summary/1`). Nothing is operated here: a
   card is a link to the view of its slot, live from a live view and in the
-  same session, at the same time, from a historical one.
+  same recording, at the same time, from a historical one. The card of a slot
+  without a view is no link.
 
   A LiveView component, given `sys`, the role path `at` of the hotel and the
-  role paths of its slots as `slots` (`{role path, title}`). It looks the
-  addresses of the slots' views up once the page is connected
-  (`HZB.Systems.SubsystemLinks`); until then, and for a slot without a view,
-  the card is no link.
+  role paths of its slots as `slots` (`{role path, title}`).
   """
   use Phoenix.LiveComponent
 
-  alias HZB.Systems.{BatteryHotelSlot, SubsystemLinks, View}
+  alias HZB.Systems.{BatteryHotelSlot, View}
   alias SecantServiceWeb.SystemView.Widgets
-
-  @impl true
-  def mount(socket), do: {:ok, assign(socket, links: %{}, looked_up?: false)}
 
   # `sys` is new on every value update: the rest is assigned piece by piece
   @impl true
@@ -29,29 +24,8 @@ defmodule HZB.Systems.BatteryHotel.Overview do
      |> assign(
        :slots,
        for({slot, title} <- slots, BatteryHotelSlot.summary?(sys, slot), do: {slot, title})
-     )
-     |> assign(:query, SubsystemLinks.at_query(sys.mode, sys.at))
-     |> look_up(sys, Enum.map(slots, &elem(&1, 0)))}
+     )}
   end
-
-  defp look_up(%{assigns: %{looked_up?: false}} = socket, sys, roles) do
-    if connected?(socket) do
-      origin = SubsystemLinks.origin(sys)
-
-      socket
-      |> assign(:looked_up?, true)
-      |> start_async(:links, fn -> SubsystemLinks.lookup(origin, roles) end)
-    else
-      socket
-    end
-  end
-
-  defp look_up(socket, _sys, _roles), do: socket
-
-  @impl true
-  def handle_async(:links, {:ok, links}, socket), do: {:noreply, assign(socket, :links, links)}
-  # without the addresses the cards stay what they are
-  def handle_async(:links, {:exit, _reason}, socket), do: {:noreply, socket}
 
   @impl true
   def render(assigns) do
@@ -69,7 +43,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
           sys={@sys}
           slot={slot}
           title={title}
-          href={@links[slot] && @links[slot] <> @query}
+          href={Widgets.subsystem_path(@sys, slot)}
         />
       </div>
     </div>

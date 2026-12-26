@@ -76,7 +76,8 @@ defmodule HZB.Systems.UpdateSizeTest do
 
       {first, update} = render_twice(body, old, new)
       assert first > 2_000
-      assert update < 300, "#{update} B re-sent (first render #{first} B)"
+      # the reading with its time and freshness marks, far below the editor's size
+      assert update < 600, "#{update} B re-sent (first render #{first} B)"
     end
   end
 

@@ -136,7 +136,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
   describe "removing" do
     test "runs _remove with the item's id" do
       with_queue() |> update() |> event("remove", %{"id" => "c"})
-      assert_received {:sv_command, "queue", "_remove", ~s(["c"])}
+      assert_received {:sv_command, "queue", "_remove", ~s(["c"]), _session}
     end
 
     test "under a subsystem, for the queue's role path there" do
@@ -149,7 +149,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
         )
 
       event(socket, "remove", %{"id" => "c"})
-      assert_received {:sv_command, "ch1.queue", "_remove", ~s(["c"])}
+      assert_received {:sv_command, "ch1.queue", "_remove", ~s(["c"]), _session}
     end
 
     test "nothing for an unknown item, while a removal is pending, or when acting is not possible" do
@@ -164,7 +164,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       with_queue(@queue, mode: :historical) |> update() |> event("remove", %{"id" => "c"})
       with_queue(@queue, writable?: false) |> update() |> event("remove", %{"id" => "c"})
 
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
     end
   end
 
@@ -173,7 +173,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       with_queue(queue) |> update() |> event(event, params)
 
       receive do
-        {:sv_command, "queue", "_move", arg} -> Jason.decode!(arg)
+        {:sv_command, "queue", "_move", arg, _session} -> Jason.decode!(arg)
       after
         0 -> nil
       end
@@ -220,7 +220,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       |> update()
       |> event("up", %{"id" => "c"})
 
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
     end
   end
 
@@ -231,7 +231,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
         |> update()
         |> event("submit", %{"technique" => "OCV", "p" => %{"duration" => "120"}})
 
-      assert_received {:sv_command, "queue", "_submit", arg}
+      assert_received {:sv_command, "queue", "_submit", arg, _session}
       assert %{"items" => items, "position" => -1} = Jason.decode!(arg)
       assert %{"technique" => "OCV", "parameters" => %{"duration" => 120}} = Jason.decode!(items)
       assert socket.assigns.entries["duration"] == "120"
@@ -239,7 +239,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
 
     test "an invalid entry sends nothing and shows its error" do
       socket = sys() |> update() |> event("submit", %{"p" => %{"duration" => "-5"}})
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
       assert socket.assigns.errors == %{"duration" => "at least 0"}
     end
 
@@ -251,14 +251,14 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       |> event("submit", %{})
 
       sys(%{}, mode: :historical) |> update() |> event("submit", %{})
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
     end
   end
 
   describe "running next, clearing and duplicating" do
     defp submitted do
       receive do
-        {:sv_command, "queue", "_submit", arg} ->
+        {:sv_command, "queue", "_submit", arg, _session} ->
           %{"items" => items, "position" => position} = Jason.decode!(arg)
           {Jason.decode!(items), position}
       after
@@ -273,10 +273,10 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
 
     test "clear runs _clear, unless the node lacks it or the session is recorded" do
       with_queue() |> update() |> event("clear", %{})
-      assert_received {:sv_command, "queue", "_clear", nil}
+      assert_received {:sv_command, "queue", "_clear", nil, _session}
 
       with_queue(@queue, mode: :historical) |> update() |> event("clear", %{})
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
     end
 
     test "duplicate submits a copy of the item at the end, without its id" do
@@ -303,7 +303,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       socket = sys |> update() |> event("again", params)
 
       receive do
-        {:sv_command, "queue", "_submit", arg} ->
+        {:sv_command, "queue", "_submit", arg, _session} ->
           %{"items" => items, "position" => position} = Jason.decode!(arg)
           {Jason.decode!(items), position, socket}
       after
@@ -358,26 +358,26 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
 
     test "saving sends only the changed parameters" do
       opened("b") |> event("save", %{"p" => %{"cycles" => "3"}})
-      assert_received {:sv_command, "queue", "_edit", arg}
+      assert_received {:sv_command, "queue", "_edit", arg, _session}
       assert %{"id" => "b", "parameters" => parameters} = Jason.decode!(arg)
       assert Jason.decode!(parameters) == %{"cycles" => 3}
     end
 
     test "saving without a change sends nothing and closes" do
       socket = opened("b") |> event("save", %{"p" => %{"cycles" => "1"}})
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
       assert socket.assigns.editing == nil
     end
 
     test "an invalid entry sends nothing" do
       socket = opened("b") |> event("save", %{"p" => %{"cycles" => "0"}})
-      refute_received {:sv_command, _, _, _}
+      refute_received {:sv_command, _, _, _, _session}
       assert socket.assigns.editing.errors == %{"cycles" => "at least 1"}
     end
 
     test "the running item can be edited too" do
       opened("a") |> event("save", %{"p" => %{"cycles" => "6"}})
-      assert_received {:sv_command, "queue", "_edit", _arg}
+      assert_received {:sv_command, "queue", "_edit", _arg, _session}
     end
 
     test "the form closes once the node accepts" do
@@ -416,7 +416,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
     test "an argument the page refuses is shown" do
       sys = with_queue()
       socket = opened("b", sys) |> event("save", %{"p" => %{"cycles" => "3"}})
-      assert_received {:sv_command, "queue", "_edit", arg}
+      assert_received {:sv_command, "queue", "_edit", arg, _session}
 
       socket =
         update(socket, %{sys | drafts: %{target("_edit") => %{text: arg, error: "too long"}}})
@@ -487,7 +487,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
     test "a run queued again shows its feedback by the lists, not by the form" do
       sys = sys(%{{"queue", "_queue"} => @queue, {"queue", "_history"} => @history})
       socket = sys |> update() |> event("again", %{"run" => 1})
-      assert_received {:sv_command, "queue", "_submit", _arg}
+      assert_received {:sv_command, "queue", "_submit", _arg, _session}
 
       doc =
         socket
