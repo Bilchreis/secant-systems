@@ -9,10 +9,11 @@ resolves them.
 | Files | Repository | Commit |
 |---|---|---|
 | `nodebook_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/nodebook> | `394518b` (2026-12-01) |
+| `nodebook_abstraction_layer.json`, `nodebook_gas_operation.json` | the same | `1efc564` (2026-12-23, v0.0.41), read from their running sim nodes |
 | `nodebook_potentiostat.json` (the simulated potentiostat, `sim_potentiostat_cfg.py`) | the same | `2e27051` (2026-12-08), read from its running sim node |
 | `rockit_*.json` | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it> | `ee441f3` (2026-12-01) |
-| `rockit_abstraction_layer_ftir_dilution.json` (with the MFC group of the FTIR dilution and the sample changer), `rockit_hardware_sample_changer.json` (with the sample changer) | the same | `6c48a9c` (2026-12-07), read from its running sim nodes |
-| `rockit_abstraction_layer_reactor.json` (the abstraction layer with the reactor's heating, sample temperature and pressure, and the gas analysis, as well) | the same | `aabf355` with changes not yet committed (2026-12-13), read from its running sim node |
+| `rockit_hardware_sample_changer.json` (with the sample changer) | the same | `6c48a9c` (2026-12-07), read from its running sim node |
+| `rockit_abstraction_layer.json` (without the MFC of the FTIR dilution, `ROCKIT_SIM_FTIR_DILUTION=0`, the gas analysis and the sample changer), `rockit_abstraction_layer_ftir_dilution.json` (with the MFC group of the FTIR dilution and the sample changer), `rockit_abstraction_layer_reactor.json` (with the gas analysis as well) | the same | `8de9572` (2026-12-23), read from their running sim nodes |
 | `sotex_hotel.json` (the simulated battery hotel, `sim_hotel_cfg.py`, with its six slots proxied from the potentiostat, pressure and temperature nodes) | <https://codebase.helmholtz.cloud/hzb/secop/se-deployments/sotex-potentiostats> | `eca5bec` (2026-12-14), read from its running sim node |
 
 Each was captured by starting the sim node the way that repository's

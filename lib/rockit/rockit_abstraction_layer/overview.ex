@@ -27,6 +27,10 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
   as the room left of the sample changer, or the drawing's width without
   one.
 
+  A setup with a calibration (`calibration`, optional) has its box
+  (`HZB.Systems.FlowCalibration.box/1`) under the flow calibrator, in the
+  zone of the setup commissioning, whose modes a calibration sets.
+
   A group's box shows its total flow and its gases, and sets its preset
   (`HZB.Systems.GasMixture.preset_choice/1`) where the group has one.
 
@@ -65,7 +69,7 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
   import SecantServiceWeb.SystemView.Widgets
   import HZB.Systems.View, only: [drawing_box: 1, readout: 1, runs?: 3]
 
-  alias HZB.Systems.{GasMixture, SampleChanger, View}
+  alias HZB.Systems.{FlowCalibration, GasMixture, SampleChanger, View}
   alias HZB.Systems.RockitGasAnalysis.Plots
 
   # MFC group n: what it supplies (the title of its box, the group's name
@@ -152,11 +156,18 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
   # between the plots and the drawing
   @changer_line_y 0
 
+  # The box of the calibration: left of and below that of the setup
+  # commissioning, over the line of the MS dilution; and what it adds to that
+  # domain's zone
+  @calibration %{x: 676, y: 292, width: 506, height: 76}
+  @calibration_domain "setup_commissioning"
+  @calibration_zone [{668, 284, 522, 90}, {928, 260, 262, 40}]
+
   # the flow calibrator's loop, drawn dashed as in the hardware drawing
   @dashed [:calibrator]
 
   # the modes that light something, by domain (Operation Modes_V2.csv)
-  @gs1_reactor ~w(Single_Mode_MFC_Group_1_GS1_Reactor_MFC Mix_Mode_GS1_GS2_Reactor
+  @gs1_reactor ~w(Single_Mode_MFC_Group_1_GS1_Reactor Mix_Mode_GS1_GS2_Reactor
                   Parallel_Mode_GS1_Reactor_GS2_Exhaust)
   @gs1_exhaust ~w(Single_Mode_MFC_Group_1_GS1_Exhaust Mix_Mode_GS1_GS2_Exhaust
                   Parallel_Mode_GS1_Exhaust_GS2_Reactor)
@@ -164,6 +175,8 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
                   Parallel_Mode_GS1_Exhaust_GS2_Reactor)
   @gs2_exhaust ~w(Single_Mode_MFC_Group_2_GS2_Exhaust Mix_Mode_GS1_GS2_Exhaust
                   Parallel_Mode_GS1_Reactor_GS2_Exhaust)
+  # what nodes before 2026-12-23 call the first one, still in recorded data
+  @gs1_reactor_before "Single_Mode_MFC_Group_1_GS1_Reactor_MFC"
   @to_pump ~w(Exhaust_via_vacuum_pump MS_Pressure_regulated)
   # as the node spells them
   @calibration_reactor "Calibrabration_Mode_Reactor_line"
@@ -178,7 +191,8 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
       sample: View.role(at, "sample_temperature.temperature"),
       pressure: View.role(at, "reactor_pressure.pressure"),
       sample_changer: View.role(at, "sample_changer"),
-      gas_analysis: View.role(at, "gas_analysis")
+      gas_analysis: View.role(at, "gas_analysis"),
+      calibration: View.role(at, "calibration")
     }
   end
 
@@ -214,7 +228,7 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
     dilution_ms = modes["dilution_ms_sample_chg"]
 
     calibration = commissioning in [@calibration_reactor, @calibration_bypass]
-    gs1_reactor = source in @gs1_reactor
+    gs1_reactor = source in [@gs1_reactor_before | @gs1_reactor]
     gs2_reactor = source in @gs2_reactor
     gs1_exhaust = source in @gs1_exhaust
     gs2_exhaust = source in @gs2_exhaust
@@ -264,6 +278,7 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
         reactor = reactor(assigns.sys, roles)
         plots = plots(assigns.sys, roles.gas_analysis, roles.sample_changer)
         changer = changer(assigns.sys, roles.sample_changer, reactor, plots)
+        calibration? = present?(assigns.sys, View.role(roles.calibration, "calibration"))
 
         %{
           operation: roles.operation,
@@ -271,6 +286,7 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
           reactor: reactor,
           changer: changer,
           plots: plots,
+          calibration: calibration? && @calibration,
           viewbox: viewbox(changer, plots),
           groups:
             for {n, supplies, y, height} <- @groups,
@@ -288,7 +304,13 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
               {domain, title, x, y, colour, _rects} <- @domains,
               do: {domain, title, x, y, colour}
             ),
-          zones: for({_domain, _title, _x, _y, colour, rects} <- @domains, do: {colour, rects}),
+          zones:
+            for {domain, _title, _x, _y, colour, rects} <- @domains do
+              added =
+                if calibration? and domain == @calibration_domain, do: @calibration_zone, else: []
+
+              {colour, rects ++ added}
+            end,
           # the lit sections last, so they are drawn over the others
           sections:
             @sections
@@ -531,6 +553,18 @@ defmodule HZB.Systems.RockitAbstractionLayer.Overview do
             </div>
           </div>
         </.drawing_box>
+      </foreignObject>
+
+      <%!-- the calibration, under the flow calibrator --%>
+      <foreignObject
+        :if={@calibration}
+        overflow="visible"
+        x={@calibration.x}
+        y={@calibration.y}
+        width={@calibration.width}
+        height={@calibration.height}
+      >
+        <FlowCalibration.box sys={@sys} at={@r.calibration} />
       </foreignObject>
 
       <%!-- the plots of the gas analysis, one at a time --%>

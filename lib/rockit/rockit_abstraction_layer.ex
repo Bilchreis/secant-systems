@@ -3,9 +3,11 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   ROCK-IT's `RockitAbstractionLayer:0`: the abstraction layer over the gas
   dosing, a system of systems: the gas operation modes (`gas_operation`, a
   `RockitGasRouting`), and for each of the MFC groups its gas mixture
-  (`mfc_group_<n>`) and its automated flow calibration
-  (`mfc_group_<n>_calibration`). Groups 1 to 3 are required; group 4, the
-  FTIR dilution, is there only in a setup that has its MFC. The reactor's
+  (`mfc_group_<n>`). Groups 1 to 3 are required; group 4, the FTIR
+  dilution, is there only in a setup that has its MFC. One `calibration` (a
+  `FlowCalibration`) calibrates the MFCs of groups 1 and 2 and the heating;
+  the view does without it, for nodes from before it, which had a
+  calibration per group. The reactor's
   heating (`heating`, a `TemperatureController`), the temperature at the
   sample (`sample_temperature`, a `TemperatureSensor`), the pressure in the
   reactor (`reactor_pressure`, a `PressureSensor`), the sample changer
@@ -18,7 +20,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   the way the modes lead their gas, the reactor's readings, the sample
   changer and the plots of the gas analyzers, one at a time
   (`HZB.Systems.RockitGasAnalysis.Plots`). The panels follow: the modes set
-  together, the mixtures and the calibrations of the groups the setup has,
+  together, the mixtures of the groups the setup has and the calibration,
   then, folded, the reactor's parts and the sample changer, those the
   setup has.
   """
@@ -56,9 +58,10 @@ defmodule HZB.Systems.RockitAbstractionLayer do
     View.view(
       View.merge(
         [RockitGasRouting.declarations("gas_operation")] ++
-          Enum.flat_map(@groups, &group_declarations/1) ++
+          Enum.map(@groups, &group_declarations/1) ++
           Enum.map(
             [
+              FlowCalibration.declarations("calibration"),
               TemperatureController.declarations("heating"),
               TemperatureSensor.declarations("sample_temperature"),
               PressureSensor.declarations("reactor_pressure"),
@@ -73,27 +76,16 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   end
 
   defp group_declarations(n) when n in @optional_groups,
-    do: Enum.map(group_declarations(), &View.optional(&1.(n)))
+    do: View.optional(GasMixture.declarations("mfc_group_#{n}"))
 
-  defp group_declarations(n), do: Enum.map(group_declarations(), & &1.(n))
-
-  defp group_declarations do
-    [
-      &GasMixture.declarations("mfc_group_#{&1}"),
-      &FlowCalibration.declarations("mfc_group_#{&1}_calibration")
-    ]
-  end
+  defp group_declarations(n), do: GasMixture.declarations("mfc_group_#{n}")
 
   def body(assigns) do
     assigns =
       View.derive(assigns, fn assigns ->
         %{
           groups: Enum.filter(@groups, &present?(assigns.sys, "mfc_group_#{&1}.composition")),
-          calibrations:
-            Enum.filter(
-              @groups,
-              &present?(assigns.sys, "mfc_group_#{&1}_calibration.calibration")
-            ),
+          calibration?: present?(assigns.sys, "calibration.calibration"),
           heating?: present?(assigns.sys, "heating.temperature"),
           sample_temperature?: present?(assigns.sys, "sample_temperature.temperature"),
           reactor_pressure?: present?(assigns.sys, "reactor_pressure.pressure"),
@@ -113,14 +105,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
             at={"mfc_group_#{n}"}
             title={"MFC group #{n}"}
           />
-        </.grid>
-        <.grid class="lg:grid-cols-3">
-          <FlowCalibration.panel
-            :for={n <- @calibrations}
-            sys={@sys}
-            at={"mfc_group_#{n}_calibration"}
-            title={"Calibration, group #{n}"}
-          />
+          <FlowCalibration.panel :if={@calibration?} sys={@sys} at="calibration" />
         </.grid>
         <details
           :if={@heating? or @sample_temperature? or @reactor_pressure? or @sample_changer?}

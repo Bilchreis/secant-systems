@@ -383,7 +383,7 @@ defmodule HZB.Systems.RockitTest do
                HZB.Systems.View.struct_members(sys, "operation", "target")
     end
 
-    test "shows the routing, the three mixtures and calibrations" do
+    test "shows the routing, the three mixtures and the calibration" do
       html =
         render_node_view(load_node("rockit_abstraction_layer"), "abstraction_layer",
           values: %{{"gas_operation.operation", "value"} => %{"experiment" => 3}}
@@ -392,7 +392,76 @@ defmodule HZB.Systems.RockitTest do
       assert html =~ "Gas operation"
       assert text(html) =~ "Bypass_mode"
       assert html =~ "MFC group 3"
-      assert html =~ "Calibration, group 3"
+
+      # one calibration for all groups
+      doc = LazyHTML.from_fragment(html)
+      titles = doc |> LazyHTML.query("h3") |> Enum.map(&LazyHTML.text/1)
+      assert Enum.count(titles, &(&1 =~ "Calibration")) == 1
+
+      assert doc
+             |> LazyHTML.query(~s(select[aria-label="Device"] option))
+             |> Enum.map(&String.trim(LazyHTML.text(&1)))
+             |> Enum.reject(&(&1 == "—")) ==
+               Enum.map(1..8, &"massflow_contr#{&1}") ++ ["temperature_reg"]
+    end
+
+    test "the drawing has the calibration under the flow calibrator, live and recorded" do
+      values = %{
+        {"calibration.calibration", "status"} => [300, "massflow_contr5: target 15 (2 of 3)"],
+        {"calibration.calibration", "_device"} => 4,
+        {"calibration.calibration", "_gas_path"} => 1,
+        {"calibration.calibration", "_targets"} => Enum.map(1..10, &(&1 * 2.5))
+      }
+
+      for mode <- [:live, :historical] do
+        [box] =
+          load_node("rockit_abstraction_layer")
+          |> render_node_view("abstraction_layer", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query(~s|#{@overview} foreignObject[x="676"][y="292"] .hzb-box|)
+          |> Enum.to_list()
+
+        assert LazyHTML.text(box) =~ "massflow_contr5: target 15 (2 of 3)"
+        # every target, however many
+        assert LazyHTML.text(box) =~ "2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5, 20.0, 22.5, 25.0"
+
+        for {label, chosen} <- [{"device", "massflow_contr5"}, {"gas path", "bypass"}] do
+          assert box
+                 |> LazyHTML.query(
+                   ~s(select[aria-label="Calibration: #{label}"] option[selected])
+                 )
+                 |> LazyHTML.text()
+                 |> String.trim() == chosen
+        end
+
+        # to run it, not to apply its result, which only the panel shows
+        assert box
+               |> LazyHTML.query(~s(input[name="command"]))
+               |> LazyHTML.attribute("value") == ~w(go stop)
+
+        assert box |> LazyHTML.query("button[disabled]") |> Enum.count() ==
+                 if(mode == :live, do: 0, else: 3)
+      end
+    end
+
+    test "a node from before the one calibration still has its view, without it" do
+      node =
+        without_role(load_node("rockit_abstraction_layer"), "abstraction_layer", "calibration")
+
+      assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
+
+      for mode <- [:live, :historical] do
+        html = render_node_view(node, "abstraction_layer", mode: mode)
+        refute html =~ ~r/>\s*missing\s*</
+        doc = LazyHTML.from_fragment(html)
+        titles = doc |> LazyHTML.query("h3") |> LazyHTML.text()
+        assert titles =~ "MFC group 3"
+        refute titles =~ "Calibration"
+        # nor its box, nor the zone behind it
+        drawing = LazyHTML.query(doc, @overview)
+        assert drawing |> LazyHTML.query(~s|foreignObject[x="676"]|) |> Enum.count() == 0
+        assert drawing |> LazyHTML.query(~s|g > rect[x="668"]|) |> Enum.count() == 0
+      end
     end
 
     test "the drawing shows every group's mixture and every domain's mode, live and recorded" do
@@ -431,10 +500,11 @@ defmodule HZB.Systems.RockitTest do
         assert shown =~ "25.0 %"
         assert shown =~ "Bypass_mode"
 
-        # a select per domain, to set its mode, and per group, to set its
-        # preset; none of them in a recorded view
+        # a select per domain, to set its mode, per group, to set its preset,
+        # and the calibration's device and gas path; none of them in a
+        # recorded view
         selects = LazyHTML.query(drawing, "foreignObject select")
-        assert Enum.count(selects) == length(RockitGasRouting.domains()) + 3
+        assert Enum.count(selects) == length(RockitGasRouting.domains()) + 3 + 2
 
         assert drawing
                |> LazyHTML.query(~s(foreignObject select[aria-label="Preset"]))
@@ -476,21 +546,19 @@ defmodule HZB.Systems.RockitTest do
         assert LazyHTML.query(drawing, ~s|path[d^="M10 504"]|) |> Enum.count() == 0
         refute LazyHTML.text(drawing) =~ "Inert"
 
-        # its mixture and its calibration with the others'
+        # its mixture with the others'
         panels = doc |> LazyHTML.query("h3") |> LazyHTML.text()
         assert panels =~ "MFC group 4"
-        assert panels =~ "Calibration, group 4"
       end
     end
 
     test "a setup without the FTIR dilution's MFC group has the bare inlet in its place" do
       for node <- [
-            # a node from before the group, and one that has left it out
+            # a node without the MFC, and one that has left the group out
             load_node("rockit_abstraction_layer"),
             "rockit_abstraction_layer_ftir_dilution"
             |> load_node()
             |> without_role("abstraction_layer", "mfc_group_4")
-            |> without_role("abstraction_layer", "mfc_group_4_calibration")
           ],
           mode <- [:live, :historical] do
         assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
@@ -533,7 +601,7 @@ defmodule HZB.Systems.RockitTest do
         |> render_node_view("abstraction_layer")
         |> LazyHTML.from_fragment()
 
-      gases = LazyHTML.query(doc, ~s(svg foreignObject div[style*="grid"] > div))
+      gases = LazyHTML.query(doc, ~s(svg foreignObject[x="10"] div[style*="grid"] > div))
       # four gases in groups 1 and 2, one in group 3 (the MS dilution)
       assert Enum.count(gases) == 9
     end
@@ -622,8 +690,8 @@ defmodule HZB.Systems.RockitTest do
       parts = ~w(heating sample_temperature reactor_pressure sample_changer)
 
       for {node, height, details} <- [
-            # a node from before them, and one that has left them all out
-            {load_node("rockit_abstraction_layer"), 32, nil},
+            # a node without a sample changer, and one that has left them all out
+            {load_node("rockit_abstraction_layer"), 95, "Reactor in detail"},
             {without.(parts), 32, nil},
             {without.(["sample_changer"]), 95, "Reactor in detail"},
             {without.(~w(heating sample_temperature reactor_pressure)), 60,
@@ -811,9 +879,10 @@ defmodule HZB.Systems.RockitTest do
       assert Enum.uniq(zones) == zones
       assert tints == zones
 
-      # the boxes of the groups, of the reactor and of the module have none
+      # the boxes of the groups, of the reactor, of the calibration and of the
+      # module have none
       assert drawing |> LazyHTML.query("foreignObject .hzb-box") |> Enum.count() ==
-               length(zones) + 5
+               length(zones) + 6
     end
 
     test "a mode's name too long for its box takes another line, not the box's border" do

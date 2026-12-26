@@ -12,7 +12,9 @@ defmodule HZB.Systems.NodesTest do
     @name name
     test "#{name}: every system has a view that matches and renders" do
       node = load_node(@name)
-      entries = SecantService.Systems.entries(node)
+      # a system of which the setup has no part, e.g. the gas analysis without
+      # any analyzer, has nothing to view
+      entries = node |> SecantService.Systems.entries() |> Enum.reject(&(&1.roles == []))
       assert entries != []
 
       for entry <- entries do

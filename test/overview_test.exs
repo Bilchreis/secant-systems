@@ -23,8 +23,10 @@ defmodule HZB.Systems.RockitAbstractionLayer.OverviewTest do
   end
 
   test "each gas supply goes where the gas source selection sends it" do
-    assert lit(%{"gas_source_selection" => "Single_Mode_MFC_Group_1_GS1_Reactor_MFC"}) ==
-             [:gs1_reactor, :to_experiment]
+    # by its name now, and by the one in data recorded before
+    for mode <- ~w(Single_Mode_MFC_Group_1_GS1_Reactor Single_Mode_MFC_Group_1_GS1_Reactor_MFC) do
+      assert lit(%{"gas_source_selection" => mode}) == [:gs1_reactor, :to_experiment]
+    end
 
     assert lit(%{"gas_source_selection" => "Single_Mode_MFC_Group_2_GS2_Exhaust"}) ==
              [:exhaust, :gs2_exhaust, :pump_out]
