@@ -15,22 +15,20 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   `RockitGasAnalysis`, each of its analyzers by itself) are optional: a
   setup may be without them.
 
-  The view is the gas operation as one drawing
+  The view has pages. The overview is the gas operation as one drawing
   (`HZB.Systems.RockitAbstractionLayer.Overview`): the groups' mixtures,
   the way the modes lead their gas, the reactor's readings, the sample
   changer and the plots of the gas analyzers, one at a time
-  (`HZB.Systems.RockitGasAnalysis.Plots`). The panels follow: the modes set
-  together, the mixtures of the groups the setup has and the calibration,
-  then, folded, the reactor's parts and the sample changer, those the
-  setup has.
+  (`HZB.Systems.RockitGasAnalysis.Plots`). The others have the panels: the
+  modes set together, the mixtures of the groups the setup has and the
+  calibration, the reactor's parts and the sample changer, those the setup
+  has.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
   import HZB.Systems.View, only: [grid: 1]
-
-  alias Phoenix.LiveView.JS
 
   alias HZB.Systems.{
     FlowCalibration,
@@ -71,7 +69,29 @@ defmodule HZB.Systems.RockitAbstractionLayer do
             &View.optional/1
           )
       ),
-      &body/1
+      [
+        # the gas analysis is on no other page
+        %{key: "overview", title: "Overview", roles: ["gas_analysis"], body: &overview/1},
+        %{key: "gas-routing", title: "Gas routing", roles: ["gas_operation"], body: &routing/1},
+        %{
+          key: "mfc-groups",
+          title: "MFC groups",
+          roles: Enum.map(@groups, &"mfc_group_#{&1}") ++ ["calibration"],
+          body: &groups/1
+        },
+        %{
+          key: "reactor",
+          title: "Reactor",
+          roles: ~w(heating sample_temperature reactor_pressure),
+          body: &reactor/1
+        },
+        %{
+          key: "sample-changer",
+          title: "Sample changer",
+          roles: ["sample_changer"],
+          body: &sample_changer/1
+        }
+      ]
     )
   end
 
@@ -80,65 +100,75 @@ defmodule HZB.Systems.RockitAbstractionLayer do
 
   defp group_declarations(n), do: GasMixture.declarations("mfc_group_#{n}")
 
-  def body(assigns) do
+  def overview(assigns), do: ~H"<View.root><Overview.drawing sys={@sys} /></View.root>"
+
+  def routing(assigns),
+    do: ~H|<View.root><RockitGasRouting.panel sys={@sys} at="gas_operation" /></View.root>|
+
+  def groups(assigns) do
     assigns =
       View.derive(assigns, fn assigns ->
         %{
           groups: Enum.filter(@groups, &present?(assigns.sys, "mfc_group_#{&1}.composition")),
-          calibration?: present?(assigns.sys, "calibration.calibration"),
-          heating?: present?(assigns.sys, "heating.temperature"),
-          sample_temperature?: present?(assigns.sys, "sample_temperature.temperature"),
-          reactor_pressure?: present?(assigns.sys, "reactor_pressure.pressure"),
-          sample_changer?: present?(assigns.sys, "sample_changer.position")
+          calibration?: present?(assigns.sys, "calibration.calibration")
         }
       end)
 
     ~H"""
     <View.root>
-      <div class="flex flex-col gap-6">
-        <Overview.drawing sys={@sys} />
-        <RockitGasRouting.panel sys={@sys} at="gas_operation" />
-        <.grid class="lg:grid-cols-3">
-          <GasMixture.panel
-            :for={n <- @groups}
-            sys={@sys}
-            at={"mfc_group_#{n}"}
-            title={"MFC group #{n}"}
-          />
-          <FlowCalibration.panel :if={@calibration?} sys={@sys} at="calibration" />
-        </.grid>
-        <details
-          :if={@heating? or @sample_temperature? or @reactor_pressure? or @sample_changer?}
-          phx-mounted={JS.ignore_attributes(["open"])}
-        >
-          <summary class="text-sm font-semibold uppercase tracking-wide">
-            {details_title(@heating? or @sample_temperature? or @reactor_pressure?, @sample_changer?)}
-          </summary>
-          <div class="flex flex-col gap-6 mt-2">
-            <.grid :if={@heating? or @sample_temperature? or @reactor_pressure?}>
-              <TemperatureController.panel :if={@heating?} sys={@sys} at="heating" title="Heating" />
-              <TemperatureSensor.panel
-                :if={@sample_temperature?}
-                sys={@sys}
-                at="sample_temperature"
-                title="Sample temperature"
-              />
-              <PressureSensor.panel
-                :if={@reactor_pressure?}
-                sys={@sys}
-                at="reactor_pressure"
-                title="Reactor pressure"
-              />
-            </.grid>
-            <SampleChanger.panel :if={@sample_changer?} sys={@sys} at="sample_changer" />
-          </div>
-        </details>
-      </div>
+      <.grid class="lg:grid-cols-3">
+        <GasMixture.panel
+          :for={n <- @groups}
+          sys={@sys}
+          at={"mfc_group_#{n}"}
+          title={"MFC group #{n}"}
+        />
+        <FlowCalibration.panel :if={@calibration?} sys={@sys} at="calibration" />
+      </.grid>
     </View.root>
     """
   end
 
-  defp details_title(true, true), do: "Reactor, sample changer in detail"
-  defp details_title(true, false), do: "Reactor in detail"
-  defp details_title(false, true), do: "Sample changer in detail"
+  def reactor(assigns) do
+    assigns =
+      View.derive(assigns, fn assigns ->
+        %{
+          heating?: present?(assigns.sys, "heating.temperature"),
+          sample_temperature?: present?(assigns.sys, "sample_temperature.temperature"),
+          reactor_pressure?: present?(assigns.sys, "reactor_pressure.pressure")
+        }
+      end)
+
+    ~H"""
+    <View.root>
+      <.grid>
+        <TemperatureController.panel :if={@heating?} sys={@sys} at="heating" title="Heating" />
+        <TemperatureSensor.panel
+          :if={@sample_temperature?}
+          sys={@sys}
+          at="sample_temperature"
+          title="Sample temperature"
+        />
+        <PressureSensor.panel
+          :if={@reactor_pressure?}
+          sys={@sys}
+          at="reactor_pressure"
+          title="Reactor pressure"
+        />
+      </.grid>
+    </View.root>
+    """
+  end
+
+  def sample_changer(assigns) do
+    ~H"""
+    <View.root>
+      <SampleChanger.panel
+        :if={present?(@sys, "sample_changer.position")}
+        sys={@sys}
+        at="sample_changer"
+      />
+    </View.root>
+    """
+  end
 end

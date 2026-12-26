@@ -285,8 +285,9 @@ defmodule HZB.Systems.RockitTest do
 
         refute drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~ "Measurement position"
 
-        # and its panel is with the other parts' panels
-        assert doc |> LazyHTML.query("details") |> LazyHTML.text() =~ "Next sample"
+        # and its panel is on its own page
+        assert doc |> LazyHTML.query("#view-page-sample-changer") |> LazyHTML.text() =~
+                 "Next sample"
       end
 
       # the three analyzers, the valves and switches, and the robot
@@ -666,13 +667,15 @@ defmodule HZB.Systems.RockitTest do
 
         assert LazyHTML.query(drawing, ~s|path[d="M1321 -42 V0 H781 V17"]|) |> Enum.count() == 1
 
-        # their panels below, folded
-        details = doc |> LazyHTML.query("details") |> LazyHTML.text()
-        assert details =~ "Reactor, sample changer in detail"
-        assert details =~ "Heating"
-        assert details =~ "Sample temperature"
-        assert details =~ "Reactor pressure"
-        assert details =~ "Next sample"
+        # their panels on pages of their own
+        assert tabs(doc) == ["Overview", "Gas routing", "MFC groups", "Reactor", "Sample changer"]
+        reactor = doc |> LazyHTML.query("#view-page-reactor") |> LazyHTML.text()
+        assert reactor =~ "Heating"
+        assert reactor =~ "Sample temperature"
+        assert reactor =~ "Reactor pressure"
+
+        assert doc |> LazyHTML.query("#view-page-sample-changer") |> LazyHTML.text() =~
+                 "Next sample"
       end
     end
 
@@ -689,13 +692,12 @@ defmodule HZB.Systems.RockitTest do
 
       parts = ~w(heating sample_temperature reactor_pressure sample_changer)
 
-      for {node, height, details} <- [
+      for {node, height, part} <- [
             # a node without a sample changer, and one that has left them all out
-            {load_node("rockit_abstraction_layer"), 95, "Reactor in detail"},
+            {load_node("rockit_abstraction_layer"), 95, "Reactor"},
             {without.(parts), 32, nil},
-            {without.(["sample_changer"]), 95, "Reactor in detail"},
-            {without.(~w(heating sample_temperature reactor_pressure)), 60,
-             "Sample changer in detail"}
+            {without.(["sample_changer"]), 95, "Reactor"},
+            {without.(~w(heating sample_temperature reactor_pressure)), 60, "Sample changer"}
           ],
           mode <- [:live, :historical] do
         assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
@@ -704,7 +706,7 @@ defmodule HZB.Systems.RockitTest do
         doc = LazyHTML.from_fragment(html)
         drawing = LazyHTML.query(doc, @overview)
 
-        changer? = details == "Sample changer in detail"
+        changer? = part == "Sample changer"
         [viewbox] = drawing |> Enum.at(0) |> LazyHTML.attribute("viewBox")
         assert viewbox == "0 0 1750 640" or changer?
         assert LazyHTML.text(drawing) =~ "Sample changer" == changer?
@@ -716,13 +718,10 @@ defmodule HZB.Systems.RockitTest do
 
         assert LazyHTML.text(reactor) =~ "Reactor"
         # the reactor's rows only where it has its parts
-        assert LazyHTML.text(reactor) =~ "Heater" == (details == "Reactor in detail")
+        assert LazyHTML.text(reactor) =~ "Heater" == (part == "Reactor")
 
-        # their panels, folded, those the setup has
-        summaries =
-          doc |> LazyHTML.query("details > summary") |> Enum.map(&String.trim(LazyHTML.text(&1)))
-
-        assert Enum.filter(summaries, &(&1 =~ ~r/Reactor|Sample changer/)) == List.wrap(details)
+        # the pages of those the setup has
+        assert tabs(doc) == ["Overview", "Gas routing", "MFC groups"] ++ List.wrap(part)
       end
 
       # without the heater only: no target to set, the rest as ever
@@ -914,4 +913,8 @@ defmodule HZB.Systems.RockitTest do
       end
     end
   end
+
+  # the titles of a view's pages
+  defp tabs(doc),
+    do: doc |> LazyHTML.query("#view-tabs a") |> Enum.map(&String.trim(LazyHTML.text(&1)))
 end

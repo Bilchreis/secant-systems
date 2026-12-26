@@ -17,15 +17,12 @@ defmodule HZB.Systems.UpdateSizeTest do
   defmodule Page do
     use Phoenix.Component
 
+    import SecantServiceWeb.SystemViewComponents.Pages
+
     def page(assigns) do
       ~H"""
-      <section><.body_of body={@body} sys={@sys} /></section>
-      """
-    end
-
-    def body_of(assigns) do
-      ~H"""
-      {@body.(SecantServiceWeb.SystemView.body_assigns(assigns))}
+      <.page_tabs pages={@pages} sys={@sys} base="/view" />
+      <.view_pages pages={@pages} sys={@sys} />
       """
     end
   end
@@ -38,7 +35,7 @@ defmodule HZB.Systems.UpdateSizeTest do
       # not a system of which the setup has no part (NodesTest)
       for %{roles: [_ | _]} = entry <- SecantService.Systems.entries(node) do
         {:ok, definition, _match} = match_node_view(node, entry.local_name)
-        %SystemView{body: body} = definition.view(entry.version)
+        pages = SystemView.Pages.of(definition.view(entry.version))
         old = node_context(node, entry.local_name)
 
         changes = changes(old)
@@ -46,7 +43,7 @@ defmodule HZB.Systems.UpdateSizeTest do
 
         for {slot, value} <- Enum.take(changes, 3) do
           new = %{old | values: Map.put(old.values, slot, value)}
-          {first, update} = render_twice(body, old, new)
+          {first, update} = render_twice(pages, old, new)
 
           assert update < budget(entry.system),
                  "#{entry.local_name}: #{inspect(slot)} changed, #{update} B re-sent " <>
@@ -68,14 +65,14 @@ defmodule HZB.Systems.UpdateSizeTest do
           values: %{{"queue", "_item_schema"} => schema, {"queue", "_queue"} => queue}
         )
 
-      %SystemView{body: body} = PotentiostatChannel.view(0)
+      pages = SystemView.Pages.of(PotentiostatChannel.view(0))
 
       info =
         SecantServiceWeb.SystemView.Widgets.parameter(old, "potential_monitor", "value").datainfo
 
       new = %{old | values: Map.put(old.values, {"potential_monitor", "value"}, number(info))}
 
-      {first, update} = render_twice(body, old, new)
+      {first, update} = render_twice(pages, old, new)
       assert first > 2_000
       # the reading with its time and freshness marks, far below the editor's size
       assert update < 600, "#{update} B re-sent (first render #{first} B)"
@@ -113,22 +110,22 @@ defmodule HZB.Systems.UpdateSizeTest do
   defp number(info), do: %{data_report: [12.345, %{t: 2.0}], datainfo: info}
   defp error(info), do: %{error_report: ["HardwareError", "broken", %{t: 2.0}], datainfo: info}
 
-  defp render_twice(body, old, new) do
+  defp render_twice(pages, old, new) do
     socket = %Phoenix.LiveView.Socket{}
 
     {first, prints, components} =
       Diff.render(
         socket,
-        Page.page(%{__changed__: nil, body: body, sys: old}),
+        Page.page(%{__changed__: nil, pages: pages, sys: old}),
         Diff.new_fingerprints(),
         Diff.new_components()
       )
 
-    # as the page renders: the body again, sys changed with the old kept
+    # as the page renders: sys changed, with the old kept
     {update, _prints, _components} =
       Diff.render(
         socket,
-        Page.page(%{__changed__: %{sys: old, body: true}, body: body, sys: new}),
+        Page.page(%{__changed__: %{sys: old}, pages: pages, sys: new}),
         prints,
         components
       )

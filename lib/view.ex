@@ -53,14 +53,21 @@ defmodule HZB.Systems.View do
   """
   defdelegate derive(assigns, fun), to: Widgets
 
-  @doc "The `SecantServiceWeb.SystemView` of `declarations` with `body`."
-  def view(declarations, body) do
-    %SecantServiceWeb.SystemView{
+  @doc """
+  The `SecantServiceWeb.SystemView` of `declarations` with a body, or with
+  `pages` for a list. Each role whose status the view reads belongs to the
+  `roles` of a page, so that a fault marks its tab.
+  """
+  def view(declarations, body_or_pages) do
+    view = %SecantServiceWeb.SystemView{
       required: declarations.required,
       optional: declarations.optional,
-      commands: declarations.commands,
-      body: body
+      commands: declarations.commands
     }
+
+    if is_list(body_or_pages),
+      do: %{view | pages: body_or_pages},
+      else: %{view | body: body_or_pages}
   end
 
   @doc """
