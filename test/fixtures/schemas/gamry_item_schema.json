@@ -1,0 +1,1331 @@
+{
+ "$defs": {
+  "ChargeSetpoint": {
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "default": "current",
+     "description": "Charge current: a fixed current, or capacity * N or capacity / N (C-rate)",
+     "enum": [
+      "current",
+      "capacity_times_n",
+      "capacity_divided_by_n"
+     ],
+     "gamry_tag": "CHARGEMODE",
+     "title": "Mode",
+     "type": "string"
+    },
+    "value": {
+     "default": 0.5,
+     "description": "Current (mode 'current') or N (C-rate modes) [A | 1]",
+     "exclusiveMinimum": 0,
+     "gamry_unit": "A | 1",
+     "title": "Value",
+     "type": "number"
+    }
+   },
+   "title": "ChargeSetpoint",
+   "type": "object"
+  },
+  "ChronoamperometryParams": {
+   "additionalProperties": false,
+   "properties": {
+    "area": {
+     "default": 1.0,
+     "description": "Electrode area [cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "AREA",
+     "gamry_unit": "cm^2",
+     "title": "Area",
+     "type": "number"
+    },
+    "ie_range_mode": {
+     "default": "auto",
+     "description": "I/E range mode",
+     "enum": [
+      "auto",
+      "fixed"
+     ],
+     "gamry_tag": "IMODE",
+     "title": "Ie Range Mode",
+     "type": "string"
+    },
+    "max_current": {
+     "default": 0.0003,
+     "description": "Maximum expected current, selects the I/E range [A]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "IRANGE",
+     "gamry_unit": "mA",
+     "title": "Max Current",
+     "type": "number"
+    },
+    "sampling_mode": {
+     "default": "noise_reject",
+     "description": "Sampling mode",
+     "enum": [
+      "fast",
+      "noise_reject",
+      "surface"
+     ],
+     "gamry_tag": "SAMPLINGMODE",
+     "title": "Sampling Mode",
+     "type": "string"
+    },
+    "equilibration_time": {
+     "default": 0.0,
+     "description": "Wait with the cell on before the curve starts (rounded to whole seconds) [s]",
+     "gamry_tag": "EQDELAY",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Equilibration Time",
+     "type": "number"
+    },
+    "ir_comp": {
+     "default": "none",
+     "description": "IR compensation: none, positive feedback or current interrupt",
+     "enum": [
+      "none",
+      "positive_feedback",
+      "current_interrupt"
+     ],
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Comp",
+     "type": "string"
+    },
+    "pf_correction": {
+     "default": 50.0,
+     "description": "Uncompensated resistance for positive-feedback IR compensation [\u03a9]",
+     "gamry_tag": "PFCOR",
+     "gamry_unit": "ohm",
+     "minimum": 0,
+     "title": "Pf Correction",
+     "type": "number"
+    },
+    "prestep_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Pre-step potential",
+     "gamry_tag": "VPRESTEP"
+    },
+    "prestep_time": {
+     "default": 0.5,
+     "description": "Pre-step delay time [s]",
+     "gamry_tag": "TPRESTEP",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Prestep Time",
+     "type": "number"
+    },
+    "step1_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Step 1 potential",
+     "gamry_tag": "VSTEP1"
+    },
+    "step1_time": {
+     "default": 5.0,
+     "description": "Step 1 time [s]",
+     "gamry_tag": "TSTEP1",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Step1 Time",
+     "type": "number"
+    },
+    "step2_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Step 2 potential",
+     "gamry_tag": "VSTEP2"
+    },
+    "step2_time": {
+     "default": 5.0,
+     "description": "Step 2 time [s]",
+     "gamry_tag": "TSTEP2",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Step2 Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 0.01,
+     "description": "Sample period [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "current_density_limit": {
+     "default": 0.01,
+     "description": "Stop when |I|/area exceeds this value; 0 disables the limit (as in the GUI script) [A/cm\u00b2]",
+     "gamry_tag": "ILIMIT",
+     "gamry_unit": "mA/cm^2",
+     "minimum": 0,
+     "title": "Current Density Limit",
+     "type": "number"
+    },
+    "decimate": {
+     "default": false,
+     "description": "Decimate the recorded data (keep full rate after each step)",
+     "gamry_tag": "DECIMATE",
+     "title": "Decimate",
+     "type": "boolean"
+    }
+   },
+   "title": "ChronoamperometryParams",
+   "type": "object"
+  },
+  "ConditioningParams": {
+   "additionalProperties": false,
+   "properties": {
+    "time": {
+     "default": 200.0,
+     "description": "Conditioning time [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "TIMEOUT",
+     "gamry_unit": "s",
+     "title": "Time",
+     "type": "number"
+    },
+    "voltage": {
+     "default": 0.0,
+     "description": "Applied potential vs. the reference electrode [V]",
+     "gamry_tag": "VOLTAGE",
+     "gamry_unit": "V",
+     "title": "Voltage",
+     "type": "number"
+    },
+    "current_limit": {
+     "default": 1.0,
+     "description": "Stop when |I| exceeds this current [A]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "ILIMIT",
+     "gamry_unit": "A",
+     "title": "Current Limit",
+     "type": "number"
+    },
+    "ir_comp": {
+     "default": false,
+     "description": "Enable IR compensation during conditioning",
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Comp",
+     "type": "boolean"
+    }
+   },
+   "title": "ConditioningParams",
+   "type": "object"
+  },
+  "CyclicVoltammetryParams": {
+   "additionalProperties": false,
+   "properties": {
+    "area": {
+     "default": 1.0,
+     "description": "Electrode area [cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "AREA",
+     "gamry_unit": "cm^2",
+     "title": "Area",
+     "type": "number"
+    },
+    "ie_range_mode": {
+     "default": "auto",
+     "description": "I/E range mode",
+     "enum": [
+      "auto",
+      "fixed"
+     ],
+     "gamry_tag": "IMODE",
+     "title": "Ie Range Mode",
+     "type": "string"
+    },
+    "max_current": {
+     "default": 0.0003,
+     "description": "Maximum expected current, selects the I/E range [A]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "IRANGE",
+     "gamry_unit": "mA",
+     "title": "Max Current",
+     "type": "number"
+    },
+    "sampling_mode": {
+     "default": "noise_reject",
+     "description": "Sampling mode",
+     "enum": [
+      "fast",
+      "noise_reject",
+      "surface"
+     ],
+     "gamry_tag": "SAMPLINGMODE",
+     "title": "Sampling Mode",
+     "type": "string"
+    },
+    "equilibration_time": {
+     "default": 0.0,
+     "description": "Wait with the cell on before the curve starts (rounded to whole seconds) [s]",
+     "gamry_tag": "EQDELAY",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Equilibration Time",
+     "type": "number"
+    },
+    "ir_comp": {
+     "default": "none",
+     "description": "IR compensation: none, positive feedback or current interrupt",
+     "enum": [
+      "none",
+      "positive_feedback",
+      "current_interrupt"
+     ],
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Comp",
+     "type": "string"
+    },
+    "pf_correction": {
+     "default": 50.0,
+     "description": "Uncompensated resistance for positive-feedback IR compensation [\u03a9]",
+     "gamry_tag": "PFCOR",
+     "gamry_unit": "ohm",
+     "minimum": 0,
+     "title": "Pf Correction",
+     "type": "number"
+    },
+    "initial_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Initial potential",
+     "gamry_tag": "VINIT"
+    },
+    "scan_limit_1": {
+     "$ref": "#/$defs/Potential",
+     "description": "First vertex",
+     "gamry_tag": "VLIMIT1"
+    },
+    "scan_limit_2": {
+     "$ref": "#/$defs/Potential",
+     "description": "Second vertex",
+     "gamry_tag": "VLIMIT2"
+    },
+    "final_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Final potential",
+     "gamry_tag": "VFINAL"
+    },
+    "scan_rate": {
+     "default": 0.1,
+     "description": "Scan rate [V/s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "SCANRATE",
+     "gamry_unit": "mV/s",
+     "title": "Scan Rate",
+     "type": "number"
+    },
+    "step_size": {
+     "default": 0.002,
+     "description": "Potential step size [V]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "STEPSIZE",
+     "gamry_unit": "mV",
+     "title": "Step Size",
+     "type": "number"
+    },
+    "cycles": {
+     "default": 1,
+     "description": "Number of cycles",
+     "gamry_tag": "CYCLES",
+     "minimum": 1,
+     "title": "Cycles",
+     "type": "integer"
+    }
+   },
+   "title": "CyclicVoltammetryParams",
+   "type": "object"
+  },
+  "DischargeSetpoint": {
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "default": "current",
+     "description": "Discharge mode: constant current, constant load (resistance), constant power, or a C-rate current",
+     "enum": [
+      "current",
+      "load",
+      "power",
+      "capacity_times_n",
+      "capacity_divided_by_n"
+     ],
+     "gamry_tag": "DISCHARGEMODE",
+     "title": "Mode",
+     "type": "string"
+    },
+    "value": {
+     "default": 1.0,
+     "description": "Current [A], load [\u03a9], power [W] or N (C-rate modes), depending on the mode [A | \u03a9 | W | 1]",
+     "exclusiveMinimum": 0,
+     "gamry_unit": "A | \u03a9 | W | 1",
+     "title": "Value",
+     "type": "number"
+    }
+   },
+   "title": "DischargeSetpoint",
+   "type": "object"
+  },
+  "GalvanostaticParams": {
+   "additionalProperties": false,
+   "properties": {
+    "initial_current_density": {
+     "default": -0.0005,
+     "description": "Initial current density [A/cm\u00b2]",
+     "gamry_tag": "IINIT",
+     "gamry_unit": "mA/cm^2",
+     "title": "Initial Current Density",
+     "type": "number"
+    },
+    "initial_time": {
+     "default": 100.0,
+     "description": "Time at the initial current [s]",
+     "gamry_tag": "TINIT",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Initial Time",
+     "type": "number"
+    },
+    "final_current_density": {
+     "default": 0.0005,
+     "description": "Final current density [A/cm\u00b2]",
+     "gamry_tag": "IFINAL",
+     "gamry_unit": "mA/cm^2",
+     "title": "Final Current Density",
+     "type": "number"
+    },
+    "final_time": {
+     "default": 100.0,
+     "description": "Time at the final current [s]",
+     "gamry_tag": "TFINAL",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Final Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 1.0,
+     "description": "Sample period [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "area": {
+     "default": 1.0,
+     "description": "Sample area [cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "AREA",
+     "gamry_unit": "cm^2",
+     "title": "Area",
+     "type": "number"
+    },
+    "density": {
+     "default": 7.87,
+     "description": "Sample density (corrosion-rate calculation only) [g/cm\u00b3]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "DENSITY",
+     "gamry_unit": "g/cm^3",
+     "title": "Density",
+     "type": "number"
+    },
+    "equivalent_weight": {
+     "default": 27.92,
+     "description": "Equivalent weight (corrosion-rate calculation only) [g]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "EQUIV",
+     "gamry_unit": "g",
+     "title": "Equivalent Weight",
+     "type": "number"
+    },
+    "ir_comp": {
+     "default": false,
+     "description": "Enable IR compensation",
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Comp",
+     "type": "boolean"
+    }
+   },
+   "title": "GalvanostaticParams",
+   "type": "object"
+  },
+  "OpenCircuitPotentialParams": {
+   "additionalProperties": false,
+   "properties": {
+    "total_time": {
+     "default": 200.0,
+     "description": "Maximum measurement time [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "TIMEOUT",
+     "gamry_unit": "s",
+     "title": "Total Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 0.5,
+     "description": "Sample period [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "stability": {
+     "default": 0.0,
+     "description": "Stop early once |dE/dt| falls below this value; values below 1e-4 V/s (0.1 mV/s) disable the stop, as in the script [V/s]",
+     "gamry_tag": "STABILITY",
+     "gamry_unit": "mV/s",
+     "minimum": 0,
+     "title": "Stability",
+     "type": "number"
+    },
+    "area": {
+     "default": 1.0,
+     "description": "Sample area [cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "AREA",
+     "gamry_unit": "cm^2",
+     "title": "Area",
+     "type": "number"
+    }
+   },
+   "title": "OpenCircuitPotentialParams",
+   "type": "object"
+  },
+  "Potential": {
+   "additionalProperties": false,
+   "description": "A potential with its reference (Explain `POTEN`: value plus \"vs Eref\" / \"vs Eoc\").",
+   "properties": {
+    "value": {
+     "default": 0.0,
+     "description": "Potential [V]",
+     "gamry_unit": "V",
+     "title": "Value",
+     "type": "number"
+    },
+    "versus": {
+     "default": "eref",
+     "description": "Reference: 'eref' = vs. the reference electrode, 'eoc' = vs. the open-circuit potential. In a queue, Eoc is the last value measured by an open-circuit-potential item before this one (0 V if none), as in the Gamry Sequence Wizard.",
+     "enum": [
+      "eref",
+      "eoc"
+     ],
+     "title": "Versus",
+     "type": "string"
+    }
+   },
+   "title": "Potential",
+   "type": "object"
+  },
+  "PotentiostaticParams": {
+   "additionalProperties": false,
+   "properties": {
+    "initial_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Initial potential",
+     "gamry_tag": "VINIT"
+    },
+    "initial_time": {
+     "default": 100.0,
+     "description": "Time at the initial potential [s]",
+     "gamry_tag": "TINIT",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Initial Time",
+     "type": "number"
+    },
+    "final_e": {
+     "$ref": "#/$defs/Potential",
+     "description": "Final potential",
+     "gamry_tag": "VFINAL"
+    },
+    "final_time": {
+     "default": 100.0,
+     "description": "Time at the final potential [s]",
+     "gamry_tag": "TFINAL",
+     "gamry_unit": "s",
+     "minimum": 0,
+     "title": "Final Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 1.0,
+     "description": "Sample period [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "current_density_limit": {
+     "default": 0.025,
+     "description": "Stop when |I|/area exceeds this value [A/cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "ILIMIT",
+     "gamry_unit": "mA/cm^2",
+     "title": "Current Density Limit",
+     "type": "number"
+    },
+    "area": {
+     "default": 1.0,
+     "description": "Sample area [cm\u00b2]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "AREA",
+     "gamry_unit": "cm^2",
+     "title": "Area",
+     "type": "number"
+    },
+    "density": {
+     "default": 7.87,
+     "description": "Sample density (corrosion-rate calculation only) [g/cm\u00b3]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "DENSITY",
+     "gamry_unit": "g/cm^3",
+     "title": "Density",
+     "type": "number"
+    },
+    "equivalent_weight": {
+     "default": 27.92,
+     "description": "Equivalent weight (corrosion-rate calculation only) [g]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "EQUIV",
+     "gamry_unit": "g",
+     "title": "Equivalent Weight",
+     "type": "number"
+    },
+    "ir_comp": {
+     "default": false,
+     "description": "Enable IR compensation",
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Comp",
+     "type": "boolean"
+    }
+   },
+   "title": "PotentiostaticParams",
+   "type": "object"
+  },
+  "PwrChargeParams": {
+   "additionalProperties": false,
+   "properties": {
+    "charge": {
+     "$ref": "#/$defs/ChargeSetpoint",
+     "description": "Charge mode and value"
+    },
+    "max_charge_time": {
+     "default": 14400.0,
+     "description": "Maximum charge time [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "MAXCHARGETIME",
+     "gamry_unit": "s",
+     "title": "Max Charge Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 5.0,
+     "description": "Sample period [s]",
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "minimum": 0.05,
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "stop_1": {
+     "$ref": "#/$defs/PwrStop",
+     "description": "Stop condition 1",
+     "gamry_tag": "CHARGESTOPAT1"
+    },
+    "stop_2": {
+     "$ref": "#/$defs/PwrStop",
+     "description": "Stop condition 2",
+     "gamry_tag": "CHARGESTOPAT2"
+    },
+    "voltage_finish": {
+     "$ref": "#/$defs/VoltageFinish",
+     "description": "Constant-voltage finish",
+     "gamry_tag": "VOLTAGEFINISH"
+    },
+    "ir_measure": {
+     "default": false,
+     "description": "Measure the cell's IR drop during the charge",
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Measure",
+     "type": "boolean"
+    }
+   },
+   "title": "PwrChargeParams",
+   "type": "object"
+  },
+  "PwrDischargeParams": {
+   "additionalProperties": false,
+   "properties": {
+    "discharge": {
+     "$ref": "#/$defs/DischargeSetpoint",
+     "description": "Discharge mode and value"
+    },
+    "max_discharge_time": {
+     "default": 14400.0,
+     "description": "Maximum discharge time [s]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "MAXDISCHARGETIME",
+     "gamry_unit": "s",
+     "title": "Max Discharge Time",
+     "type": "number"
+    },
+    "sample_period": {
+     "default": 5.0,
+     "description": "Sample period [s]",
+     "gamry_tag": "SAMPLETIME",
+     "gamry_unit": "s",
+     "minimum": 0.05,
+     "title": "Sample Period",
+     "type": "number"
+    },
+    "stop_1": {
+     "$ref": "#/$defs/PwrStop",
+     "description": "Stop condition 1",
+     "gamry_tag": "DISCHARGESTOPAT1"
+    },
+    "stop_2": {
+     "$ref": "#/$defs/PwrStop",
+     "description": "Stop condition 2",
+     "gamry_tag": "DISCHARGESTOPAT2"
+    },
+    "voltage_finish": {
+     "$ref": "#/$defs/VoltageFinish",
+     "description": "Constant-voltage finish",
+     "gamry_tag": "DISCHARGEVOLTAGEFINISH"
+    },
+    "ir_measure": {
+     "default": false,
+     "description": "Measure the cell's IR drop during the discharge",
+     "gamry_tag": "IRCOMP",
+     "title": "Ir Measure",
+     "type": "boolean"
+    }
+   },
+   "title": "PwrDischargeParams",
+   "type": "object"
+  },
+  "PwrGalvanostaticEisParams": {
+   "additionalProperties": false,
+   "properties": {
+    "initial_frequency": {
+     "default": 100000.0,
+     "description": "First frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQINIT",
+     "gamry_unit": "Hz",
+     "title": "Initial Frequency",
+     "type": "number"
+    },
+    "final_frequency": {
+     "default": 0.2,
+     "description": "Last frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQFINAL",
+     "gamry_unit": "Hz",
+     "title": "Final Frequency",
+     "type": "number"
+    },
+    "points_per_decade": {
+     "default": 10.0,
+     "description": "Frequencies per decade [1/decade]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "PTSPERDEC",
+     "gamry_unit": "1/decade",
+     "title": "Points Per Decade",
+     "type": "number"
+    },
+    "z_estimate": {
+     "default": 100.0,
+     "description": "Estimated impedance magnitude [\u03a9]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "ZGUESS",
+     "gamry_unit": "ohms",
+     "title": "Z Estimate",
+     "type": "number"
+    },
+    "speed": {
+     "default": "normal",
+     "description": "Optimize for: fast, normal or low noise",
+     "enum": [
+      "fast",
+      "normal",
+      "low_noise"
+     ],
+     "gamry_tag": "SPEED",
+     "title": "Speed",
+     "type": "string"
+    },
+    "thd": {
+     "default": false,
+     "description": "Measure total harmonic distortion",
+     "gamry_tag": "THD",
+     "title": "Thd",
+     "type": "boolean"
+    },
+    "drift_correction": {
+     "default": false,
+     "description": "Correct for drift during each frequency",
+     "gamry_tag": "DRIFTCOR",
+     "title": "Drift Correction",
+     "type": "boolean"
+    },
+    "ac_current": {
+     "default": 1e-05,
+     "description": "AC current amplitude [A rms]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "IACREQ",
+     "gamry_unit": "A rms",
+     "title": "Ac Current",
+     "type": "number"
+    },
+    "dc_current": {
+     "default": 0.0,
+     "description": "DC current [A]",
+     "gamry_tag": "IDCREQ",
+     "gamry_unit": "A",
+     "title": "Dc Current",
+     "type": "number"
+    }
+   },
+   "title": "PwrGalvanostaticEisParams",
+   "type": "object"
+  },
+  "PwrHybridEisParams": {
+   "additionalProperties": false,
+   "properties": {
+    "initial_frequency": {
+     "default": 100000.0,
+     "description": "First frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQINIT",
+     "gamry_unit": "Hz",
+     "title": "Initial Frequency",
+     "type": "number"
+    },
+    "final_frequency": {
+     "default": 0.2,
+     "description": "Last frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQFINAL",
+     "gamry_unit": "Hz",
+     "title": "Final Frequency",
+     "type": "number"
+    },
+    "points_per_decade": {
+     "default": 10.0,
+     "description": "Frequencies per decade [1/decade]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "PTSPERDEC",
+     "gamry_unit": "1/decade",
+     "title": "Points Per Decade",
+     "type": "number"
+    },
+    "z_estimate": {
+     "default": 100.0,
+     "description": "Estimated impedance magnitude [\u03a9]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "ZGUESS",
+     "gamry_unit": "ohms",
+     "title": "Z Estimate",
+     "type": "number"
+    },
+    "speed": {
+     "default": "normal",
+     "description": "Optimize for: fast, normal or low noise",
+     "enum": [
+      "fast",
+      "normal",
+      "low_noise"
+     ],
+     "gamry_tag": "SPEED",
+     "title": "Speed",
+     "type": "string"
+    },
+    "thd": {
+     "default": false,
+     "description": "Measure total harmonic distortion",
+     "gamry_tag": "THD",
+     "title": "Thd",
+     "type": "boolean"
+    },
+    "drift_correction": {
+     "default": false,
+     "description": "Correct for drift during each frequency",
+     "gamry_tag": "DRIFTCOR",
+     "title": "Drift Correction",
+     "type": "boolean"
+    },
+    "ac_voltage": {
+     "default": 0.01,
+     "description": "Target AC voltage amplitude [V rms]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "VACREQ",
+     "gamry_unit": "mV rms",
+     "title": "Ac Voltage",
+     "type": "number"
+    },
+    "dc_current": {
+     "default": 0.0,
+     "description": "DC current [A]",
+     "gamry_tag": "IDCREQ",
+     "gamry_unit": "A",
+     "title": "Dc Current",
+     "type": "number"
+    }
+   },
+   "title": "PwrHybridEisParams",
+   "type": "object"
+  },
+  "PwrPotentiostaticEisParams": {
+   "additionalProperties": false,
+   "properties": {
+    "initial_frequency": {
+     "default": 100000.0,
+     "description": "First frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQINIT",
+     "gamry_unit": "Hz",
+     "title": "Initial Frequency",
+     "type": "number"
+    },
+    "final_frequency": {
+     "default": 0.2,
+     "description": "Last frequency of the sweep [Hz]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "FREQFINAL",
+     "gamry_unit": "Hz",
+     "title": "Final Frequency",
+     "type": "number"
+    },
+    "points_per_decade": {
+     "default": 10.0,
+     "description": "Frequencies per decade [1/decade]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "PTSPERDEC",
+     "gamry_unit": "1/decade",
+     "title": "Points Per Decade",
+     "type": "number"
+    },
+    "z_estimate": {
+     "default": 100.0,
+     "description": "Estimated impedance magnitude [\u03a9]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "ZGUESS",
+     "gamry_unit": "ohms",
+     "title": "Z Estimate",
+     "type": "number"
+    },
+    "speed": {
+     "default": "normal",
+     "description": "Optimize for: fast, normal or low noise",
+     "enum": [
+      "fast",
+      "normal",
+      "low_noise"
+     ],
+     "gamry_tag": "SPEED",
+     "title": "Speed",
+     "type": "string"
+    },
+    "thd": {
+     "default": false,
+     "description": "Measure total harmonic distortion",
+     "gamry_tag": "THD",
+     "title": "Thd",
+     "type": "boolean"
+    },
+    "drift_correction": {
+     "default": false,
+     "description": "Correct for drift during each frequency",
+     "gamry_tag": "DRIFTCOR",
+     "title": "Drift Correction",
+     "type": "boolean"
+    },
+    "ac_voltage": {
+     "default": 0.01,
+     "description": "AC voltage amplitude [V rms]",
+     "exclusiveMinimum": 0,
+     "gamry_tag": "VAC",
+     "gamry_unit": "mV rms",
+     "title": "Ac Voltage",
+     "type": "number"
+    },
+    "dc_voltage": {
+     "$ref": "#/$defs/Potential",
+     "description": "DC potential",
+     "gamry_tag": "VDC"
+    }
+   },
+   "title": "PwrPotentiostaticEisParams",
+   "type": "object"
+  },
+  "PwrStop": {
+   "additionalProperties": false,
+   "description": "One \"Stop At\" entry: a condition and its limit. The limit's unit depends on the condition.",
+   "properties": {
+    "condition": {
+     "default": "none",
+     "description": "Stop condition",
+     "enum": [
+      "none",
+      "abs_voltage_below",
+      "abs_voltage_above",
+      "voltage_below",
+      "voltage_above",
+      "temperature_above",
+      "abs_temperature_rate_above",
+      "abs_charge_above",
+      "abs_energy_above"
+     ],
+     "title": "Condition",
+     "type": "string"
+    },
+    "limit": {
+     "default": 0.0,
+     "description": "Limit; unit by condition: V (voltage), \u00b0C (temperature), \u00b0C/min (temperature rate), A\u00b7h (charge), J (energy) [V | \u00b0C | \u00b0C/min | A\u00b7h | J]",
+     "gamry_unit": "V | \u00b0C | \u00b0C/min | A\u00b7h | J",
+     "title": "Limit",
+     "type": "number"
+    }
+   },
+   "title": "PwrStop",
+   "type": "object"
+  },
+  "VoltageFinish": {
+   "additionalProperties": false,
+   "description": "Constant-voltage finish after the charge/discharge phase (second step of the same PWRSTEP signal).\n\nIt holds the voltage of the voltage stop condition until |I| falls below `current_below` or `max_time`\nhas passed.",
+   "properties": {
+    "enabled": {
+     "default": false,
+     "description": "Run a constant-voltage finish",
+     "title": "Enabled",
+     "type": "boolean"
+    },
+    "current_below": {
+     "default": 0.001,
+     "description": "End the finish when |I| falls below this current [A]",
+     "exclusiveMinimum": 0,
+     "gamry_unit": "A",
+     "title": "Current Below",
+     "type": "number"
+    },
+    "max_time": {
+     "default": 3600.0,
+     "description": "Maximum duration of the finish [s]",
+     "exclusiveMinimum": 0,
+     "gamry_unit": "s",
+     "title": "Max Time",
+     "type": "number"
+    }
+   },
+   "title": "VoltageFinish",
+   "type": "object"
+  },
+  "chronoamperometryItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "chronoamperometry",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/ChronoamperometryParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "chronoamperometryItem",
+   "type": "object"
+  },
+  "conditioningItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "conditioning",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/ConditioningParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "conditioningItem",
+   "type": "object"
+  },
+  "cyclic_voltammetryItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "cyclic_voltammetry",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/CyclicVoltammetryParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "cyclic_voltammetryItem",
+   "type": "object"
+  },
+  "galvanostaticItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "galvanostatic",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/GalvanostaticParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "galvanostaticItem",
+   "type": "object"
+  },
+  "open_circuit_potentialItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "open_circuit_potential",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/OpenCircuitPotentialParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "open_circuit_potentialItem",
+   "type": "object"
+  },
+  "potentiostaticItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "potentiostatic",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PotentiostaticParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "potentiostaticItem",
+   "type": "object"
+  },
+  "pwr_chargeItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "pwr_charge",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PwrChargeParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "pwr_chargeItem",
+   "type": "object"
+  },
+  "pwr_dischargeItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "pwr_discharge",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PwrDischargeParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "pwr_dischargeItem",
+   "type": "object"
+  },
+  "pwr_galvanostatic_eisItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "pwr_galvanostatic_eis",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PwrGalvanostaticEisParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "pwr_galvanostatic_eisItem",
+   "type": "object"
+  },
+  "pwr_hybrid_eisItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "pwr_hybrid_eis",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PwrHybridEisParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "pwr_hybrid_eisItem",
+   "type": "object"
+  },
+  "pwr_potentiostatic_eisItem": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "technique": {
+     "const": "pwr_potentiostatic_eis",
+     "title": "Technique",
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/PwrPotentiostaticEisParams"
+    }
+   },
+   "required": [
+    "technique"
+   ],
+   "title": "pwr_potentiostatic_eisItem",
+   "type": "object"
+  }
+ },
+ "discriminator": {
+  "mapping": {
+   "chronoamperometry": "#/$defs/chronoamperometryItem",
+   "conditioning": "#/$defs/conditioningItem",
+   "cyclic_voltammetry": "#/$defs/cyclic_voltammetryItem",
+   "galvanostatic": "#/$defs/galvanostaticItem",
+   "open_circuit_potential": "#/$defs/open_circuit_potentialItem",
+   "potentiostatic": "#/$defs/potentiostaticItem",
+   "pwr_charge": "#/$defs/pwr_chargeItem",
+   "pwr_discharge": "#/$defs/pwr_dischargeItem",
+   "pwr_galvanostatic_eis": "#/$defs/pwr_galvanostatic_eisItem",
+   "pwr_hybrid_eis": "#/$defs/pwr_hybrid_eisItem",
+   "pwr_potentiostatic_eis": "#/$defs/pwr_potentiostatic_eisItem"
+  },
+  "propertyName": "technique"
+ },
+ "oneOf": [
+  {
+   "$ref": "#/$defs/open_circuit_potentialItem"
+  },
+  {
+   "$ref": "#/$defs/pwr_dischargeItem"
+  },
+  {
+   "$ref": "#/$defs/pwr_chargeItem"
+  },
+  {
+   "$ref": "#/$defs/potentiostaticItem"
+  },
+  {
+   "$ref": "#/$defs/galvanostaticItem"
+  },
+  {
+   "$ref": "#/$defs/pwr_galvanostatic_eisItem"
+  },
+  {
+   "$ref": "#/$defs/pwr_potentiostatic_eisItem"
+  },
+  {
+   "$ref": "#/$defs/pwr_hybrid_eisItem"
+  },
+  {
+   "$ref": "#/$defs/conditioningItem"
+  },
+  {
+   "$ref": "#/$defs/cyclic_voltammetryItem"
+  },
+  {
+   "$ref": "#/$defs/chronoamperometryItem"
+  }
+ ]
+}
