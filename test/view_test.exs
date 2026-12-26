@@ -112,6 +112,29 @@ defmodule HZB.Systems.ViewTest do
     assert svg |> LazyHTML.query("foreignObject .hzb-box") |> LazyHTML.text() =~ "Device"
   end
 
+  test "a drawing offers itself for fitting, with the width of its view box" do
+    render = fn viewbox ->
+      assigns = %{viewbox: viewbox}
+
+      render_component(
+        fn assigns ->
+          ~H"""
+          <View.drawing viewbox={@viewbox} min_width={600}>
+            <path d="M0 0" />
+          </View.drawing>
+          """
+        end,
+        assigns
+      )
+    end
+
+    html = render.("0 -322 1750 962")
+    assert html =~ ~s(class="sv-fit )
+    assert html =~ "--sv-drawing-w: 1750px"
+
+    assert render.("0 0 540 312") =~ "--sv-drawing-w: 540px"
+  end
+
   test "a small drawing has a greatest width, and is centred" do
     assigns = %{}
 
