@@ -14,8 +14,6 @@ defmodule HZB.Systems.RockitHardware do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
-  import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
-
   alias HZB.Systems.{ReactorCell, RockitGasAnalysis, RockitGasDosing, SampleChanger, View}
   alias HZB.Systems.RockitHardware.Synoptic
 
@@ -73,7 +71,7 @@ defmodule HZB.Systems.RockitHardware do
     ~H"""
     <View.root>
       <SampleChanger.panel
-        :if={present?(@sys, "sample_changer.position")}
+        :if={View.part?(@sys, "sample_changer")}
         sys={@sys}
         at="sample_changer"
       />

@@ -27,7 +27,6 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
-  import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
   import HZB.Systems.View, only: [grid: 1]
 
   alias HZB.Systems.{
@@ -109,8 +108,8 @@ defmodule HZB.Systems.RockitAbstractionLayer do
     assigns =
       View.derive(assigns, fn assigns ->
         %{
-          groups: Enum.filter(@groups, &present?(assigns.sys, "mfc_group_#{&1}.composition")),
-          calibration?: present?(assigns.sys, "calibration.calibration")
+          groups: Enum.filter(@groups, &View.part?(assigns.sys, "mfc_group_#{&1}")),
+          calibration?: View.part?(assigns.sys, "calibration")
         }
       end)
 
@@ -133,9 +132,9 @@ defmodule HZB.Systems.RockitAbstractionLayer do
     assigns =
       View.derive(assigns, fn assigns ->
         %{
-          heating?: present?(assigns.sys, "heating.temperature"),
-          sample_temperature?: present?(assigns.sys, "sample_temperature.temperature"),
-          reactor_pressure?: present?(assigns.sys, "reactor_pressure.pressure")
+          heating?: View.part?(assigns.sys, "heating"),
+          sample_temperature?: View.part?(assigns.sys, "sample_temperature"),
+          reactor_pressure?: View.part?(assigns.sys, "reactor_pressure")
         }
       end)
 
@@ -164,7 +163,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
     ~H"""
     <View.root>
       <SampleChanger.panel
-        :if={present?(@sys, "sample_changer.position")}
+        :if={View.part?(@sys, "sample_changer")}
         sys={@sys}
         at="sample_changer"
       />

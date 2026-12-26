@@ -42,6 +42,12 @@ defmodule HZB.Systems.View do
   defdelegate merge(list), to: SystemView
 
   @doc """
+  Whether anything of the subsystem at the role path `at` is there: its panel
+  is shown then, and marks what is not.
+  """
+  def part?(sys, at), do: Widgets.part_state(sys, at) in [:present, :offline]
+
+  @doc """
   Assigns what `fun` computes from a component's assigns (a map of assign
   names to values), marking only what changed since the last render
   (`SecantServiceWeb.SystemView.Widgets.derive/2`). Use it instead of

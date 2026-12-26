@@ -679,6 +679,25 @@ defmodule HZB.Systems.RockitTest do
       end
     end
 
+    test "a sample changer with some of its parts shows those on its page" do
+      for {name, layer, changer} <- [
+            {"rockit_abstraction_layer_reactor", "abstraction_layer", "sample_changer"},
+            {"rockit_hardware_sample_changer", "hardware_layer", "sample_changer"}
+          ],
+          mode <- [:live, :historical] do
+        page =
+          load_node(name)
+          |> without_role(changer, "position")
+          |> render_node_view(layer, mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-sample-changer")
+          |> LazyHTML.text()
+
+        assert page =~ "Storage"
+        assert page =~ "Load"
+      end
+    end
+
     test "a setup without the reactor's parts or the sample changer leaves them out" do
       # without the gas analysis too, which has the drawing higher by its plots
       node =
