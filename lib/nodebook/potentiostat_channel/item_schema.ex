@@ -10,7 +10,13 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
   `technique` (a `const`) and `parameters` (a reference to an object whose
   properties are the fields). A variant of another shape is skipped.
 
-  The form keeps what the user typed as text per field (*entries*);
+  A field can itself be an object of plain values, as gamry's potentials
+  are (`{"value": 0.5, "versus": "eoc"}`, a reference into `$defs`): it is
+  then of kind `:object` and its values are its `members`, fields named
+  `<field>.<member>`. `inputs/1` lists what the form has a control for:
+  every plain field and every member.
+
+  The form keeps what the user typed as text per input (*entries*);
   `cast/2` turns an entry into the value to send, and the node remains the
   authority on what it accepts.
   """
@@ -22,6 +28,13 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
   which is then left out of `description`. `enabled_by` names the boolean
   field that switches this one on: `current_limit_enable` for
   `current_limit`, `potential_limit_enable` for `potential_limit_low`.
+
+  A field of kind `:object` has `members`; a member is a field whose `name`
+  is `<field>.<member>` (the key of its entry) and whose `member` is its
+  name in the object. A member's `default` is its value in the default of
+  its object, and it has none where the schema gives the object none: the
+  node then knows the default and the form does not, so the member starts
+  empty.
   """
   @type field :: %{
           name: String.t(),
@@ -29,7 +42,9 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
           description: String.t() | nil,
           unit: String.t() | nil,
           enabled_by: String.t() | nil,
-          kind: :number | :integer | :boolean | :enum | :string | :json,
+          kind: :number | :integer | :boolean | :enum | :string | :json | :object,
+          members: [field()],
+          member: String.t() | nil,
           default: term(),
           has_default: boolean(),
           minimum: number() | nil,
@@ -80,7 +95,9 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
         name: name,
         description: text(parameters["description"]),
         fields:
-          switched(for({field, %Jason.OrderedObject{} = info} <- fields, do: field(field, info)))
+          switched(
+            for({field, %Jason.OrderedObject{} = info} <- fields, do: field(field, info, root))
+          )
       }
     else
       _ -> nil
@@ -132,17 +149,26 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
     end)
   end
 
-  defp field(name, info) do
+  defp field(name, info, root) do
+    case members(name, info, root) do
+      [_ | _] = members -> %{plain(name, info) | kind: :object, members: members}
+      [] -> plain(name, info)
+    end
+  end
+
+  defp plain(name, info) do
     {kind, options} = kind(info)
     {description, unit} = unit(text(info["description"]))
 
     %{
       name: name,
-      title: text(info["title"]) || name,
+      title: text(info["title"]) || titled(name),
       description: description,
       unit: unit,
       enabled_by: nil,
       kind: kind,
+      members: [],
+      member: nil,
       default: info["default"],
       has_default: Enum.any?(info.values, &match?({"default", _}, &1)),
       minimum: number(info["minimum"]),
@@ -150,6 +176,44 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
       options: options
     }
   end
+
+  # The members of a field that is an object of plain values only, each at
+  # its value in the field's default; `[]` for any other field.
+  defp members(name, info, root) do
+    with nil <- info["enum"],
+         %Jason.OrderedObject{} = object <- resolve(info, root),
+         "object" <- object["type"],
+         %Jason.OrderedObject{values: [_ | _] = properties} <- object["properties"],
+         members =
+           for({member, %Jason.OrderedObject{} = i} <- properties, do: {member, plain(member, i)}),
+         true <- length(members) == length(properties),
+         true <- Enum.all?(members, fn {_member, field} -> field.kind != :json end) do
+      default = default_of(info)
+
+      for {member, field} <- members do
+        %{
+          field
+          | name: name <> "." <> member,
+            member: member,
+            has_default: is_map(default) and is_map_key(default, member),
+            default: is_map(default) && default[member]
+        }
+      end
+    else
+      _ -> []
+    end
+  end
+
+  defp default_of(info) do
+    case info["default"] do
+      %Jason.OrderedObject{values: values} -> Map.new(values)
+      _ -> nil
+    end
+  end
+
+  # a name as Pydantic titles it: "scan_limit_1" is "Scan Limit 1"
+  defp titled(name),
+    do: name |> String.split("_", trim: true) |> Enum.map_join(" ", &String.capitalize/1)
 
   # a description's unit: what it ends with in brackets
   defp unit(nil), do: {nil, nil}
@@ -199,16 +263,26 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   ## Entries
 
-  @doc "The entries a form of `technique` starts with: every field at its default."
+  @doc """
+  What the form of `technique` has a control for, in its order: every plain
+  field, and of an object its members.
+  """
+  @spec inputs(technique()) :: [field()]
+  def inputs(technique), do: Enum.flat_map(technique.fields, &inputs_of/1)
+
+  defp inputs_of(%{kind: :object, members: members}), do: members
+  defp inputs_of(field), do: [field]
+
+  @doc "The entries a form of `technique` starts with: every input at its default."
   @spec defaults(technique()) :: entries()
   def defaults(technique) do
-    Map.new(technique.fields, fn field ->
+    Map.new(inputs(technique), fn field ->
       {field.name, if(field.has_default, do: entry(field, field.default), else: "")}
     end)
   end
 
   @doc """
-  The entries of a form for an item with `parameters`: each field at the
+  The entries of a form for an item with `parameters`: each input at the
   item's value, at its default where the item has none.
   """
   @spec entries(technique(), %{String.t() => term()}) :: entries()
@@ -217,12 +291,23 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
       defaults(technique),
       for(
         field <- technique.fields,
-        is_map_key(parameters, field.name),
+        input <- inputs_of(field),
+        {:ok, value} <- [present(parameters, field, input)],
         into: %{},
-        do: {field.name, entry(field, parameters[field.name])}
+        do: {input.name, entry(input, value)}
       )
     )
   end
+
+  # the value an item has for an input: of an object, its member
+  defp present(parameters, %{kind: :object, name: name}, %{member: member}) do
+    case parameters do
+      %{^name => %{^member => value}} -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp present(parameters, %{name: name}, _input), do: Map.fetch(parameters, name)
 
   @doc "A value as the text of its field."
   @spec entry(field(), term()) :: String.t()
@@ -289,10 +374,10 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   defp in_range(_field, value), do: {:ok, value}
 
-  @doc "What is wrong with the entries of a form, per field name; empty when nothing is."
+  @doc "What is wrong with the entries of a form, per input name; empty when nothing is."
   @spec errors(technique(), entries()) :: %{String.t() => String.t()}
   def errors(technique, entries) do
-    for field <- technique.fields,
+    for field <- inputs(technique),
         {:error, message} <- [cast(field, Map.get(entries, field.name, ""))],
         into: %{},
         do: {field.name, message}
@@ -300,7 +385,9 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
 
   @doc """
   The queue item of `technique` with the form's entries, as `_submit` takes
-  it, or the errors of the entries. A field left empty is left out.
+  it, or the errors of the entries. A field left empty is left out, and so
+  is an object with every member left empty; an object with some members
+  filled is sent with those, and the node sets the others.
   """
   @spec item(technique(), entries()) ::
           {:ok, %{String.t() => term()}} | {:error, %{String.t() => String.t()}}
@@ -314,31 +401,53 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
   The entries that differ from an item's present `parameters`, as `_edit`
   merges them into the item, or the errors of the entries. Empty when the
   user changed nothing; a field left empty changes nothing, and a parameter
-  the item does not list counts as being at its default.
+  the item does not list counts as being at its default. A changed object
+  is sent whole, with the members the user left as the item has them.
   """
   @spec changes(technique(), entries(), %{String.t() => term()}) ::
           {:ok, %{String.t() => term()}} | {:error, %{String.t() => String.t()}}
   def changes(technique, entries, parameters) do
     with {:ok, values} <- values(technique, entries) do
       fields = Map.new(technique.fields, &{&1.name, &1})
-      {:ok, Map.reject(values, fn {name, value} -> same?(parameters, fields[name], value) end)}
+
+      changed =
+        for {name, typed} <- values,
+            value <- [whole(parameters, fields[name], typed)],
+            not same?(parameters, fields[name], value),
+            into: %{},
+            do: {name, value}
+
+      {:ok, changed}
     end
   end
+
+  # an object as it is after the change: the item's, with the members typed
+  defp whole(parameters, %{kind: :object, name: name}, value) do
+    case parameters do
+      %{^name => %{} = present} -> Map.merge(present, value)
+      _ -> value
+    end
+  end
+
+  defp whole(_parameters, _field, value), do: value
 
   # 1 and 1.0 are the same setting
   defp same?(parameters, field, value) do
     case Map.fetch(parameters, field.name) do
       {:ok, present} -> present == value
-      :error -> field.has_default and field.default == value
+      :error -> field.has_default and default_value(field) == value
     end
   end
+
+  defp default_value(%{default: %Jason.OrderedObject{values: values}}), do: Map.new(values)
+  defp default_value(%{default: default}), do: default
 
   defp values(technique, entries) do
     case errors(technique, entries) do
       errors when map_size(errors) == 0 ->
         values =
           for field <- technique.fields,
-              {:ok, value} <- [cast(field, Map.get(entries, field.name, ""))],
+              {:ok, value} <- [value(field, entries)],
               into: %{},
               do: {field.name, value}
 
@@ -348,4 +457,16 @@ defmodule HZB.Systems.PotentiostatChannel.ItemSchema do
         {:error, errors}
     end
   end
+
+  defp value(%{kind: :object, members: members}, entries) do
+    filled =
+      for member <- members,
+          {:ok, value} <- [cast(member, Map.get(entries, member.name, ""))],
+          into: %{},
+          do: {member.member, value}
+
+    if map_size(filled) == 0, do: :empty, else: {:ok, filled}
+  end
+
+  defp value(field, entries), do: cast(field, Map.get(entries, field.name, ""))
 end

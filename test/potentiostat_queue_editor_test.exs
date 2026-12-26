@@ -600,4 +600,85 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       assert text_of(html(socket), "[id$=-notice]") =~ "no longer in the queue"
     end
   end
+
+  describe "a parameter that is an object (gamry's potentials)" do
+    @gamry File.read!("test/fixtures/schemas/gamry_item_schema.json")
+
+    defp gamry(values \\ %{}), do: sys(Map.put(values, {"queue", "_item_schema"}, @gamry))
+
+    defp cv(socket, parameters \\ %{}),
+      do: event(socket, "change", %{"technique" => "cyclic_voltammetry", "p" => parameters})
+
+    test "has a field for the value and a select for the reference, side by side" do
+      doc = gamry() |> update() |> cv() |> html()
+
+      assert count_of(doc, ~s(form input[name="p[initial_e.value]"])) == 1
+
+      assert doc
+             |> LazyHTML.query(~s(form select[name="p[initial_e.versus]"] option))
+             |> Enum.map(&LazyHTML.text/1)
+             |> Enum.map(&String.trim/1) == ["default", "Eref", "Eoc"]
+
+      # nothing is entered as JSON
+      assert count_of(doc, ~s(form input[name="p[initial_e]"])) == 0
+      assert text_of(doc, "form") =~ "Initial E"
+    end
+
+    test "is submitted as an object" do
+      gamry()
+      |> update()
+      |> cv()
+      |> event("submit", %{
+        "technique" => "cyclic_voltammetry",
+        "p" => %{
+          "initial_e.value" => "0",
+          "initial_e.versus" => "",
+          "scan_limit_1.value" => "0.5",
+          "scan_limit_1.versus" => "eoc"
+        }
+      })
+
+      assert_received {:sv_command, "queue", "_submit", arg, _session}
+
+      %{"parameters" => parameters} =
+        arg |> Jason.decode!() |> Map.fetch!("items") |> Jason.decode!()
+
+      assert parameters["initial_e"] == %{"value" => 0}
+      assert parameters["scan_limit_1"] == %{"value" => 0.5, "versus" => "eoc"}
+      refute is_map_key(parameters, "scan_limit_2")
+    end
+
+    test "a member that does not fit is shown at its parameter, and nothing is sent" do
+      socket = gamry() |> update() |> cv() |> cv(%{"initial_e.value" => "x"})
+      assert socket.assigns.errors == %{"initial_e.value" => "a number is needed"}
+      assert text_of(html(socket), "form [id$=-error]") =~ "Value: a number is needed"
+
+      event(socket, "submit", %{"technique" => "cyclic_voltammetry", "p" => %{}})
+      refute_received {:sv_command, _, _, _, _session}
+    end
+
+    test "an object of more values has a line for each" do
+      doc =
+        gamry()
+        |> update()
+        |> event("change", %{"technique" => "pwr_charge", "p" => %{}})
+        |> html()
+
+      for member <- ~w(enabled current_below max_time) do
+        selector = ~s|form [name="p[voltage_finish.#{member}]"]:not([type=hidden])|
+        assert count_of(doc, selector) == 1
+      end
+    end
+
+    test "a queued item reads in words" do
+      queue =
+        Potentiostat.queue([
+          {"a", "cyclic_voltammetry", "queued",
+           %{"initial_e" => %{"value" => 0.5, "versus" => "eoc"}}}
+        ])
+
+      doc = gamry(%{{"queue", "_queue"} => queue}) |> update() |> html()
+      assert text_of(doc, "[id$=-items]") =~ "Initial E 0.5 V Eoc"
+    end
+  end
 end

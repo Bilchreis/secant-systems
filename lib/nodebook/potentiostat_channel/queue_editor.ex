@@ -363,7 +363,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp typed(technique, entries, params) do
     typed =
-      for field <- technique.fields,
+      for field <- ItemSchema.inputs(technique),
           value = get_in(params, ["p", field.name]),
           is_binary(value),
           into: %{},
@@ -752,8 +752,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               :for={field <- @technique.fields}
               id={field_id(@id <> "-p", field)}
               field={field}
-              value={Map.get(@entries, field.name, "")}
-              error={@errors[field.name]}
+              entries={@entries}
+              errors={@errors}
               enabled={ItemSchema.enabled?(field, @entries)}
             />
           </div>
@@ -910,8 +910,8 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         :for={field <- @editing.technique.fields}
         id={field_id(@id <> "-p", field)}
         field={field}
-        value={Map.get(@editing.entries, field.name, "")}
-        error={@editing.errors[field.name]}
+        entries={@editing.entries}
+        errors={@editing.errors}
         enabled={ItemSchema.enabled?(field, @editing.entries)}
       />
       <div class="flex items-center justify-end gap-2">
@@ -1255,13 +1255,48 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   attr :id, :string, required: true
   attr :field, :map, required: true
-  attr :value, :string, required: true
-  attr :error, :string, default: nil
+  attr :entries, :map, required: true
+  attr :errors, :map, required: true
   attr :enabled, :boolean, default: true, doc: "false: its switch is off"
 
   # A parameter of a technique: what it is on the left, its control with
   # the unit on the right. One whose switch is off is greyed and locked.
+  # An object of one or two values has their controls side by side, a
+  # larger one a line per value under its name.
+  defp parameter(%{field: %{kind: :object, members: members}} = assigns)
+       when length(members) > 2 do
+    ~H"""
+    <div id={@id} class={["flex flex-col gap-1 text-sm", not @enabled && "opacity-50"]}>
+      <div title={@field.name}>
+        <span>{@field.title}</span>
+        <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
+      </div>
+      <div class="flex flex-col gap-2 border-l border-line pl-3">
+        <.parameter
+          :for={member <- @field.members}
+          id={field_id(@id, member)}
+          field={member}
+          entries={@entries}
+          errors={@errors}
+          enabled={@enabled}
+        />
+      </div>
+    </div>
+    """
+  end
+
   defp parameter(assigns) do
+    assigns =
+      assign(assigns,
+        controls: controls(assigns.field, assigns.id),
+        wrong:
+          for(
+            {input, _id} <- controls(assigns.field, assigns.id),
+            message = assigns.errors[input.name],
+            do: if(input.member, do: "#{input.title}: #{message}", else: message)
+          )
+      )
+
     ~H"""
     <div
       class={["flex items-center justify-between gap-3 text-sm", not @enabled && "opacity-50"]}
@@ -1270,61 +1305,141 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       }
     >
       <div class="min-w-0 flex-1">
-        <label for={@id}>{@field.title}</label>
+        <label for={@controls |> hd() |> elem(1)}>{@field.title}</label>
         <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
-        <p :if={@error} id={@id <> "-error"} class="text-xs text-error">{@error}</p>
+        <p :if={@wrong != []} id={@id <> "-error"} class="text-xs text-error">
+          {Enum.join(@wrong, "; ")}
+        </p>
       </div>
-      <%= case @field.kind do %>
-        <% :boolean -> %>
-          <span class="shrink-0">
-            <input type="hidden" name={"p[#{@field.name}]"} value="false" />
-            <input
-              type="checkbox"
-              id={@id}
-              name={"p[#{@field.name}]"}
-              value="true"
-              checked={@value == "true"}
-              class="checkbox checkbox-sm"
-            />
-          </span>
-        <% :enum -> %>
-          <select
+      <div
+        :if={@field.kind == :object}
+        class="flex items-center gap-1 shrink-0"
+        style="width: 17rem;"
+      >
+        <.control
+          :for={{input, id} <- @controls}
+          id={id}
+          field={input}
+          value={Map.get(@entries, input.name, "")}
+          error={@errors[input.name]}
+          enabled={@enabled}
+          label={hint(@field, input)}
+          width="auto"
+        />
+      </div>
+      <.control
+        :for={{input, id} <- @controls}
+        :if={@field.kind != :object}
+        id={id}
+        field={input}
+        value={Map.get(@entries, input.name, "")}
+        error={@errors[input.name]}
+        enabled={@enabled}
+      />
+    </div>
+    """
+  end
+
+  # What a control beside others is, for its tooltip and for a screen
+  # reader: "Initial E: Value. Potential [V]". A unit that depends on
+  # another value ("A | Ω | W") is too long to stand after the field, and
+  # is read here.
+  defp hint(field, input) do
+    about =
+      case {input.description, input.unit} do
+        {nil, nil} -> ""
+        {nil, unit} -> ". [#{unit}]"
+        {description, nil} -> ". " <> description
+        {description, unit} -> ". #{description} [#{unit}]"
+      end
+
+    "#{field.title}: #{input.title}" <> about
+  end
+
+  # the inputs of a parameter with the ids of their controls: its own, or
+  # of an object those of its members
+  defp controls(%{kind: :object, members: members}, id),
+    do: for(member <- members, do: {member, field_id(id, member)})
+
+  defp controls(field, id), do: [{field, id}]
+
+  attr :id, :string, required: true
+  attr :field, :map, required: true
+  attr :value, :string, required: true
+  attr :error, :string, default: nil
+  attr :enabled, :boolean, default: true
+  attr :label, :string, default: nil, doc: "for a control without a label of its own"
+  attr :width, :string, default: "12rem", doc: "auto: it shares the width with others"
+
+  # The control of an input: a checkbox, a select, or a text field with the
+  # unit after it. A select of an input without a default starts at "the
+  # node's default", an empty choice that sends nothing.
+  defp control(assigns) do
+    ~H"""
+    <%= case @field.kind do %>
+      <% :boolean -> %>
+        <span class="shrink-0">
+          <input type="hidden" name={"p[#{@field.name}]"} value="false" />
+          <input
+            type="checkbox"
             id={@id}
             name={"p[#{@field.name}]"}
-            class="select select-sm shrink-0"
-            style="width: 12rem;"
+            value="true"
+            checked={@value == "true"}
+            aria-label={@label}
+            title={@label}
+            class="checkbox checkbox-sm"
+          />
+        </span>
+      <% :enum -> %>
+        <select
+          id={@id}
+          name={"p[#{@field.name}]"}
+          class="select select-sm shrink-0"
+          style={"width: #{if(@width == "auto", do: "7.5rem", else: @width)};"}
+          disabled={not @enabled}
+          aria-label={@label}
+          title={@label}
+        >
+          <option :if={not @field.has_default} value="" selected={@value == ""}>default</option>
+          <option :for={option <- @field.options} value={option} selected={option == @value}>
+            {option_label(option)}
+          </option>
+        </select>
+      <% kind -> %>
+        <div
+          class={[
+            "flex items-center gap-1",
+            if(@width == "auto", do: "min-w-0 flex-1", else: "shrink-0")
+          ]}
+          style={@width != "auto" && "width: #{@width};"}
+        >
+          <input
+            type="text"
+            inputmode={if(kind in [:number, :integer], do: "decimal")}
+            id={@id}
+            name={"p[#{@field.name}]"}
+            value={@value}
+            autocomplete="off"
+            phx-debounce="300"
             disabled={not @enabled}
+            aria-label={@label}
+            title={@label}
+            placeholder={if(@field.member && not @field.has_default, do: "default")}
+            class={[
+              "input input-sm font-mono text-right min-w-0 flex-1",
+              @error && "input-error"
+            ]}
+          />
+          <span
+            :if={@field.unit && (@width != "auto" or String.length(@field.unit) <= 4)}
+            class="font-mono text-xs opacity-70 shrink-0"
+            style={@width != "auto" && "min-width: 3ch;"}
           >
-            <option :for={option <- @field.options} value={option} selected={option == @value}>
-              {option_label(option)}
-            </option>
-          </select>
-        <% kind -> %>
-          <div class="flex items-center gap-1 shrink-0" style="width: 12rem;">
-            <input
-              type="text"
-              inputmode={if(kind in [:number, :integer], do: "decimal")}
-              id={@id}
-              name={"p[#{@field.name}]"}
-              value={@value}
-              autocomplete="off"
-              phx-debounce="300"
-              disabled={not @enabled}
-              class={[
-                "input input-sm font-mono text-right min-w-0 flex-1",
-                @error && "input-error"
-              ]}
-            />
-            <span
-              :if={@field.unit}
-              class="font-mono text-xs opacity-70 shrink-0"
-              style="min-width: 3ch;"
-            >
-              {@field.unit}
-            </span>
-          </div>
-      <% end %>
-    </div>
+            {@field.unit}
+          </span>
+        </div>
+    <% end %>
     """
   end
 
@@ -1369,10 +1484,13 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
 
   defp default?(technique, {name, value}) do
     case Enum.find(technique.fields, &(&1.name == name)) do
-      %{has_default: true, default: default} -> default == value
+      %{has_default: true, default: default} -> default == value or same_object?(default, value)
       _ -> false
     end
   end
+
+  defp same_object?(%Jason.OrderedObject{values: values}, value), do: Map.new(values) == value
+  defp same_object?(_default, _value), do: false
 
   defp pair({name, value}), do: name <> "=" <> ItemSchema.show(value)
 
@@ -1387,6 +1505,17 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   end
 
   defp shown_value(%{kind: :enum}, value) when is_binary(value), do: option_label(value)
+
+  # an object in words, member by member: "0.5 V Eoc"
+  defp shown_value(%{kind: :object, members: members}, %{} = value) do
+    members
+    |> Enum.filter(&is_map_key(value, &1.member))
+    |> Enum.map_join(" ", fn member ->
+      shown = shown_value(member, value[member.member])
+      if member.unit, do: shown <> " " <> member.unit, else: shown
+    end)
+  end
+
   defp shown_value(_field, value), do: ItemSchema.show(value)
 
   defp more(text, shown, limit) when length(shown) > limit,
