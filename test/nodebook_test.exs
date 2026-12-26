@@ -548,23 +548,125 @@ defmodule HZB.Systems.NodebookTest do
   end
 
   describe "FlowCalibration" do
-    test "offers the settings of the next run and shows the coefficients" do
-      html =
-        render_node_view(
-          load_node("nodebook_abstraction_layer"),
-          "MFC_group_1_calibration_system",
-          values: %{
-            {"calibration", "value"} => %{
-              "measurement" => [1.0, 2.0],
-              "inverse_calib_coeff" => [0.0, 1.01],
-              "forward_calib_coeff" => [0.0, 0.99]
-            }
-          }
-        )
+    # of the simulated ROCK-IT abstraction layer
+    @result %{
+      "device" => "massflow_contr5",
+      "targets" => [5.0, 15.0, 25.0],
+      "measurement" => [4.975090105527624, 15.044526999404068, 25.00247097469781],
+      "forward_calib_coeff" => [0.013309770278291723, 0.9986225119022757],
+      "inverse_calib_coeff" => [-0.013172958667806987, 1.0013690434585092]
+    }
+    # before the first run, and, with its device, during one
+    @no_result %{
+      "device" => "",
+      "targets" => [],
+      "measurement" => [],
+      "forward_calib_coeff" => [0.0, 1.0],
+      "inverse_calib_coeff" => [0.0, 1.0]
+    }
 
-      assert html =~ "Calibrate device"
-      assert html =~ "Polynomial order"
-      assert html =~ "1.01"
+    defp calibration(values, opts \\ []) do
+      load_node("nodebook_abstraction_layer")
+      |> render_node_view("calibration_system", [values: values] ++ opts)
+      |> LazyHTML.from_fragment()
+    end
+
+    defp texts(doc, selector),
+      do: doc |> LazyHTML.query(selector) |> Enum.map(&String.trim(LazyHTML.text(&1)))
+
+    test "sets the next run: its device, targets, gas path, averaging and order" do
+      doc =
+        calibration(%{
+          {"calibration", "_device"} => 4,
+          {"calibration", "_targets"} => [5.0, 15.0],
+          {"calibration", "_gas_path"} => 1
+        })
+
+      assert texts(doc, ~s(select[aria-label="Device"] option[selected])) == ["massflow_contr5"]
+      assert "temperature_reg" in texts(doc, ~s(select[aria-label="Device"] option))
+      assert texts(doc, ~s(select[aria-label="Gas path"] option[selected])) == ["bypass"]
+
+      for label <- ["Targets", "Measurements per target", "Polynomial order"] do
+        assert doc |> LazyHTML.query(~s(input[aria-label="#{label}"])) |> Enum.count() == 1
+      end
+
+      for command <- ~w(go stop) do
+        assert doc
+               |> LazyHTML.query(~s(input[name="command"][value="#{command}"]))
+               |> Enum.count() == 1
+      end
+    end
+
+    test "lists every target of the next run, however many, live and recorded" do
+      for mode <- [:live, :historical] do
+        targets = Enum.map(1..10, &(&1 * 2.5))
+        doc = calibration(%{{"calibration", "_targets"} => targets}, mode: mode)
+        assert LazyHTML.text(doc) =~ "2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5, 20.0, 22.5, 25.0"
+      end
+    end
+
+    test "shows the measurement at each target and the coefficients, live and recorded" do
+      for mode <- [:live, :historical] do
+        doc = calibration(%{{"calibration", "value"} => @result}, mode: mode)
+
+        assert texts(doc, "tbody td") == ~w(5.00 4.98 15.00 15.04 25.00 25.00)
+        shown = LazyHTML.text(doc)
+        assert shown =~ "massflow_contr5"
+        assert doc |> LazyHTML.query(~s(input[value="_apply"])) |> Enum.count() == 1
+        assert shown =~ "[0.01331, 0.998623]"
+        assert shown =~ "[-0.013173, 1.001369]"
+
+        # nothing to set or run in a recorded view
+        assert doc |> LazyHTML.query("button[disabled]") |> Enum.count() ==
+                 if(mode == :live, do: 0, else: doc |> LazyHTML.query("button") |> Enum.count())
+      end
+    end
+
+    test "has no result to show or apply before the first run or during one" do
+      for device <- ["", "massflow_contr5"] do
+        doc = calibration(%{{"calibration", "value"} => %{@no_result | "device" => device}})
+        assert doc |> LazyHTML.query(~s(table, input[value="_apply"])) |> Enum.count() == 0
+        refute LazyHTML.text(doc) =~ "coefficients"
+        refute LazyHTML.text(doc) =~ "missing"
+      end
+    end
+
+    test "leaves out the settings a calibrator does not have" do
+      # nodebook's plain Calibrator has no gas path; averaging and order are optional
+      modules = %{
+        "calibration" =>
+          module("calibration",
+            parameters: %{
+              "value" =>
+                struct_of(%{
+                  "device" => string(),
+                  "targets" => array_of(double()),
+                  "measurement" => array_of(double()),
+                  "forward_calib_coeff" => array_of(double()),
+                  "inverse_calib_coeff" => array_of(double())
+                }),
+              "status" => status(),
+              "_device" => enum(%{"mfc" => 0}, readonly: false),
+              "_targets" => array_of(double(), readonly: false)
+            },
+            commands: ["go", "stop"]
+          )
+      }
+
+      for mode <- [:live, :historical] do
+        html =
+          render_view(HZB.Systems.FlowCalibration, 0, modules,
+            values: %{{"calibration", "value"} => @result},
+            mode: mode
+          )
+
+        assert html =~ "Targets"
+        refute html =~ "Gas path"
+        refute html =~ "Measurements per target"
+        refute html =~ "Polynomial order"
+        refute html =~ "Apply to device"
+        refute html =~ "missing"
+      end
     end
   end
 

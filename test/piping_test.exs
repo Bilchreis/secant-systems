@@ -19,7 +19,7 @@ defmodule HZB.Systems.RockitHardware.PipingTest do
   defp open(open), do: Piping.open(valves(open))
 
   test "gas supply 1 through the reactor to the vacuum pump" do
-    # Single_Mode_MFC_Group_1_GS1_Reactor_MFC, Reactor_line, Exhaust_via_vacuum_pump
+    # Single_Mode_MFC_Group_1_GS1_Reactor, Reactor_line, Exhaust_via_vacuum_pump
     f = open(~w(V1_1 Switch1 Switch3 V0_3))
 
     for id <- ~w(in1 mfc1 out1 bus1a bus1b bus1c bus1d gs1_s2 s2_s3 s4_s3 s4_reactor reactor

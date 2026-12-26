@@ -35,7 +35,8 @@ defmodule HZB.Systems.UpdateSizeTest do
     test "#{name}: one value changing re-sends only that value" do
       node = load_node(@name)
 
-      for entry <- SecantService.Systems.entries(node) do
+      # not a system of which the setup has no part (NodesTest)
+      for %{roles: [_ | _]} = entry <- SecantService.Systems.entries(node) do
         {:ok, definition, _match} = match_node_view(node, entry.local_name)
         %SystemView{body: body} = definition.view(entry.version)
         old = node_context(node, entry.local_name)
