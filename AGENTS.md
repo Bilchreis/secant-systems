@@ -16,7 +16,7 @@ service itself reads nothing but `lib/`. So code in `lib/` may use only other
   `lib/<repository of the schema>/` (`lib/nodebook/`, `lib/rockit/`,
   `lib/sotex/`), role
   modules in `lib/<repository>/<system>/`. Shared building blocks
-  (`HZB.Systems.View`, `Regulated`, `Sensor`, `Compounds`, `SubsystemLinks`)
+  (`HZB.Systems.View`, `Regulated`, `Sensor`, `Compounds`)
   sit in `lib/`.
 - Device definitions expose `declarations(at)` and `panel/1` (with `at`, the
   subsystem role path) so systems of systems reuse them; keep that pattern.

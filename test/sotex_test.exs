@@ -6,8 +6,7 @@ defmodule HZB.Systems.SotexTest do
   """
   use SecantSystems.ViewCase, async: true
 
-  alias HZB.Systems.BatteryHotel.Overview
-  alias HZB.Systems.SubsystemLinks
+  require Phoenix.LiveViewTest
 
   @environment ~w(pressure_control pressure temperature_control temperature)
 
@@ -173,79 +172,44 @@ defmodule HZB.Systems.SotexTest do
       assert render_node_view(none, "hotel") =~ "No slot in this hotel."
     end
 
-    test "a card is a link once the address of its slot's view is known" do
-      # no potentiostat: the cards hold no component, and render by themselves
-      node = Enum.reduce(1..6, hotel(), &without_role(&2, "slot#{&1}", "potentiostat"))
-      sys = node_context(node, "hotel")
-      slots = for n <- 1..6, do: {"slot#{n}", "Slot #{n}"}
-
-      render = fn links ->
-        %{__changed__: nil, id: "hotel", sys: sys, slots: slots, links: links, query: "?at=x"}
-        |> Overview.render()
-        |> rendered_to_string()
-      end
-
-      html = render.(%{})
-      assert count(html, "a") == 0
-      assert count(html, "div#hotel-slot1") == 1
-
-      html = render.(%{"slot1" => "/systems/n/slot1"})
+    test "a card is a link to its slot's view, in a recording at the time shown" do
+      html = render_hotel(%{"slot1" => "/systems/n/slot1"}, mode: :live)
       assert count(html, "a") == 1
+      assert href(html, "a[id$='-slot1']") == ["/systems/n/slot1"]
+      assert count(html, "div[id$='-slot2']") == 1
 
-      assert html |> doc() |> LazyHTML.query("a#hotel-slot1") |> LazyHTML.attribute("href") ==
-               ["/systems/n/slot1?at=x"]
+      # the slots of a hotel spread over several nodes, too
+      html =
+        render_hotel(%{"slot1" => "/distributed/hotel:slot1/history"},
+          mode: :historical,
+          at: 1_700_000_000_000
+        )
 
-      assert count(html, "div#hotel-slot2") == 1
-    end
-  end
+      assert ["/distributed/hotel:slot1/history?at=" <> at] = href(html, "a[id$='-slot1']")
 
-  describe "SubsystemLinks" do
-    defp origin(mode) do
-      %{
-        node: %{host: "192.168.178.21", port: 10_814, uuid: "ab-12"},
-        system: %{local_name: "hotel"},
-        mode: mode
-      }
-    end
-
-    test "a live view leads to the live views of its subsystems, a historical one to the recorded" do
-      roles = ["slot1", "slot2"]
-      all = fn _local_name -> true end
-
-      assert SubsystemLinks.paths(hotel(), origin(:live), roles, all) == %{
-               "slot1" => "/systems/192.168.178.21%3A10814/slot1",
-               "slot2" => "/systems/192.168.178.21%3A10814/slot2"
-             }
-
-      assert SubsystemLinks.paths(hotel(), origin(:historical), roles, all) == %{
-               "slot1" => "/browse/node/ab-12/systems/slot1",
-               "slot2" => "/browse/node/ab-12/systems/slot2"
-             }
+      assert {:ok, ~U[2023-11-14 22:13:20.000Z], 0} =
+               at |> URI.decode() |> DateTime.from_iso8601()
     end
 
-    test "resolves the role, which need not be the local name" do
-      node =
-        update_in(hotel(), [:custom_properties, "systems", "hotel", "modules"], fn roles ->
-          %{roles | "slot1" => "slot5"}
-        end)
-
-      assert SubsystemLinks.paths(node, origin(:live), ["slot1"], fn _ -> true end) ==
-               %{"slot1" => "/systems/192.168.178.21%3A10814/slot5"}
+    test "a card is no link when its slot has no view" do
+      html = render_hotel(%{}, mode: :live)
+      assert count(html, "a") == 0
+      assert count(html, "div[id$='-slot1']") == 1
     end
 
-    test "leaves out a role that leads to no system, or to one without a view" do
-      roles = ["slot1", "slot2", "slot7", "slot1.potentiostat.queue"]
+    # the hotel with the addresses of its slots' views, by role path
+    defp render_hotel(addresses, opts) do
+      sys = %{node_context(hotel(), "hotel", opts) | subsystems: addresses}
+      body = &HZB.Systems.BatteryHotel.body/1
 
-      assert SubsystemLinks.paths(hotel(), origin(:live), roles, &(&1 != "slot2")) |> Map.keys() ==
-               ["slot1"]
+      Phoenix.LiveViewTest.render_component(SecantSystems.ViewCase.Body, %{
+        id: "body",
+        body: body,
+        sys: sys
+      })
     end
 
-    test "a historical link keeps the time shown" do
-      assert SubsystemLinks.at_query(:historical, 1_700_000_000_000) ==
-               "?at=2023-11-14T22%3A13%3A20.000Z"
-
-      assert SubsystemLinks.at_query(:historical, nil) == ""
-      assert SubsystemLinks.at_query(:live, 1_700_000_000_000) == ""
-    end
+    defp href(html, selector),
+      do: html |> doc() |> LazyHTML.query(selector) |> LazyHTML.attribute("href")
   end
 end

@@ -79,7 +79,7 @@ defmodule SecantSystems.ViewCase do
     parameters =
       for {pname, info} <- Keyword.get(opts, :parameters, %{}) do
         {readonly, info} = Map.pop(info, "readonly", true)
-        %Parameter{name: pname, datainfo: info, readonly: readonly, description: pname}
+        %Parameter{id: pname, name: pname, datainfo: info, readonly: readonly, description: pname}
       end
 
     commands =
@@ -238,6 +238,7 @@ defmodule SecantSystems.ViewCase do
       parameters:
         for {pname, a} <- parameters do
           %Parameter{
+            id: pname,
             name: pname,
             datainfo: a["datainfo"],
             readonly: Map.get(a, "readonly", true),
