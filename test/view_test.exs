@@ -133,6 +133,7 @@ defmodule HZB.Systems.ViewTest do
     assert html =~ "--sv-drawing-w: 1750px"
 
     assert render.("0 0 540 312") =~ "--sv-drawing-w: 540px"
+    assert render.("0, 0, 540, 312") =~ "--sv-drawing-w: 540px"
   end
 
   test "a small drawing has a greatest width, and is centred" do

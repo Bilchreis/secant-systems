@@ -366,7 +366,7 @@ defmodule HZB.Systems.View do
   end
 
   defp natural_width(viewbox) do
-    [_x, _y, width, _height] = String.split(viewbox)
+    [_x, _y, width, _height] = String.split(viewbox, [" ", ","], trim: true)
     width
   end
 
