@@ -448,7 +448,7 @@ defmodule HZB.Systems.RockitTest do
 
         assert page
                |> LazyHTML.query(~s([aria-label="MFC 1: gas"]))
-               |> LazyHTML.attribute("data-confirm") == ["Set the gas of MFC 1 to %{option}?"]
+               |> LazyHTML.attribute("data-question") == ["Set the gas of MFC 1 to %{option}?"]
       end
     end
 
