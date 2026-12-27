@@ -50,7 +50,7 @@ defmodule HZB.Systems.MassFlowController do
         :if={reads?(@sys, @role, "_gastype") or reads?(@sys, @role, "_gastype_select")}
         label="Gas"
       >
-        <.gas sys={@sys} role={@role} />
+        <.gas sys={@sys} role={@role} name={@title} />
       </.field>
       <.field :if={reads?(@sys, @role, "_valveposition")} label="Valve">
         <.readout sys={@sys} role={@role} param="_valveposition" digits={1} width={7} />
@@ -61,9 +61,10 @@ defmodule HZB.Systems.MassFlowController do
 
   attr :sys, :map, required: true
   attr :role, :string, required: true
-  attr :label, :string, default: "Gas", doc: "of the select, for screen readers"
+  attr :name, :string, required: true, doc: "of the controller"
 
-  # The gas as a coloured select that sets it (`_gastype_select`). What the
+  # The gas as a coloured select that sets it (`_gastype_select`), once the user
+  # has confirmed it: a flow is only right for the gas it is set to. What the
   # controller reports (`_gastype`) is beside it only where it is another one
   # or an error, or there is no select.
   defp gas(assigns) do
@@ -86,7 +87,8 @@ defmodule HZB.Systems.MassFlowController do
         sys={@sys}
         role={@role}
         param="_gastype_select"
-        label={@label}
+        label={@name <> ": gas"}
+        confirm={"Set the gas of #{@name} to %{option}?"}
         coloured
         class="w-24 shrink-0"
       />
@@ -115,7 +117,7 @@ defmodule HZB.Systems.MassFlowController do
     <tr>
       <td class="whitespace-nowrap font-semibold">{@label}</td>
       <td>
-        <.gas sys={@sys} role={@role} label={@label <> ": gas"} />
+        <.gas sys={@sys} role={@role} name={@label} />
       </td>
       <td class="text-right font-mono tabular-nums">
         <.readout sys={@sys} role={@role} param="value" digits={1} width={13} />

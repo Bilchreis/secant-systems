@@ -433,6 +433,25 @@ defmodule HZB.Systems.RockitTest do
       end
     end
 
+    test "the gas dosing page has the plots of its own view" do
+      node = load_node("rockit_hardware_sample_changer")
+
+      for mode <- [:live, :historical] do
+        page =
+          node
+          |> render_node_view("hardware_layer", mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-gas-dosing")
+
+        # two back pressures and the flow calibrator
+        assert page |> LazyHTML.query(~s([id^="history-svplot-"])) |> Enum.count() == 3
+
+        assert page
+               |> LazyHTML.query(~s([aria-label="MFC 1: gas"]))
+               |> LazyHTML.attribute("data-confirm") == ["Set the gas of MFC 1 to %{option}?"]
+      end
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 
