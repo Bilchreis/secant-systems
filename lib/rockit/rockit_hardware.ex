@@ -63,7 +63,7 @@ defmodule HZB.Systems.RockitHardware do
 
   def gas_dosing(assigns) do
     ~H"""
-    <View.root><RockitGasDosing.panel sys={@sys} at="gas_dosing" plot={false} /></View.root>
+    <View.root><RockitGasDosing.panel sys={@sys} at="gas_dosing" /></View.root>
     """
   end
 
