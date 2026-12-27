@@ -43,10 +43,8 @@ defmodule HZB.Systems.RockitGasAnalysis do
 
     ~H"""
     <.grid>
-      <.grid>
-        <MassSpectrometer.panel sys={@sys} at={@ms} />
-        <GasChromatograph.panel sys={@sys} at={@gc} />
-      </.grid>
+      <MassSpectrometer.panel sys={@sys} at={@ms} />
+      <GasChromatograph.panel sys={@sys} at={@gc} />
       <FTIRGasAnalyzer.panel sys={@sys} at={@ftir} />
     </.grid>
     """

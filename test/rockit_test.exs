@@ -65,7 +65,9 @@ defmodule HZB.Systems.RockitTest do
         {"mfc_1.flow", "_gastype_select"} => 6,
         {"mfc_1.flow", "_gastype"} => "N2",
         {"mfc_2.flow", "_gastype_select"} => 1,
-        {"mfc_2.flow", "_gastype"} => "CO"
+        {"mfc_2.flow", "_gastype"} => "CO",
+        {"mfc_3.flow", "_gastype_select"} => 1,
+        {"mfc_3.flow", "_gastype"} => {:error, "CommunicationFailed", "no reply"}
       }
 
       for mode <- [:live, :historical] do
@@ -76,7 +78,7 @@ defmodule HZB.Systems.RockitTest do
           |> LazyHTML.query(~s|td:has(select[aria-label$=": gas"])|)
 
         assert Enum.count(selects) == 10
-        [first, second | _] = Enum.to_list(selects)
+        [first, second, third | _] = Enum.to_list(selects)
 
         for {cell, chosen, reported} <- [{first, "N2", []}, {second, "H2", ["CO"]}] do
           assert cell |> LazyHTML.query("option[selected]") |> text_of() == chosen
@@ -86,12 +88,28 @@ defmodule HZB.Systems.RockitTest do
                    if(mode == :live, do: 0, else: 1)
         end
 
+        # the controller's gas could not be read
+        assert third |> LazyHTML.query("span.text-warning") |> text_of() =~ "CommunicationFailed"
+
         # each gas in its own colour
         [one, other] =
-          Enum.map([first, second], &LazyHTML.attribute(LazyHTML.query(&1, "select"), "class"))
+          Enum.map(
+            [first, second],
+            &LazyHTML.attribute(LazyHTML.query(&1, ".sv-coloured"), "class")
+          )
 
         refute one == other
       end
+    end
+
+    test "every analyzer's panel is directly in the one grid of the gas analysis" do
+      doc =
+        load_node("rockit_gas_analysis")
+        |> render_node_view("gas_analysis")
+        |> LazyHTML.from_fragment()
+
+      assert doc |> LazyHTML.query(".sv-grid") |> Enum.count() == 1
+      assert doc |> LazyHTML.query(".sv-grid > .sv-panel") |> Enum.count() == 4
     end
 
     test "a gas dosing without the FTIR dilution's MFC leaves its row out, live and recorded" do

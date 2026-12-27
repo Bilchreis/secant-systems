@@ -64,20 +64,18 @@ defmodule HZB.Systems.MassFlowController do
   attr :label, :string, default: "Gas", doc: "of the select, for screen readers"
 
   # The gas as a coloured select that sets it (`_gastype_select`). What the
-  # controller reports (`_gastype`) is beside it only where it is another one,
-  # or there is no select.
+  # controller reports (`_gastype`) is beside it only where it is another one
+  # or an error, or there is no select.
   defp gas(assigns) do
     assigns =
       View.derive(assigns, fn %{sys: sys, role: role} ->
         select? = reads?(sys, role, "_gastype_select")
-        reported = View.current(sys, role, "_gastype")
 
         %{
           select?: select?,
           reported?:
             reads?(sys, role, "_gastype") and
-              (not select? or
-                 (reported != nil and reported != View.enum_name(sys, role, "_gastype_select")))
+              (not select? or differs?(lookup(sys, role, "_gastype", nil), sys, role))
         }
       end)
 
@@ -98,6 +96,12 @@ defmodule HZB.Systems.MassFlowController do
     </div>
     """
   end
+
+  defp differs?({:ok, gas, _info}, sys, role),
+    do: gas != View.enum_name(sys, role, "_gastype_select")
+
+  defp differs?({:error, _class, _message}, _sys, _role), do: true
+  defp differs?(_no_value, _sys, _role), do: false
 
   attr :sys, :map, required: true
   attr :at, :string, required: true
