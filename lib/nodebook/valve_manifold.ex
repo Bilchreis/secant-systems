@@ -84,7 +84,11 @@ defmodule HZB.Systems.ValveManifold do
       </:actions>
       <div :for={{heading, names, route} <- @groups} class="flex flex-col gap-1">
         <h4 :if={heading} class="text-xs uppercase tracking-wide opacity-70">{heading}</h4>
-        <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+        <%!-- a route needs more room than a valve --%>
+        <div
+          class="grid gap-2"
+          style={"grid-template-columns: repeat(auto-fill, minmax(min(100%, #{if route, do: "21rem", else: "13rem"}), 1fr));"}
+        >
           <div
             :for={name <- names}
             :if={route}

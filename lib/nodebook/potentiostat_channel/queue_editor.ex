@@ -744,10 +744,10 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               </option>
             </select>
           </div>
-          <p :if={@technique.description} class="text-xs opacity-70 whitespace-pre-line">
-            {@technique.description}
-          </p>
-          <div class="flex flex-col gap-2 border-t border-line pt-2">
+          <.scrolled id={scrolled_id(@id, @technique.name)}>
+            <p :if={@technique.description} class="text-xs opacity-70 whitespace-pre-line">
+              {@technique.description}
+            </p>
             <.parameter
               :for={field <- @technique.fields}
               id={field_id(@id <> "-p", field)}
@@ -756,8 +756,9 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
               error={@errors[field.name]}
               enabled={ItemSchema.enabled?(field, @entries)}
             />
-          </div>
+          </.scrolled>
           <div class="flex items-center justify-end gap-2">
+            <.to_check id={@id <> "-check"} technique={@technique} errors={@errors} />
             <.feedback
               id={@id <> "-submit-feedback"}
               runs={[@submit_from == :form && @runs["_submit"]]}
@@ -906,15 +907,18 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         This measurement is running. Saving ends the present run and continues with the new
         parameters as a new run, where the instrument allows it.
       </p>
-      <.parameter
-        :for={field <- @editing.technique.fields}
-        id={field_id(@id <> "-p", field)}
-        field={field}
-        value={Map.get(@editing.entries, field.name, "")}
-        error={@editing.errors[field.name]}
-        enabled={ItemSchema.enabled?(field, @editing.entries)}
-      />
+      <.scrolled id={scrolled_id(@id, @editing.id)}>
+        <.parameter
+          :for={field <- @editing.technique.fields}
+          id={field_id(@id <> "-p", field)}
+          field={field}
+          value={Map.get(@editing.entries, field.name, "")}
+          error={@editing.errors[field.name]}
+          enabled={ItemSchema.enabled?(field, @editing.entries)}
+        />
+      </.scrolled>
       <div class="flex items-center justify-end gap-2">
+        <.to_check id={@id <> "-check"} technique={@editing.technique} errors={@editing.errors} />
         <p
           :if={match?({:pending, _}, @editing.saving)}
           id={@id <> "-pending"}
@@ -961,10 +965,12 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       class="flex flex-col gap-1 rounded-field border border-primary bg-base-100 shadow-sm p-2 text-sm"
     >
       <.edit_title item={@item} verb="Parameters of" />
-      <div :for={{name, value} <- @editing.parameters} class="flex flex-wrap justify-between gap-2">
-        <span class="opacity-70">{name}</span>
-        <span class="font-mono">{ItemSchema.show(value)}</span>
-      </div>
+      <.scrolled id={scrolled_id(@id, @editing.id)} tabindex="0">
+        <div :for={{name, value} <- @editing.parameters} class="flex flex-wrap justify-between gap-2">
+          <span class="opacity-70">{name}</span>
+          <span class="font-mono">{ItemSchema.show(value)}</span>
+        </div>
+      </.scrolled>
       <div class="flex items-center justify-end gap-2">
         <.copy_button :if={@can_copy?} id={@id} myself={@myself} item={@item} busy?={@copying?} />
         <button
@@ -1130,7 +1136,12 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       )
 
     ~H"""
-    <ol id={@id <> "-items"} class="flex flex-col gap-1" data-queue>
+    <ol
+      id={@id <> "-items"}
+      class="flex flex-col gap-1 overflow-y-auto"
+      style="max-height: 24rem;"
+      data-queue
+    >
       <li
         :for={{item, place} <- @rows}
         id={item_id(@id, item)}
@@ -1252,6 +1263,45 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   defp row_style(%{state: "queued"}, true), do: "cursor: grab;"
   defp row_style(%{state: "queued"}, false), do: nil
   defp row_style(_running, _can_move?), do: "border-left: 3px solid var(--color-st-busy);"
+
+  attr :id, :string, required: true
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  # The parameters of a technique, of which a node can have any number: they
+  # scroll by themselves, so that the page keeps its scale and the buttons
+  # below stay in sight. The padding is for the outline of a focused field.
+  defp scrolled(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      class="flex flex-col gap-2 overflow-y-auto"
+      style="max-height: 24rem; margin-inline: -0.25rem; padding: 0.5rem 0.25rem; border-block: 1px solid var(--color-line);"
+      data-scrolled
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  # one per technique or item, so that each starts at its top
+  defp scrolled_id(id, name), do: id <> "-parameters-" <> Base.encode16(name, case: :lower)
+
+  attr :id, :string, required: true
+  attr :technique, :map, required: true
+  attr :errors, :map, required: true
+
+  # the fields with an error, which may be scrolled out of sight
+  defp to_check(assigns) do
+    ~H"""
+    <p :if={@errors != %{}} id={@id} class="mr-auto text-xs text-error">
+      Check {@technique.fields
+      |> Enum.filter(&is_map_key(@errors, &1.name))
+      |> Enum.map_join(", ", & &1.title)}
+    </p>
+    """
+  end
 
   attr :id, :string, required: true
   attr :field, :map, required: true

@@ -8,9 +8,10 @@ defmodule HZB.Systems.BatteryHotelSlot do
 
   The view is the channel's own (`HZB.Systems.PotentiostatChannel`) with a
   drawing of the slot (`HZB.Systems.BatteryHotelSlot.Synoptic`) over its
-  voltammogram, in half the page, that shows the cell's pressure,
-  temperature, potential and current at a glance and sets the two targets. The controllers and sensors follow in full, with
-  their ramps, tolerances and plots.
+  voltammogram that shows the cell's pressure,
+  temperature, potential and current at a glance and sets the two targets.
+  The controllers and sensors have a page of their own, in full, with their
+  ramps, tolerances and plots.
 
   Only the potentiostat channel is required: the parts of a slot without
   pressure or temperature control are left out. `summary/1` is the slot as
@@ -22,7 +23,7 @@ defmodule HZB.Systems.BatteryHotelSlot do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [grid: 1, readout: 1, reads?: 3]
+  import HZB.Systems.View, only: [grid: 1, readout: 1, reads?: 3, stack: 1]
 
   alias HZB.Systems.BatteryHotelSlot.Synoptic
 
@@ -52,7 +53,18 @@ defmodule HZB.Systems.BatteryHotelSlot do
   def system, do: "BatteryHotelSlot"
   def versions, do: [0]
   def roles(0), do: %{}
-  def view(0), do: View.view(declarations(nil), &body/1)
+
+  def view(0) do
+    View.view(declarations(nil), [
+      %{key: "cell", title: "Cell", roles: ["potentiostat"], body: &cell/1},
+      %{
+        key: "environment",
+        title: "Pressure and temperature",
+        roles: for({role, _definition, _module_role} <- @environment, do: role),
+        body: &environment/1
+      }
+    ])
+  end
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."
   def declarations(at) do
@@ -64,63 +76,65 @@ defmodule HZB.Systems.BatteryHotelSlot do
     ])
   end
 
-  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
+  @doc "The potentiostat channel with the slot's drawing."
+  def cell(assigns) do
+    ~H"""
+    <View.root>
+      <.grid>
+        <PotentiostatChannel.queue sys={@sys} at="potentiostat" />
+        <.stack>
+          <Synoptic.figure sys={@sys} />
+          <PotentiostatChannel.voltammogram sys={@sys} at="potentiostat" />
+        </.stack>
+        <PotentiostatChannel.cell sys={@sys} at="potentiostat" />
+      </.grid>
+    </View.root>
+    """
+  end
 
-  attr :sys, :map, required: true
-  attr :at, :string, default: nil
-
-  @doc "The slot at `at`: the potentiostat channel with the slot's drawing, then the cell's environment."
-  def panel(assigns) do
+  @doc "The cell's environment: the controllers and sensors the slot has."
+  def environment(assigns) do
     assigns =
       View.derive(assigns, fn a ->
-        parts = Map.new(@environment, fn {role, _, _} -> {role, View.role(a.at, role)} end)
-
         %{
-          potentiostat: View.role(a.at, "potentiostat"),
-          parts: parts,
           has:
-            Map.new(@environment, fn {role, _definition, module_role} ->
-              {role, present?(a.sys, View.role(parts[role], module_role))}
-            end)
+            for(
+              {role, _definition, module_role} <- @environment,
+              present?(a.sys, View.role(role, module_role)),
+              do: role
+            )
         }
       end)
 
     ~H"""
-    <div class="flex flex-col gap-3">
+    <View.root>
       <.grid>
-        <PotentiostatChannel.queue sys={@sys} at={@potentiostat} />
-        <div class="flex flex-col gap-3 min-w-0">
-          <Synoptic.figure sys={@sys} at={@at} />
-          <PotentiostatChannel.plots sys={@sys} at={@potentiostat} />
-        </div>
-      </.grid>
-      <.grid :if={Enum.any?(@has, &elem(&1, 1))}>
         <PressureController.panel
-          :if={@has["pressure_control"]}
+          :if={"pressure_control" in @has}
           sys={@sys}
-          at={@parts["pressure_control"]}
+          at="pressure_control"
           title="Pressure control"
         />
         <TemperatureController.panel
-          :if={@has["temperature_control"]}
+          :if={"temperature_control" in @has}
           sys={@sys}
-          at={@parts["temperature_control"]}
+          at="temperature_control"
           title="Temperature control"
         />
         <PressureSensor.panel
-          :if={@has["pressure"]}
+          :if={"pressure" in @has}
           sys={@sys}
-          at={@parts["pressure"]}
+          at="pressure"
           title="Cell pressure"
         />
         <TemperatureSensor.panel
-          :if={@has["temperature"]}
+          :if={"temperature" in @has}
           sys={@sys}
-          at={@parts["temperature"]}
+          at="temperature"
           title="Cell temperature"
         />
       </.grid>
-    </div>
+    </View.root>
     """
   end
 

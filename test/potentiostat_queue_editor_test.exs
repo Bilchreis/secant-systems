@@ -528,6 +528,40 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
              |> LazyHTML.attribute("value") == ["1"]
     end
 
+    test "the parameters scroll by themselves, the technique and the buttons stay in sight" do
+      new = "form[id$=-form] [data-scrolled]"
+      doc = with_queue() |> update() |> html()
+      assert count_of(doc, new <> ~s( input[name="p[duration]"])) == 1
+      assert count_of(doc, new <> " select[name=technique]") == 0
+      assert count_of(doc, new <> " button") == 0
+
+      # another technique starts at its top
+      id = fn doc -> doc |> LazyHTML.query(new) |> LazyHTML.attribute("id") end
+      other = with_queue() |> update() |> event("change", %{"technique" => "CA"}) |> html()
+      refute id.(doc) == id.(other)
+
+      edit = "[id$=-edit] [data-scrolled]"
+      doc = opened("b") |> html()
+      assert count_of(doc, edit <> ~s( input[name="p[cycles]"])) == 1
+      assert count_of(doc, edit <> " button") == 0
+
+      recorded =
+        with_queue(@queue, mode: :historical) |> update() |> event("open", %{"id" => "d"})
+
+      assert count_of(html(recorded), edit <> "[tabindex]") == 1
+    end
+
+    test "an invalid field is named by the buttons, as it may be out of sight" do
+      socket = with_queue() |> update()
+      assert count_of(html(socket), "[id$=-check]") == 0
+
+      invalid = event(socket, "submit", %{"p" => %{"duration" => "-1"}})
+      assert text_of(html(invalid), "form[id$=-form] [id$=-check]") =~ ~r/^\s*Check Duration\s*$/
+
+      invalid = event(opened("b"), "save", %{"p" => %{"cycles" => "0"}})
+      assert text_of(html(invalid), "form[id$=-edit] [id$=-check]") =~ "Check Cycles"
+    end
+
     test "a pending save disables Save" do
       sys = with_queue()
       socket = opened("b", sys) |> event("save", %{"p" => %{"cycles" => "3"}})

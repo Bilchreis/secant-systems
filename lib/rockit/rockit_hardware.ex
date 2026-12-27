@@ -5,19 +5,14 @@ defmodule HZB.Systems.RockitHardware do
   gas analysis and, where the setup has one, the sample changer
   (`sample_changer`).
 
-  The view is the setup's piping as one drawing
+  The view has pages. The overview is the setup's piping as one drawing
   (`HZB.Systems.RockitHardware.Synoptic`, after the user interface mockup),
-  with the sample changer in it when there is one, then the analyzers'
-  panels for their settings. The panels of the reactor cell, the sample
-  changer and the gas dosing follow, folded. Each part also has its own
-  view.
+  with the sample changer in it when there is one. The others have the
+  panels of the analyzers, the reactor cell, the gas dosing and the sample
+  changer. Each part also has its own view.
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
-
-  alias Phoenix.LiveView.JS
-
-  import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
 
   alias HZB.Systems.{ReactorCell, RockitGasAnalysis, RockitGasDosing, SampleChanger, View}
   alias HZB.Systems.RockitHardware.Synoptic
@@ -35,31 +30,51 @@ defmodule HZB.Systems.RockitHardware do
         # a setup may be without it
         View.optional(SampleChanger.declarations("sample_changer"))
       ]),
-      &body/1
+      [
+        %{key: "overview", title: "Overview", body: &overview/1},
+        %{
+          key: "gas-analysis",
+          title: "Gas analysis",
+          roles: ["gas_analysis"],
+          body: &gas_analysis/1
+        },
+        %{key: "reactor", title: "Reactor", roles: ["reactor_cell"], body: &reactor/1},
+        %{key: "gas-dosing", title: "Gas dosing", roles: ["gas_dosing"], body: &gas_dosing/1},
+        %{
+          key: "sample-changer",
+          title: "Sample changer",
+          roles: ["sample_changer"],
+          body: &sample_changer/1
+        }
+      ]
     )
   end
 
-  def body(assigns) do
+  def overview(assigns), do: ~H"<View.root><Synoptic.drawing sys={@sys} /></View.root>"
+
+  def gas_analysis(assigns) do
+    ~H"""
+    <View.root><RockitGasAnalysis.panel sys={@sys} at="gas_analysis" /></View.root>
+    """
+  end
+
+  def reactor(assigns),
+    do: ~H|<View.root><ReactorCell.panel sys={@sys} at="reactor_cell" /></View.root>|
+
+  def gas_dosing(assigns) do
+    ~H"""
+    <View.root><RockitGasDosing.panel sys={@sys} at="gas_dosing" /></View.root>
+    """
+  end
+
+  def sample_changer(assigns) do
     ~H"""
     <View.root>
-      <div class="flex flex-col gap-6">
-        <Synoptic.drawing sys={@sys} />
-        <RockitGasAnalysis.panel sys={@sys} at="gas_analysis" plot={false} />
-        <details phx-mounted={JS.ignore_attributes(["open"])}>
-          <summary class="text-sm font-semibold uppercase tracking-wide">
-            Reactor cell, {if(present?(@sys, "sample_changer.position"), do: "sample changer, ")}gas dosing in detail
-          </summary>
-          <div class="flex flex-col gap-6 mt-2">
-            <ReactorCell.panel sys={@sys} at="reactor_cell" />
-            <SampleChanger.panel
-              :if={present?(@sys, "sample_changer.position")}
-              sys={@sys}
-              at="sample_changer"
-            />
-            <RockitGasDosing.panel sys={@sys} at="gas_dosing" plot={false} />
-          </div>
-        </details>
-      </div>
+      <SampleChanger.panel
+        :if={View.part?(@sys, "sample_changer")}
+        sys={@sys}
+        at="sample_changer"
+      />
     </View.root>
     """
   end

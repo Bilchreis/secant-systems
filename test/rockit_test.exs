@@ -13,6 +13,7 @@ defmodule HZB.Systems.RockitTest do
   @overview ~s(svg[viewBox*=" 1750 "])
 
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
+  defp text_of(node), do: node |> LazyHTML.text() |> String.trim()
 
   describe "ReactorCell" do
     test "shows the overview and every part, live and recorded" do
@@ -57,6 +58,58 @@ defmodule HZB.Systems.RockitTest do
       for name <- RockitValveManifold.names(), do: assert(html =~ name)
       assert html =~ "Back pressure 2"
       assert html =~ "Flow calibrator"
+    end
+
+    test "the gas of an MFC is a coloured select, with the reported one if it is another" do
+      values = %{
+        {"mfc_1.flow", "_gastype_select"} => 6,
+        {"mfc_1.flow", "_gastype"} => "N2",
+        {"mfc_2.flow", "_gastype_select"} => 1,
+        {"mfc_2.flow", "_gastype"} => "CO",
+        {"mfc_3.flow", "_gastype_select"} => 1,
+        {"mfc_3.flow", "_gastype"} => {:error, "CommunicationFailed", "no reply"}
+      }
+
+      for mode <- [:live, :historical] do
+        selects =
+          load_node("rockit_gas_dosing")
+          |> render_node_view("gas_dosing", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query(~s|td:has(select[aria-label$=": gas"])|)
+
+        assert Enum.count(selects) == 10
+        [first, second, third | _] = Enum.to_list(selects)
+
+        for {cell, chosen, reported} <- [{first, "N2", []}, {second, "H2", ["CO"]}] do
+          assert cell |> LazyHTML.query("option[selected]") |> text_of() == chosen
+          assert cell |> LazyHTML.query("span.text-warning") |> Enum.map(&text_of/1) == reported
+
+          assert cell |> LazyHTML.query("select[disabled]") |> Enum.count() ==
+                   if(mode == :live, do: 0, else: 1)
+        end
+
+        # the controller's gas could not be read
+        assert third |> LazyHTML.query("span.text-warning") |> text_of() =~ "CommunicationFailed"
+
+        # each gas in its own colour
+        [one, other] =
+          Enum.map(
+            [first, second],
+            &LazyHTML.attribute(LazyHTML.query(&1, ".sv-coloured"), "class")
+          )
+
+        refute one == other
+      end
+    end
+
+    test "every analyzer's panel is directly in the one grid of the gas analysis" do
+      doc =
+        load_node("rockit_gas_analysis")
+        |> render_node_view("gas_analysis")
+        |> LazyHTML.from_fragment()
+
+      assert doc |> LazyHTML.query(".sv-grid") |> Enum.count() == 1
+      assert doc |> LazyHTML.query(".sv-grid > .sv-panel") |> Enum.count() == 4
     end
 
     test "a gas dosing without the FTIR dilution's MFC leaves its row out, live and recorded" do
@@ -285,8 +338,9 @@ defmodule HZB.Systems.RockitTest do
 
         refute drawing |> LazyHTML.query("g > title") |> LazyHTML.text() =~ "Measurement position"
 
-        # and its panel is with the other parts' panels
-        assert doc |> LazyHTML.query("details") |> LazyHTML.text() =~ "Next sample"
+        # and its panel is on its own page
+        assert doc |> LazyHTML.query("#view-page-sample-changer") |> LazyHTML.text() =~
+                 "Next sample"
       end
 
       # the three analyzers, the valves and switches, and the robot
@@ -367,6 +421,37 @@ defmodule HZB.Systems.RockitTest do
       refute LazyHTML.text(drawing) =~ "no MFC"
     end
 
+    test "the gas analysis page is the view of the gas analysis, with all its plots" do
+      for mode <- [:live, :historical] do
+        page =
+          load_node("rockit_hardware_sample_changer")
+          |> render_node_view("hardware_layer", mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-gas-analysis")
+
+        assert page |> LazyHTML.query(~s([id^="history-svplot-"])) |> Enum.count() == 4
+      end
+    end
+
+    test "the gas dosing page has the plots of its own view" do
+      node = load_node("rockit_hardware_sample_changer")
+
+      for mode <- [:live, :historical] do
+        page =
+          node
+          |> render_node_view("hardware_layer", mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-gas-dosing")
+
+        # two back pressures and the flow calibrator
+        assert page |> LazyHTML.query(~s([id^="history-svplot-"])) |> Enum.count() == 3
+
+        assert page
+               |> LazyHTML.query(~s([aria-label="MFC 1: gas"]))
+               |> LazyHTML.attribute("data-question") == ["Set the gas of MFC 1 to %{option}?"]
+      end
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 
@@ -383,13 +468,12 @@ defmodule HZB.Systems.RockitTest do
                HZB.Systems.View.struct_members(sys, "operation", "target")
     end
 
-    test "shows the routing, the three mixtures and the calibration" do
+    test "shows the modes, the three mixtures and the calibration" do
       html =
         render_node_view(load_node("rockit_abstraction_layer"), "abstraction_layer",
           values: %{{"gas_operation.operation", "value"} => %{"experiment" => 3}}
         )
 
-      assert html =~ "Gas operation"
       assert text(html) =~ "Bypass_mode"
       assert html =~ "MFC group 3"
 
@@ -666,13 +750,34 @@ defmodule HZB.Systems.RockitTest do
 
         assert LazyHTML.query(drawing, ~s|path[d="M1321 -42 V0 H781 V17"]|) |> Enum.count() == 1
 
-        # their panels below, folded
-        details = doc |> LazyHTML.query("details") |> LazyHTML.text()
-        assert details =~ "Reactor, sample changer in detail"
-        assert details =~ "Heating"
-        assert details =~ "Sample temperature"
-        assert details =~ "Reactor pressure"
-        assert details =~ "Next sample"
+        # their panels on pages of their own
+        assert tabs(doc) == ["Overview", "MFC groups", "Reactor", "Sample changer"]
+        reactor = doc |> LazyHTML.query("#view-page-reactor") |> LazyHTML.text()
+        assert reactor =~ "Heating"
+        assert reactor =~ "Sample temperature"
+        assert reactor =~ "Reactor pressure"
+
+        assert doc |> LazyHTML.query("#view-page-sample-changer") |> LazyHTML.text() =~
+                 "Next sample"
+      end
+    end
+
+    test "a sample changer with some of its parts shows those on its page" do
+      for {name, layer, changer} <- [
+            {"rockit_abstraction_layer_reactor", "abstraction_layer", "sample_changer"},
+            {"rockit_hardware_sample_changer", "hardware_layer", "sample_changer"}
+          ],
+          mode <- [:live, :historical] do
+        page =
+          load_node(name)
+          |> without_role(changer, "position")
+          |> render_node_view(layer, mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-sample-changer")
+          |> LazyHTML.text()
+
+        assert page =~ "Storage"
+        assert page =~ "Load"
       end
     end
 
@@ -689,13 +794,12 @@ defmodule HZB.Systems.RockitTest do
 
       parts = ~w(heating sample_temperature reactor_pressure sample_changer)
 
-      for {node, height, details} <- [
+      for {node, height, part} <- [
             # a node without a sample changer, and one that has left them all out
-            {load_node("rockit_abstraction_layer"), 95, "Reactor in detail"},
+            {load_node("rockit_abstraction_layer"), 95, "Reactor"},
             {without.(parts), 32, nil},
-            {without.(["sample_changer"]), 95, "Reactor in detail"},
-            {without.(~w(heating sample_temperature reactor_pressure)), 60,
-             "Sample changer in detail"}
+            {without.(["sample_changer"]), 95, "Reactor"},
+            {without.(~w(heating sample_temperature reactor_pressure)), 60, "Sample changer"}
           ],
           mode <- [:live, :historical] do
         assert {:ok, _definition, _match} = match_node_view(node, "abstraction_layer")
@@ -704,7 +808,7 @@ defmodule HZB.Systems.RockitTest do
         doc = LazyHTML.from_fragment(html)
         drawing = LazyHTML.query(doc, @overview)
 
-        changer? = details == "Sample changer in detail"
+        changer? = part == "Sample changer"
         [viewbox] = drawing |> Enum.at(0) |> LazyHTML.attribute("viewBox")
         assert viewbox == "0 0 1750 640" or changer?
         assert LazyHTML.text(drawing) =~ "Sample changer" == changer?
@@ -716,13 +820,10 @@ defmodule HZB.Systems.RockitTest do
 
         assert LazyHTML.text(reactor) =~ "Reactor"
         # the reactor's rows only where it has its parts
-        assert LazyHTML.text(reactor) =~ "Heater" == (details == "Reactor in detail")
+        assert LazyHTML.text(reactor) =~ "Heater" == (part == "Reactor")
 
-        # their panels, folded, those the setup has
-        summaries =
-          doc |> LazyHTML.query("details > summary") |> Enum.map(&String.trim(LazyHTML.text(&1)))
-
-        assert Enum.filter(summaries, &(&1 =~ ~r/Reactor|Sample changer/)) == List.wrap(details)
+        # the pages of those the setup has
+        assert tabs(doc) == ["Overview", "MFC groups"] ++ List.wrap(part)
       end
 
       # without the heater only: no target to set, the rest as ever
@@ -914,4 +1015,8 @@ defmodule HZB.Systems.RockitTest do
       end
     end
   end
+
+  # the titles of a view's pages
+  defp tabs(doc),
+    do: doc |> LazyHTML.query("#view-tabs a") |> Enum.map(&String.trim(LazyHTML.text(&1)))
 end

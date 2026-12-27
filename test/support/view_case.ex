@@ -458,11 +458,11 @@ defmodule SecantSystems.ViewCase do
   # rendered as a live component, so live components inside the body (the
   # plot of `sv_plot`) render too
   defp render_body(definition, version, sys) do
-    %SystemView{body: body} = definition.view(version)
+    pages = version |> definition.view() |> SystemView.Pages.of()
 
     Phoenix.LiveViewTest.render_component(SecantSystems.ViewCase.Body, %{
       id: "body",
-      body: body,
+      pages: pages,
       sys: sys
     })
   end

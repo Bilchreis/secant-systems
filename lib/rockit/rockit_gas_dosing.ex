@@ -11,7 +11,7 @@ defmodule HZB.Systems.RockitGasDosing do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
-  import HZB.Systems.View, only: [section: 1, grid: 1]
+  import HZB.Systems.View, only: [section: 1, grid: 1, stack: 1]
 
   alias HZB.Systems.{
     GasFlowCalibrator,
@@ -75,38 +75,42 @@ defmodule HZB.Systems.RockitGasDosing do
       end)
 
     ~H"""
-    <div class="flex flex-col gap-3">
-      <.section title="Mass flow controllers">
-        <div class="overflow-x-auto">
-          <table class="table w-full text-sm">
-            <thead>
-              <tr>
-                <th></th>
-                <th>Gas</th>
-                <th class="text-right">Flow</th>
-                <th class="text-right">Setpoint</th>
-                <th>Target</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <MassFlowController.row :for={{at, label} <- @mfcs} sys={@sys} at={at} label={label} />
-            </tbody>
-          </table>
-        </div>
-      </.section>
-      <.grid>
-        <PressureController.panel
-          :for={{at, n} <- Enum.with_index(@back_pressure, 1)}
-          sys={@sys}
-          at={at}
-          title={"Back pressure #{n}"}
-          plot={@plot}
-        />
+    <.grid min="48rem">
+      <.stack>
+        <.section title="Mass flow controllers">
+          <div class="overflow-x-auto">
+            <table class="table w-full text-sm">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Gas</th>
+                  <th class="text-right">Flow</th>
+                  <th class="text-right">Setpoint</th>
+                  <th>Target</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <MassFlowController.row :for={{at, label} <- @mfcs} sys={@sys} at={at} label={label} />
+              </tbody>
+            </table>
+          </div>
+        </.section>
         <GasFlowCalibrator.panel sys={@sys} at={@calibrator} plot={@plot} />
-      </.grid>
-      <RockitValveManifold.panel sys={@sys} at={@valves} />
-    </div>
+      </.stack>
+      <.stack>
+        <.grid>
+          <PressureController.panel
+            :for={{at, n} <- Enum.with_index(@back_pressure, 1)}
+            sys={@sys}
+            at={at}
+            title={"Back pressure #{n}"}
+            plot={@plot}
+          />
+        </.grid>
+        <RockitValveManifold.panel sys={@sys} at={@valves} />
+      </.stack>
+    </.grid>
     """
   end
 end

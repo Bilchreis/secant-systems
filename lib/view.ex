@@ -42,6 +42,12 @@ defmodule HZB.Systems.View do
   defdelegate merge(list), to: SystemView
 
   @doc """
+  Whether anything of the subsystem at the role path `at` is there: its panel
+  is shown then, and marks what is not.
+  """
+  def part?(sys, at), do: Widgets.part_state(sys, at) in [:present, :offline]
+
+  @doc """
   Assigns what `fun` computes from a component's assigns (a map of assign
   names to values), marking only what changed since the last render
   (`SecantServiceWeb.SystemView.Widgets.derive/2`). Use it instead of
@@ -53,14 +59,21 @@ defmodule HZB.Systems.View do
   """
   defdelegate derive(assigns, fun), to: Widgets
 
-  @doc "The `SecantServiceWeb.SystemView` of `declarations` with `body`."
-  def view(declarations, body) do
-    %SecantServiceWeb.SystemView{
+  @doc """
+  The `SecantServiceWeb.SystemView` of `declarations` with a body, or with
+  `pages` for a list. Each role whose status the view reads belongs to the
+  `roles` of a page, so that a fault marks its tab.
+  """
+  def view(declarations, body_or_pages) do
+    view = %SecantServiceWeb.SystemView{
       required: declarations.required,
       optional: declarations.optional,
-      commands: declarations.commands,
-      body: body
+      commands: declarations.commands
     }
+
+    if is_list(body_or_pages),
+      do: %{view | pages: body_or_pages},
+      else: %{view | body: body_or_pages}
   end
 
   @doc """
@@ -236,7 +249,7 @@ defmodule HZB.Systems.View do
   @doc "A titled section of a view: a bordered box with a heading and optional actions."
   def section(assigns) do
     ~H"""
-    <section class="rounded-box border bg-base-100 p-3 min-w-0">
+    <section class="sv-panel rounded-box border bg-base-100 p-3 min-w-0">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="min-w-0">
           <h3 class="text-sm font-semibold uppercase tracking-wide">{@title}</h3>
@@ -246,7 +259,7 @@ defmodule HZB.Systems.View do
           {render_slot(@actions)}
         </div>
       </div>
-      <div class="flex flex-col gap-2">
+      <div class="sv-panel-body gap-2">
         {render_slot(@inner_block)}
       </div>
     </section>
@@ -268,13 +281,31 @@ defmodule HZB.Systems.View do
     """
   end
 
-  attr :class, :string, default: nil
+  attr :min, :string, default: "26rem", doc: "the least width of a column"
   slot :inner_block, required: true
 
-  @doc "A responsive grid of sections, each as high as its content."
+  @doc """
+  A grid of sections, those of a row equally high, in columns at least `min`
+  wide (class `sv-grid`): the service puts as many side by side as it takes
+  for the page to fit the window, before it shows it smaller.
+  """
   def grid(assigns) do
     ~H"""
-    <div class={["grid grid-cols-1 gap-3 md:grid-cols-2", @class]} style="align-items: start;">
+    <div class="sv-grid" style={"--sv-grid-min: #{@min};"}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  slot :inner_block, required: true
+
+  @doc """
+  Sections on top of each other in one column of a `grid/1`. The last takes
+  the height that others in the row need more.
+  """
+  def stack(assigns) do
+    ~H"""
+    <div class="sv-stack">
       {render_slot(@inner_block)}
     </div>
     """

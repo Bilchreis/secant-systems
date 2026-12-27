@@ -36,14 +36,23 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
     })
   end
 
-  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
+  def body(assigns) do
+    ~H"""
+    <View.root>
+      <.grid><.panel sys={@sys} /></.grid>
+    </View.root>
+    """
+  end
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
   attr :title, :string, default: "FTIR"
   attr :plot, :boolean, default: true
 
-  @doc "The FTIR at `at`: its concentrations and, when present, its spectrum."
+  @doc """
+  The FTIR at `at`, for a `View.grid/1`: a section for its concentrations
+  and, when present, one for its spectrum.
+  """
   def panel(assigns) do
     assigns =
       View.derive(assigns, fn assigns ->
@@ -54,59 +63,57 @@ defmodule HZB.Systems.FTIRGasAnalyzer do
       end)
 
     ~H"""
-    <.grid>
-      <.section title={@title} subtitle="Concentrations">
-        <:actions>
-          <.status sys={@sys} role={@concentration} />
-          <.sv_command
-            :for={command <- ~w(go hold stop)}
-            :if={runs?(@sys, @concentration, command)}
-            sys={@sys}
-            role={@concentration}
-            command={command}
-          />
-        </:actions>
-        <.field :if={reads?(@sys, @concentration, "_ftir_temp")} label="Cell temperature">
-          <.readout sys={@sys} role={@concentration} param="_ftir_temp" digits={1} />
-        </.field>
-        <.field :if={reads?(@sys, @concentration, "_ftir_pressure")} label="Cell pressure">
-          <.readout sys={@sys} role={@concentration} param="_ftir_pressure" digits={1} />
-        </.field>
-        <Compounds.table
-          :if={reads?(@sys, @concentration, "_gas_type")}
-          sys={@sys}
-          role={@concentration}
-          names="_gas_type"
-        />
+    <.section title={@title} subtitle="Concentrations">
+      <:actions>
+        <.status sys={@sys} role={@concentration} />
         <.sv_command
-          :if={runs?(@sys, @concentration, "_background_measurement")}
+          :for={command <- ~w(go hold stop)}
+          :if={runs?(@sys, @concentration, command)}
           sys={@sys}
           role={@concentration}
-          command="_background_measurement"
-          label="Measure background"
+          command={command}
         />
-        <.sv_plot :if={@plot} sys={@sys} role={@concentration} height={200} />
-      </.section>
-      <.section :if={present?(@sys, @spectrum)} title={@title} subtitle="Spectrum">
-        <:actions>
-          <.status sys={@sys} role={@spectrum} />
-          <.sv_command
-            :for={command <- ~w(go hold stop)}
-            :if={runs?(@sys, @spectrum, command)}
-            sys={@sys}
-            role={@spectrum}
-            command={command}
-          />
-        </:actions>
-        <.field :if={reads?(@sys, @spectrum, "_scan_cycle")} label="Scan">
-          <.sv_choice sys={@sys} role={@spectrum} param="_scan_cycle" />
-        </.field>
-        <.field :if={reads?(@sys, @spectrum, "_resolution")} label="Resolution">
-          <.sv_value sys={@sys} role={@spectrum} param="_resolution" />
-        </.field>
-        <.sv_plot :if={@plot} sys={@sys} role={@spectrum} />
-      </.section>
-    </.grid>
+      </:actions>
+      <.field :if={reads?(@sys, @concentration, "_ftir_temp")} label="Cell temperature">
+        <.readout sys={@sys} role={@concentration} param="_ftir_temp" digits={1} />
+      </.field>
+      <.field :if={reads?(@sys, @concentration, "_ftir_pressure")} label="Cell pressure">
+        <.readout sys={@sys} role={@concentration} param="_ftir_pressure" digits={1} />
+      </.field>
+      <Compounds.table
+        :if={reads?(@sys, @concentration, "_gas_type")}
+        sys={@sys}
+        role={@concentration}
+        names="_gas_type"
+      />
+      <.sv_command
+        :if={runs?(@sys, @concentration, "_background_measurement")}
+        sys={@sys}
+        role={@concentration}
+        command="_background_measurement"
+        label="Measure background"
+      />
+      <.sv_plot :if={@plot} sys={@sys} role={@concentration} height={200} />
+    </.section>
+    <.section :if={present?(@sys, @spectrum)} title={@title} subtitle="Spectrum">
+      <:actions>
+        <.status sys={@sys} role={@spectrum} />
+        <.sv_command
+          :for={command <- ~w(go hold stop)}
+          :if={runs?(@sys, @spectrum, command)}
+          sys={@sys}
+          role={@spectrum}
+          command={command}
+        />
+      </:actions>
+      <.field :if={reads?(@sys, @spectrum, "_scan_cycle")} label="Scan">
+        <.sv_choice sys={@sys} role={@spectrum} param="_scan_cycle" />
+      </.field>
+      <.field :if={reads?(@sys, @spectrum, "_resolution")} label="Resolution">
+        <.sv_value sys={@sys} role={@spectrum} param="_resolution" />
+      </.field>
+      <.sv_plot :if={@plot} sys={@sys} role={@spectrum} />
+    </.section>
     """
   end
 end
