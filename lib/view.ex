@@ -292,14 +292,20 @@ defmodule HZB.Systems.View do
   slot :inner_block, required: true, doc: "the content of the `<svg>`"
 
   @doc """
-  The frame of a drawing of a setup: an `<svg>` as wide as the view, in a
-  box that scrolls sideways once the drawing would get narrower than
-  `min_width`. Device boxes inside it are `drawing_box/1` in a
+  The frame of a drawing of a setup: an `<svg>` that the service fits to the
+  screen, in width and height, or shows at its natural size, one pixel per
+  unit of `viewbox` (class `sv-fit`, `--sv-drawing-w`). A service without
+  fitting shows it as wide as the view, and scrolls it sideways once it would
+  get narrower than `min_width`. About 1.9 times as wide as high fills a
+  WQHD screen. Device boxes inside it are `drawing_box/1` in a
   `foreignObject`, pipes take `pipe_style/2`.
   """
   def drawing(assigns) do
     ~H"""
-    <div class="overflow-x-auto rounded-box border bg-base-100 p-3">
+    <div
+      class="sv-fit overflow-x-auto rounded-box border bg-base-100 p-3"
+      style={"--sv-drawing-w: #{natural_width(@viewbox)}px"}
+    >
       <style>
         .hzb-box { box-sizing: border-box; min-height: 100%; }
         .hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint); background-color: color-mix(in oklab, var(--hzb-tint) 12%, var(--color-base-100)); }
@@ -357,6 +363,11 @@ defmodule HZB.Systems.View do
       </div>
     </div>
     """
+  end
+
+  defp natural_width(viewbox) do
+    [_x, _y, width, _height] = String.split(viewbox, ~r{[\s,]+}, trim: true)
+    width
   end
 
   defp max_width(nil), do: nil
