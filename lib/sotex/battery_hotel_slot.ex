@@ -23,7 +23,7 @@ defmodule HZB.Systems.BatteryHotelSlot do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [grid: 1, readout: 1, reads?: 3]
+  import HZB.Systems.View, only: [grid: 1, readout: 1, reads?: 3, stack: 1]
 
   alias HZB.Systems.BatteryHotelSlot.Synoptic
 
@@ -82,10 +82,10 @@ defmodule HZB.Systems.BatteryHotelSlot do
     <View.root>
       <.grid>
         <PotentiostatChannel.queue sys={@sys} at="potentiostat" />
-        <div class="flex flex-col gap-3 min-w-0">
+        <.stack>
           <Synoptic.figure sys={@sys} />
           <PotentiostatChannel.voltammogram sys={@sys} at="potentiostat" />
-        </div>
+        </.stack>
         <PotentiostatChannel.cell sys={@sys} at="potentiostat" />
       </.grid>
     </View.root>

@@ -38,7 +38,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
 
     test "the queue's counters are folded away, only those the node has" do
       html = render(values: %{{"queue", "_queue_length"} => 2})
-      fold = "div.grid > section:first-child > div > details"
+      fold = "div.sv-grid > section:first-child > div > details"
       assert text(html, fold <> " > summary") =~ "Node values"
       assert attribute(html, fold, "open") == []
       assert text(html, fold) =~ ~r/Waiting\s+queue:_queue_length\s+2/
@@ -53,9 +53,9 @@ defmodule HZB.Systems.PotentiostatChannelTest do
 
     test "the queue, the voltammogram and the cell are side by side" do
       html = render()
-      assert count(html, "div.grid > section") == 3
-      assert text(html, "div.grid > section:nth-child(2) h3") =~ "Voltammogram"
-      assert text(html, "div.grid > section:nth-child(3) h3") =~ "Cell"
+      assert count(html, "div.sv-grid > section") == 3
+      assert text(html, "div.sv-grid > section:nth-child(2) h3") =~ "Voltammogram"
+      assert text(html, "div.sv-grid > section:nth-child(3) h3") =~ "Cell"
     end
 
     test "the cell plots the monitors while the queue is idle, the recorded channels while it runs" do

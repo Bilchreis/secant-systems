@@ -249,7 +249,7 @@ defmodule HZB.Systems.View do
   @doc "A titled section of a view: a bordered box with a heading and optional actions."
   def section(assigns) do
     ~H"""
-    <section class="rounded-box border bg-base-100 p-3 min-w-0">
+    <section class="sv-panel rounded-box border bg-base-100 p-3 min-w-0">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="min-w-0">
           <h3 class="text-sm font-semibold uppercase tracking-wide">{@title}</h3>
@@ -259,7 +259,7 @@ defmodule HZB.Systems.View do
           {render_slot(@actions)}
         </div>
       </div>
-      <div class="flex flex-col gap-2">
+      <div class="sv-panel-body gap-2">
         {render_slot(@inner_block)}
       </div>
     </section>
@@ -285,16 +285,27 @@ defmodule HZB.Systems.View do
   slot :inner_block, required: true
 
   @doc """
-  A grid of sections, each as high as its content, in as many columns as are
-  at least `min` wide: a page uses the width it has before the service shows
-  it smaller to fit the window.
+  A grid of sections, those of a row equally high, in columns at least `min`
+  wide (class `sv-grid`): the service puts as many side by side as it takes
+  for the page to fit the window, before it shows it smaller.
   """
   def grid(assigns) do
     ~H"""
-    <div
-      class="grid gap-3"
-      style={"align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{@min}), 1fr));"}
-    >
+    <div class="sv-grid" style={"--sv-grid-min: #{@min};"}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  slot :inner_block, required: true
+
+  @doc """
+  Sections on top of each other in one column of a `grid/1`. The last takes
+  the height that others in the row need more.
+  """
+  def stack(assigns) do
+    ~H"""
+    <div class="sv-stack">
       {render_slot(@inner_block)}
     </div>
     """

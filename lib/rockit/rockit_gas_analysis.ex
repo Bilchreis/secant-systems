@@ -43,7 +43,7 @@ defmodule HZB.Systems.RockitGasAnalysis do
       end)
 
     ~H"""
-    <.grid min="54rem">
+    <.grid>
       <.grid>
         <MassSpectrometer.panel sys={@sys} at={@ms} />
         <GasChromatograph.panel sys={@sys} at={@gc} plot={@plot} />

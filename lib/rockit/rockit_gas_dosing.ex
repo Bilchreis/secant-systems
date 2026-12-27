@@ -11,7 +11,7 @@ defmodule HZB.Systems.RockitGasDosing do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets, only: [present?: 2]
-  import HZB.Systems.View, only: [section: 1, grid: 1]
+  import HZB.Systems.View, only: [section: 1, grid: 1, stack: 1]
 
   alias HZB.Systems.{
     GasFlowCalibrator,
@@ -76,7 +76,7 @@ defmodule HZB.Systems.RockitGasDosing do
 
     ~H"""
     <.grid min="48rem">
-      <div class="flex flex-col gap-3 min-w-0">
+      <.stack>
         <.section title="Mass flow controllers">
           <div class="overflow-x-auto">
             <table class="table w-full text-sm">
@@ -97,8 +97,8 @@ defmodule HZB.Systems.RockitGasDosing do
           </div>
         </.section>
         <GasFlowCalibrator.panel sys={@sys} at={@calibrator} plot={@plot} />
-      </div>
-      <div class="flex flex-col gap-3 min-w-0">
+      </.stack>
+      <.stack>
         <.grid>
           <PressureController.panel
             :for={{at, n} <- Enum.with_index(@back_pressure, 1)}
@@ -109,7 +109,7 @@ defmodule HZB.Systems.RockitGasDosing do
           />
         </.grid>
         <RockitValveManifold.panel sys={@sys} at={@valves} />
-      </div>
+      </.stack>
     </.grid>
     """
   end

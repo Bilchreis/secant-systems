@@ -18,7 +18,7 @@ defmodule HZB.Systems.GasMixture do
   use Phoenix.Component
 
   import SecantServiceWeb.SystemView.Widgets
-  import HZB.Systems.View, only: [section: 1, field: 1, readout: 1, runs?: 3, status: 1]
+  import HZB.Systems.View, only: [section: 1, readout: 1, runs?: 3, status: 1]
 
   alias HZB.Systems.View
 
@@ -67,10 +67,15 @@ defmodule HZB.Systems.GasMixture do
           command="stop"
         />
       </:actions>
-      <.field :if={present?(@sys, @preset)} label="Preset">
-        <.sv_value sys={@sys} role={@preset} param="value" />
-        <.preset_choice sys={@sys} at={@at} />
-      </.field>
+      <%!-- one line however long the names are, so that the plots of groups
+            beside each other start at the same height --%>
+      <div :if={present?(@sys, @preset)} class="flex items-center gap-2 text-sm">
+        <span class="mr-auto opacity-70">Preset</span>
+        <span class="shrink-0 font-mono tabular-nums">
+          <.sv_value sys={@sys} role={@preset} param="value" />
+        </span>
+        <.preset_choice sys={@sys} at={@at} class="min-w-0" />
+      </div>
       <.sv_plot :if={@plot} sys={@sys} role={@composition} height={340} />
       <.sv_form sys={@sys} role={@composition} param="target" label="Set mixture">
         <div class="overflow-x-auto">
