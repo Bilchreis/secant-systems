@@ -34,11 +34,12 @@ defmodule SecantSystems.LibRulesTest do
 
   test "breakpoint classes are found, keywords are not" do
     assert breakpoints(~s(class="grid md:grid-cols-2 max-lg:hidden")) == ~w(md:g max-lg:h)
+    assert breakpoints("min-[900px]:flex max-[640px]:hidden") == ~w(min-[900px]:f max-[640px]:h)
     assert breakpoints("[sm: 1, md: :a, lg: x]") == []
   end
 
   defp breakpoints(source) do
-    ~r/(?<![\w-])(?:min-|max-)?(?:sm|md|lg|xl|2xl):[a-z\[-]/
+    ~r/(?<![\w-])(?:(?:min-|max-)?(?:sm|md|lg|xl|2xl)|(?:min|max)-\[[^\]\s]+\]):[a-z\[-]/
     |> Regex.scan(source)
     |> List.flatten()
   end

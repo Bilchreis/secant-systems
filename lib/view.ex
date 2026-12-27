@@ -274,6 +274,7 @@ defmodule HZB.Systems.View do
 
   attr :min, :string, default: "26rem", doc: "the least width of a column"
   attr :class, :any, default: nil
+  attr :style, :string, default: nil
   attr :rest, :global
   slot :inner_block, required: true
 
