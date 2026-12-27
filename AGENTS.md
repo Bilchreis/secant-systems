@@ -26,6 +26,9 @@ service itself reads nothing but `lib/`. So code in `lib/` may use only other
   (`test/fixtures/nodes/`, `load_node/1`, `render_node_view/3`);
   `test/nodes_test.exs` checks that every saved node's systems match and
   render without missing widgets.
+- Layout: follow the checklist "Designing a view" in secant-service's
+  `guides/system-views.md`. Panels go into one `View.grid`, what can grow into
+  `sv_scroll` (`SecantServiceWeb.SystemView.Layout`); no breakpoint classes.
 - Styling: only classes secant-service already uses, inline styles, theme CSS
   variables and `sv-shape`. Tailwind does not scan this repository.
 - Don't declare long arrays (spectra) in a view; show them with `sv_plot`.

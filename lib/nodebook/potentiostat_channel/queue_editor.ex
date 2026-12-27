@@ -35,6 +35,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   """
   use Phoenix.LiveComponent
 
+  import SecantServiceWeb.SystemView.Layout, only: [sv_scroll: 1]
   import SecantServiceWeb.SystemView.Widgets, only: [sv_command: 1]
 
   alias HZB.Systems.PotentiostatChannel.Controls
@@ -965,7 +966,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       class="flex flex-col gap-1 rounded-field border border-primary bg-base-100 shadow-sm p-2 text-sm"
     >
       <.edit_title item={@item} verb="Parameters of" />
-      <.scrolled id={scrolled_id(@id, @editing.id)} tabindex="0">
+      <.scrolled id={scrolled_id(@id, @editing.id)} label="Parameters">
         <div :for={{name, value} <- @editing.parameters} class="flex flex-wrap justify-between gap-2">
           <span class="opacity-70">{name}</span>
           <span class="font-mono">{ItemSchema.show(value)}</span>
@@ -1044,54 +1045,56 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   # the queue or with its button (appended)
   defp history_list(assigns) do
     ~H"""
-    <ol class="flex flex-col gap-1 max-h-48 overflow-y-auto">
-      <li
-        :for={run <- @history}
-        id={@id <> "-run-#{run.sequence}"}
-        data-run={run.sequence}
-        draggable={to_string(@can_submit? and not @submitting?)}
-        class="flex items-center gap-2 rounded-field border border-line bg-base-100 px-2 py-1 text-sm min-w-0"
-        style={if(@can_submit?, do: "cursor: grab;")}
-      >
-        <span class="text-xs opacity-60 shrink-0" title={"run #{run.sequence}"}>
-          Run {run.sequence}
-        </span>
-        <span class="font-mono font-semibold shrink-0" title={about(run.technique, @techniques)}>
-          {run.technique}
-        </span>
-        <span
-          :if={run.state != "done"}
-          class={["badge badge-sm badge-soft shrink-0", run_tone(run.state)]}
-          title={run_state(run.state)}
+    <.sv_scroll height="12rem" label={if(not @can_submit?, do: "Finished runs")}>
+      <ol class="flex flex-col gap-1">
+        <li
+          :for={run <- @history}
+          id={@id <> "-run-#{run.sequence}"}
+          data-run={run.sequence}
+          draggable={to_string(@can_submit? and not @submitting?)}
+          class="flex items-center gap-2 rounded-field border border-line bg-base-100 px-2 py-1 text-sm min-w-0"
+          style={if(@can_submit?, do: "cursor: grab;")}
         >
-          {run.state}
-        </span>
-        <span class="truncate text-xs opacity-70 min-w-0 flex-1" title={raw_summary(run)}>
-          {short_summary(run, @techniques)}
-        </span>
-        <span
-          :if={run.ended}
-          class="text-xs opacity-60 shrink-0 whitespace-nowrap"
-          title={"started " <> clock(run.started) <> ", ended " <> clock(run.ended)}
-        >
-          <time datetime={iso(run.ended)} data-local-time>{clock(run.ended)}</time>
-          <span :if={run.started}>· {duration(run.ended - run.started)}</span>
-        </span>
-        <button
-          :if={@can_submit?}
-          type="button"
-          id={@id <> "-run-#{run.sequence}-again"}
-          title="Run again: add to the end of the queue"
-          class="btn btn-xs btn-ghost btn-square shrink-0"
-          phx-click="again"
-          phx-value-run={run.sequence}
-          phx-target={@myself}
-          disabled={@submitting?}
-        >
-          ↺
-        </button>
-      </li>
-    </ol>
+          <span class="text-xs opacity-60 shrink-0" title={"run #{run.sequence}"}>
+            Run {run.sequence}
+          </span>
+          <span class="font-mono font-semibold shrink-0" title={about(run.technique, @techniques)}>
+            {run.technique}
+          </span>
+          <span
+            :if={run.state != "done"}
+            class={["badge badge-sm badge-soft shrink-0", run_tone(run.state)]}
+            title={run_state(run.state)}
+          >
+            {run.state}
+          </span>
+          <span class="truncate text-xs opacity-70 min-w-0 flex-1" title={raw_summary(run)}>
+            {short_summary(run, @techniques)}
+          </span>
+          <span
+            :if={run.ended}
+            class="text-xs opacity-60 shrink-0 whitespace-nowrap"
+            title={"started " <> clock(run.started) <> ", ended " <> clock(run.ended)}
+          >
+            <time datetime={iso(run.ended)} data-local-time>{clock(run.ended)}</time>
+            <span :if={run.started}>· {duration(run.ended - run.started)}</span>
+          </span>
+          <button
+            :if={@can_submit?}
+            type="button"
+            id={@id <> "-run-#{run.sequence}-again"}
+            title="Run again: add to the end of the queue"
+            class="btn btn-xs btn-ghost btn-square shrink-0"
+            phx-click="again"
+            phx-value-run={run.sequence}
+            phx-target={@myself}
+            disabled={@submitting?}
+          >
+            ↺
+          </button>
+        </li>
+      </ol>
+    </.sv_scroll>
     """
   end
 
@@ -1136,112 +1139,112 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       )
 
     ~H"""
-    <ol
-      id={@id <> "-items"}
-      class="flex flex-col gap-1 overflow-y-auto"
-      style="max-height: 24rem;"
-      data-queue
-    >
-      <li
-        :for={{item, place} <- @rows}
-        id={item_id(@id, item)}
-        data-id={item.id}
-        data-state={item.state}
-        data-open={item.id == @open_id}
-        draggable={to_string(@can_move? and item.state == "queued" and not @moving?)}
-        class={[
-          "flex items-center gap-2 rounded-field border bg-base-100 shadow-sm px-2 py-1 text-sm min-w-0",
-          if(item.id == @open_id, do: "border-primary", else: "border-line")
-        ]}
-        style={row_style(item, @can_move?)}
-      >
-        <div
-          role="button"
-          tabindex="0"
-          id={item_id(@id, item) <> "-open"}
-          phx-click="open"
-          phx-keydown="open"
-          phx-key="Enter"
-          phx-value-id={item.id}
-          phx-target={@myself}
-          title="Show this measurement's parameters"
-          class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+    <.sv_scroll data-queue>
+      <ol id={@id <> "-items"} class="flex flex-col gap-1">
+        <li
+          :for={{item, place} <- @rows}
+          id={item_id(@id, item)}
+          data-id={item.id}
+          data-state={item.state}
+          data-open={item.id == @open_id}
+          draggable={to_string(@can_move? and item.state == "queued" and not @moving?)}
+          class={[
+            "flex items-center gap-2 rounded-field border bg-base-100 shadow-sm px-2 py-1 text-sm min-w-0",
+            if(item.id == @open_id, do: "border-primary", else: "border-line")
+          ]}
+          style={row_style(item, @can_move?)}
         >
-          <span
-            :if={place}
-            class="font-mono text-xs opacity-60 shrink-0 text-right"
-            style="min-width: 2ch;"
-            title={"place #{place} in the queue"}
-          >
-            {place}
-          </span>
-          <span
-            :if={!place}
-            class="font-mono text-xs shrink-0 text-right"
-            style="min-width: 2ch; color: var(--color-st-busy);"
-            aria-hidden="true"
-          >
-            ▸
-          </span>
-          <span class="font-mono font-semibold shrink-0" title={about(item.technique, @techniques)}>
-            {item.technique}
-          </span>
-          <span :if={item.state != "queued"} class="badge badge-sm badge-soft badge-warning shrink-0">
-            {if(item.state == "held", do: "paused", else: item.state)}
-          </span>
-          <Cycle.badge
-            :if={(item.state != "queued" and @cycle) && Cycle.count(item, @techniques)}
-            id={item_id(@id, item) <> "-cycle"}
-            index={@cycle}
-            count={Cycle.count(item, @techniques)}
-          />
-          <span class="truncate text-xs opacity-70 min-w-0" title={raw_summary(item)}>
-            {short_summary(item, @techniques)}
-          </span>
-        </div>
-        <div :if={item.state == "queued"} class="join shrink-0">
-          <button
-            :if={@can_move? and item.id != @first}
-            type="button"
-            id={item_id(@id, item) <> "-up"}
-            title="Move up"
-            class="btn btn-xs btn-ghost btn-square join-item"
-            phx-click="up"
+          <div
+            role="button"
+            tabindex="0"
+            id={item_id(@id, item) <> "-open"}
+            phx-click="open"
+            phx-keydown="open"
+            phx-key="Enter"
             phx-value-id={item.id}
             phx-target={@myself}
-            disabled={@moving?}
+            title="Show this measurement's parameters"
+            class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
           >
-            ↑
-          </button>
-          <button
-            :if={@can_move? and item.id != @last}
-            type="button"
-            id={item_id(@id, item) <> "-down"}
-            title="Move down"
-            class="btn btn-xs btn-ghost btn-square join-item"
-            phx-click="down"
-            phx-value-id={item.id}
-            phx-target={@myself}
-            disabled={@moving?}
-          >
-            ↓
-          </button>
-          <button
-            :if={@can_remove?}
-            type="button"
-            id={item_id(@id, item) <> "-remove"}
-            title="Remove from the queue"
-            class="btn btn-xs btn-ghost btn-square join-item text-error"
-            phx-click="remove"
-            phx-value-id={item.id}
-            phx-target={@myself}
-            disabled={@removing?}
-          >
-            ✕
-          </button>
-        </div>
-      </li>
-    </ol>
+            <span
+              :if={place}
+              class="font-mono text-xs opacity-60 shrink-0 text-right"
+              style="min-width: 2ch;"
+              title={"place #{place} in the queue"}
+            >
+              {place}
+            </span>
+            <span
+              :if={!place}
+              class="font-mono text-xs shrink-0 text-right"
+              style="min-width: 2ch; color: var(--color-st-busy);"
+              aria-hidden="true"
+            >
+              ▸
+            </span>
+            <span class="font-mono font-semibold shrink-0" title={about(item.technique, @techniques)}>
+              {item.technique}
+            </span>
+            <span
+              :if={item.state != "queued"}
+              class="badge badge-sm badge-soft badge-warning shrink-0"
+            >
+              {if(item.state == "held", do: "paused", else: item.state)}
+            </span>
+            <Cycle.badge
+              :if={(item.state != "queued" and @cycle) && Cycle.count(item, @techniques)}
+              id={item_id(@id, item) <> "-cycle"}
+              index={@cycle}
+              count={Cycle.count(item, @techniques)}
+            />
+            <span class="truncate text-xs opacity-70 min-w-0" title={raw_summary(item)}>
+              {short_summary(item, @techniques)}
+            </span>
+          </div>
+          <div :if={item.state == "queued"} class="join shrink-0">
+            <button
+              :if={@can_move? and item.id != @first}
+              type="button"
+              id={item_id(@id, item) <> "-up"}
+              title="Move up"
+              class="btn btn-xs btn-ghost btn-square join-item"
+              phx-click="up"
+              phx-value-id={item.id}
+              phx-target={@myself}
+              disabled={@moving?}
+            >
+              ↑
+            </button>
+            <button
+              :if={@can_move? and item.id != @last}
+              type="button"
+              id={item_id(@id, item) <> "-down"}
+              title="Move down"
+              class="btn btn-xs btn-ghost btn-square join-item"
+              phx-click="down"
+              phx-value-id={item.id}
+              phx-target={@myself}
+              disabled={@moving?}
+            >
+              ↓
+            </button>
+            <button
+              :if={@can_remove?}
+              type="button"
+              id={item_id(@id, item) <> "-remove"}
+              title="Remove from the queue"
+              class="btn btn-xs btn-ghost btn-square join-item text-error"
+              phx-click="remove"
+              phx-value-id={item.id}
+              phx-target={@myself}
+              disabled={@removing?}
+            >
+              ✕
+            </button>
+          </div>
+        </li>
+      </ol>
+    </.sv_scroll>
     """
   end
 
@@ -1265,23 +1268,17 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   defp row_style(_running, _can_move?), do: "border-left: 3px solid var(--color-st-busy);"
 
   attr :id, :string, required: true
-  attr :rest, :global
+  attr :label, :string, default: nil
   slot :inner_block, required: true
 
   # The parameters of a technique, of which a node can have any number: they
   # scroll by themselves, so that the page keeps its scale and the buttons
-  # below stay in sight. The padding is for the outline of a focused field.
+  # below stay in sight.
   defp scrolled(assigns) do
     ~H"""
-    <div
-      id={@id}
-      class="flex flex-col gap-2 overflow-y-auto"
-      style="max-height: 24rem; margin-inline: -0.25rem; padding: 0.5rem 0.25rem; border-block: 1px solid var(--color-line);"
-      data-scrolled
-      {@rest}
-    >
+    <.sv_scroll id={@id} label={@label} class="flex flex-col gap-2" divided data-scrolled>
       {render_slot(@inner_block)}
-    </div>
+    </.sv_scroll>
     """
   end
 

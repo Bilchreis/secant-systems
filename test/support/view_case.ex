@@ -63,6 +63,9 @@ defmodule SecantSystems.ViewCase do
   alias SecantServiceWeb.SystemView
   alias SecantServiceWeb.SystemView.Context
 
+  # its cards are links to the slots, not panels
+  @own_layout [HZB.Systems.BatteryHotel]
+
   using do
     quote do
       import SecantSystems.ViewCase
@@ -460,11 +463,35 @@ defmodule SecantSystems.ViewCase do
   defp render_body(definition, version, sys) do
     pages = version |> definition.view() |> SystemView.Pages.of()
 
-    Phoenix.LiveViewTest.render_component(SecantSystems.ViewCase.Body, %{
-      id: "body",
-      pages: pages,
-      sys: sys
-    })
+    html =
+      Phoenix.LiveViewTest.render_component(SecantSystems.ViewCase.Body, %{
+        id: "body",
+        pages: pages,
+        sys: sys
+      })
+
+    if definition in definitions() and definition not in @own_layout, do: check_layout!(html)
+    html
+  end
+
+  @doc """
+  Fails the test when a page of the rendered view `html`, on screen or not, has
+  neither a grid, a panel nor a fitted drawing: the service cannot lay it out
+  to fill the window then. `render_view/4` and `render_node_view/3` check every
+  view of `lib/`.
+  """
+  def check_layout!(html) do
+    for page <- html |> LazyHTML.from_fragment() |> LazyHTML.query(".sv-body"),
+        page |> LazyHTML.query(".sv-grid, .sv-panel, .sv-fit") |> Enum.empty?() do
+      flunk("""
+      a page has neither a grid, a panel nor a fitted drawing: \
+      #{inspect(LazyHTML.attribute(page, "id"))}. Lay it out with \
+      SecantServiceWeb.SystemView.Layout, see "Fitting the window" in the \
+      system views guide.
+      """)
+    end
+
+    :ok
   end
 
   # The plot of each role as the service picks it: the role definition the

@@ -548,7 +548,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditorTest do
       recorded =
         with_queue(@queue, mode: :historical) |> update() |> event("open", %{"id" => "d"})
 
-      assert count_of(html(recorded), edit <> "[tabindex]") == 1
+      assert count_of(html(recorded), edit <> "[tabindex][aria-label]") == 1
     end
 
     test "an invalid field is named by the buttons, as it may be out of sight" do
