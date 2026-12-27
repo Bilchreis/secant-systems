@@ -29,6 +29,17 @@ defmodule SecantSystems.ViewCaseTest do
     module("ms1", parameters: Map.take(all, ["status" | params]))
   end
 
+  test "a page without a grid, a panel or a fitted drawing is refused" do
+    page = fn content -> ~s(<section id="p" class="sv-body" hidden>#{content}</section>) end
+    laid_out = page.(~s(<div class="sv-grid"></div>))
+    assert check_layout!(laid_out) == :ok
+    assert check_layout!(page.(~s(<div class="sv-fit"></div>))) == :ok
+
+    assert_raise ExUnit.AssertionError, ~r/fitted drawing/, fn ->
+      check_layout!(laid_out <> page.("<p>1 K</p>"))
+    end
+  end
+
   test "renders live values, status and an absent optional role" do
     html =
       render_view(Sample, 0, %{"current" => current()},

@@ -479,7 +479,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       assert ids(html, "button[id$=-down]") == Enum.map(~w(b c), &(item(&1) <> "-down"))
       assert attribute(html, "ol[id$=-items] > li", "draggable") == ~w(false true true true)
       assert attribute(html, "[id$=-lists]", "phx-hook") |> length() == 1
-      assert count(html, "[id$=-lists] ol[id$=-items][data-queue]") == 1
+      assert count(html, "[id$=-lists] [data-queue] > ol[id$=-items]") == 1
       assert count(html, "script[data-phx-runtime-hook]") == 1
     end
 

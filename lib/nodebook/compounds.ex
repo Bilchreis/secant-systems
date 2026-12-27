@@ -9,6 +9,7 @@ defmodule HZB.Systems.Compounds do
   """
   use Phoenix.Component
 
+  import SecantServiceWeb.SystemView.Layout, only: [sv_scroll: 1]
   import SecantServiceWeb.SystemView.Widgets
 
   alias HZB.Systems.View
@@ -24,7 +25,7 @@ defmodule HZB.Systems.Compounds do
       end)
 
     ~H"""
-    <div class="overflow-x-auto" style="max-height: 16rem; overflow-y: auto;">
+    <.sv_scroll height="16rem" label="Concentrations">
       <table class="table w-full text-sm">
         <thead>
           <tr>
@@ -41,7 +42,7 @@ defmodule HZB.Systems.Compounds do
         </tbody>
       </table>
       <p :if={@count == 0} class="text-sm opacity-70">No result yet.</p>
-    </div>
+    </.sv_scroll>
     """
   end
 

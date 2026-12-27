@@ -27,6 +27,7 @@ defmodule HZB.Systems.View do
         }
 
   alias SecantServiceWeb.SystemView
+  alias SecantServiceWeb.SystemView.Layout
   alias SecantServiceWeb.SystemView.Widgets
 
   @doc "The role path of `role` under the subsystem role path `at` (nil: the system itself)."
@@ -224,6 +225,8 @@ defmodule HZB.Systems.View do
   end
 
   ## Layout
+  # `section`, `grid` and `stack` are the components of the service, called as
+  # functions: one more component around them would grow every update.
 
   slot :inner_block, required: true
 
@@ -243,28 +246,16 @@ defmodule HZB.Systems.View do
 
   attr :title, :string, required: true
   attr :subtitle, :string, default: nil
+  attr :class, :any, default: nil
+  attr :rest, :global
   slot :actions
   slot :inner_block, required: true
 
-  @doc "A titled section of a view: a bordered box with a heading and optional actions."
-  def section(assigns) do
-    ~H"""
-    <section class="sv-panel rounded-box border bg-base-100 p-3 min-w-0">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="min-w-0">
-          <h3 class="text-sm font-semibold uppercase tracking-wide">{@title}</h3>
-          <p :if={@subtitle} class="text-xs opacity-70 truncate">{@subtitle}</p>
-        </div>
-        <div :if={@actions != []} class="flex items-center gap-2 whitespace-nowrap">
-          {render_slot(@actions)}
-        </div>
-      </div>
-      <div class="sv-panel-body gap-2">
-        {render_slot(@inner_block)}
-      </div>
-    </section>
-    """
-  end
+  @doc """
+  A titled section of a view: a bordered box with a heading and optional
+  actions (`SecantServiceWeb.SystemView.Layout.sv_panel/1`).
+  """
+  def section(assigns), do: Layout.sv_panel(assigns)
 
   attr :label, :string, required: true
   slot :inner_block, required: true
@@ -282,34 +273,28 @@ defmodule HZB.Systems.View do
   end
 
   attr :min, :string, default: "26rem", doc: "the least width of a column"
+  attr :class, :any, default: nil
+  attr :style, :string, default: nil
+  attr :rest, :global
   slot :inner_block, required: true
 
   @doc """
   A grid of sections, those of a row equally high, in columns at least `min`
-  wide (class `sv-grid`): the service puts as many side by side as it takes
-  for the page to fit the window, before it shows it smaller.
+  wide: the service puts as many side by side as it takes for the page to fit
+  the window, before it shows it smaller
+  (`SecantServiceWeb.SystemView.Layout.sv_grid/1`).
   """
-  def grid(assigns) do
-    ~H"""
-    <div class="sv-grid" style={"--sv-grid-min: #{@min};"}>
-      {render_slot(@inner_block)}
-    </div>
-    """
-  end
+  def grid(assigns), do: Layout.sv_grid(assigns)
 
+  attr :class, :any, default: nil
+  attr :rest, :global
   slot :inner_block, required: true
 
   @doc """
   Sections on top of each other in one column of a `grid/1`. The last takes
   the height that others in the row need more.
   """
-  def stack(assigns) do
-    ~H"""
-    <div class="sv-stack">
-      {render_slot(@inner_block)}
-    </div>
-    """
-  end
+  def stack(assigns), do: Layout.sv_stack(assigns)
 
   ## Drawings
 
