@@ -64,7 +64,7 @@ defmodule HZB.Systems.RockitGasAnalysis.Plots do
     ~H"""
     <div
       id={@id}
-      class="rounded-box border bg-base-100 px-2 py-1 text-xs"
+      class="rounded-lg border border-line bg-base-100 px-2 py-1 text-xs"
       style="box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; gap: 4px;"
     >
       <div class="flex flex-wrap items-center gap-2">

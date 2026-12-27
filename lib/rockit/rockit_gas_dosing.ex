@@ -79,7 +79,7 @@ defmodule HZB.Systems.RockitGasDosing do
       <.stack>
         <.section title="Mass flow controllers">
           <div class="overflow-x-auto">
-            <table class="table w-full text-sm">
+            <table class="table table-sm w-full text-sm">
               <thead>
                 <tr>
                   <th></th>

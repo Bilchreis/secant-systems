@@ -83,7 +83,7 @@ defmodule HZB.Systems.ValveManifold do
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
       <div :for={{heading, names, route} <- @groups} class="flex flex-col gap-1">
-        <h4 :if={heading} class="text-xs uppercase tracking-wide opacity-70">{heading}</h4>
+        <h4 :if={heading} class="sc-label">{heading}</h4>
         <%!-- a route needs more room than a valve --%>
         <div
           class="grid gap-2"
@@ -92,7 +92,7 @@ defmodule HZB.Systems.ValveManifold do
           <div
             :for={name <- names}
             :if={route}
-            class="flex items-center gap-2 rounded-box border px-2 py-1 text-sm min-w-0"
+            class="flex items-center gap-2 rounded-lg border border-line px-2 py-1 text-sm min-w-0"
           >
             <span class="font-semibold">{name}</span>
             <.sv_toggle
@@ -107,7 +107,7 @@ defmodule HZB.Systems.ValveManifold do
           <div
             :for={name <- names}
             :if={!route}
-            class="flex items-center justify-between gap-2 rounded-box border px-2 py-1 text-sm"
+            class="flex items-center justify-between gap-2 rounded-lg border border-line px-2 py-1 text-sm"
           >
             <span class="flex items-center gap-2 font-semibold">
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">

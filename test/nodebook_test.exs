@@ -68,8 +68,8 @@ defmodule HZB.Systems.NodebookTest do
 
       assert html =~ "99 ml/min" or html =~ "99.0 ml/min"
       assert html =~ "101.3 kPa"
-      assert html =~ ~r/>\s*go\s*</
-      assert html =~ ~r/>\s*reset\s*</
+      assert html =~ ~r/>\s*go\s*</i
+      assert html =~ ~r/>\s*reset\s*</i
     end
   end
 

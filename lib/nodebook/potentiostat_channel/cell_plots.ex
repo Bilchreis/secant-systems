@@ -89,11 +89,11 @@ defmodule HZB.Systems.PotentiostatChannel.CellPlots do
         </div>
       </div>
       <div class="flex flex-col min-w-0">
-        <h4 class="text-xs font-semibold uppercase tracking-wide opacity-70">Potential</h4>
+        <h4 class="sc-label">Potential</h4>
         <.sv_plot sys={@sys} role={@potential} height={200} />
       </div>
       <div class="flex flex-col min-w-0">
-        <h4 class="text-xs font-semibold uppercase tracking-wide opacity-70">Current</h4>
+        <h4 class="sc-label">Current</h4>
         <.sv_plot sys={@sys} role={@current} height={200} />
       </div>
     </div>

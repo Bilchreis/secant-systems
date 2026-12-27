@@ -199,6 +199,7 @@ defmodule HZB.Systems.View do
   attr :sys, :map, required: true
   attr :role, :string, required: true
   attr :key, :string, default: nil
+  attr :width, :integer, default: 27, doc: "in characters; less where there is little room"
 
   @doc """
   `sv_status` in a fixed width, cut off when longer: a status text that
@@ -207,7 +208,7 @@ defmodule HZB.Systems.View do
   """
   def status(assigns) do
     ~H"""
-    <Widgets.sv_status sys={@sys} role={@role} key={@key} width={27} />
+    <Widgets.sv_status sys={@sys} role={@role} key={@key} width={@width} />
     """
   end
 
@@ -217,8 +218,8 @@ defmodule HZB.Systems.View do
   @doc "A tile of an overview: a small label over a large readout."
   def tile(assigns) do
     ~H"""
-    <div class="rounded-box border px-3 py-2 min-w-0">
-      <div class="text-xs uppercase tracking-wide opacity-70">{@label}</div>
+    <div class="rounded-lg bg-base-200 px-3 py-2 min-w-0">
+      <div class="sc-label">{@label}</div>
       <div class="text-lg font-semibold">{render_slot(@inner_block)}</div>
     </div>
     """
@@ -319,7 +320,7 @@ defmodule HZB.Systems.View do
   def drawing(assigns) do
     ~H"""
     <div
-      class="sv-fit overflow-x-auto rounded-box border bg-base-100 p-3"
+      class="sv-fit sc-panel overflow-x-auto p-3"
       style={"--sv-drawing-w: #{natural_width(@viewbox)}px"}
     >
       <style>
@@ -365,7 +366,7 @@ defmodule HZB.Systems.View do
     ~H"""
     <div
       xmlns="http://www.w3.org/1999/xhtml"
-      class="hzb-box rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+      class="hzb-box rounded-lg border border-line bg-base-100 px-2 py-1 text-xs leading-tight"
       style={@tint && "--hzb-tint: #{@tint}"}
     >
       <div class="flex items-center justify-between gap-1">
