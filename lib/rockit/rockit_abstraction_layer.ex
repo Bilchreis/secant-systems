@@ -115,7 +115,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
 
     ~H"""
     <View.root>
-      <.grid class="lg:grid-cols-3">
+      <.grid>
         <GasMixture.panel
           :for={n <- @groups}
           sys={@sys}

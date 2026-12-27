@@ -9,8 +9,8 @@ defmodule HZB.Systems.PotentiostatChannel do
   (`HZB.Systems.PotentiostatChannel.CellPlots`): on some potentiostats the
   monitors do not read all the time while a technique runs.
 
-  The queue has one column and the voltammogram, with the cell under it, the
-  other. Under the queue's status come the buttons that start, pause and
+  The queue, the voltammogram and the cell are side by side where there is
+  room. Under the queue's status come the buttons that start, pause and
   stop it (`HZB.Systems.PotentiostatChannel.Controls`), which work only
   where the queue's status lets them and say what the queue waits for. The
   queue's counters (`_queue_length` and the running item's id, technique and
@@ -109,9 +109,8 @@ defmodule HZB.Systems.PotentiostatChannel do
     ~H"""
     <.grid>
       <.queue sys={@sys} at={@at} title={@title} />
-      <div class="flex flex-col gap-3 min-w-0">
-        <.plots sys={@sys} at={@at} />
-      </div>
+      <.voltammogram sys={@sys} at={@at} />
+      <.cell sys={@sys} at={@at} />
     </.grid>
     """
   end
@@ -123,7 +122,8 @@ defmodule HZB.Systems.PotentiostatChannel do
   @doc """
   The queue of the channel at `at`, one column of `panel/1`: its status and
   buttons, the items and the finished runs. A system of systems that puts
-  something of its own in the other column takes this and `plots/1`.
+  something of its own in the other column takes this,
+  `voltammogram/1` and `cell/1`.
   """
   def queue(assigns) do
     role = &View.role(assigns.at, &1)
@@ -177,11 +177,10 @@ defmodule HZB.Systems.PotentiostatChannel do
   attr :at, :string, default: nil
 
   @doc """
-  The plots of the channel at `at`, the other column of `panel/1`: the
-  voltammogram and the cell under it, as sections for a column of the
-  caller's.
+  The voltammogram of the channel at `at`, a section, where the node records
+  potential and current.
   """
-  def plots(assigns) do
+  def voltammogram(assigns) do
     role = &View.role(assigns.at, &1)
 
     assigns =
@@ -189,12 +188,8 @@ defmodule HZB.Systems.PotentiostatChannel do
         %{
           queue: role.("queue"),
           cycle_id: Widgets.dom_id(a.sys, [:cycle, role.("queue")]),
-          plots_id: Widgets.dom_id(a.sys, [:cell_plots, role.("queue")]),
-          potential: role.("potential_monitor"),
-          current: role.("current_monitor"),
           xy: Map.new(~w(potential current cycle), &{&1, role.(&1)}),
-          sequence: role.("sequence"),
-          channels: for({name, label} <- @channels, do: {role.(name), label})
+          sequence: role.("sequence")
         }
       end)
 
@@ -222,6 +217,29 @@ defmodule HZB.Systems.PotentiostatChannel do
         height={320}
       />
     </.section>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :at, :string, default: nil
+
+  @doc "The present potential and current of the channel at `at` with their plots, a section."
+  def cell(assigns) do
+    role = &View.role(assigns.at, &1)
+
+    assigns =
+      View.derive(assigns, fn a ->
+        %{
+          queue: role.("queue"),
+          plots_id: Widgets.dom_id(a.sys, [:cell_plots, role.("queue")]),
+          potential: role.("potential_monitor"),
+          current: role.("current_monitor"),
+          recorded: {role.("potential"), role.("current")},
+          channels: for({name, label} <- @channels, do: {role.(name), label})
+        }
+      end)
+
+    ~H"""
     <.section title="Cell">
       <.field label="Potential">
         <.readout sys={@sys} role={@potential} param="value" digits={4} />
@@ -241,7 +259,7 @@ defmodule HZB.Systems.PotentiostatChannel do
         sys={@sys}
         queue={@queue}
         monitors={{@potential, @current}}
-        recorded={{@xy["potential"], @xy["current"]}}
+        recorded={@recorded}
       />
     </.section>
     """

@@ -8,7 +8,7 @@ defmodule HZB.Systems.BatteryHotelSlot do
 
   The view is the channel's own (`HZB.Systems.PotentiostatChannel`) with a
   drawing of the slot (`HZB.Systems.BatteryHotelSlot.Synoptic`) over its
-  voltammogram, in half the page, that shows the cell's pressure,
+  voltammogram that shows the cell's pressure,
   temperature, potential and current at a glance and sets the two targets.
   The controllers and sensors have a page of their own, in full, with their
   ramps, tolerances and plots.
@@ -84,8 +84,9 @@ defmodule HZB.Systems.BatteryHotelSlot do
         <PotentiostatChannel.queue sys={@sys} at="potentiostat" />
         <div class="flex flex-col gap-3 min-w-0">
           <Synoptic.figure sys={@sys} />
-          <PotentiostatChannel.plots sys={@sys} at="potentiostat" />
+          <PotentiostatChannel.voltammogram sys={@sys} at="potentiostat" />
         </div>
+        <PotentiostatChannel.cell sys={@sys} at="potentiostat" />
       </.grid>
     </View.root>
     """

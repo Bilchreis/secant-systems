@@ -43,13 +43,13 @@ defmodule HZB.Systems.RockitGasAnalysis do
       end)
 
     ~H"""
-    <div class="flex flex-col gap-3">
+    <.grid min="54rem">
       <.grid>
         <MassSpectrometer.panel sys={@sys} at={@ms} />
         <GasChromatograph.panel sys={@sys} at={@gc} plot={@plot} />
       </.grid>
       <FTIRGasAnalyzer.panel sys={@sys} at={@ftir} plot={@plot} />
-    </div>
+    </.grid>
     """
   end
 end

@@ -281,13 +281,20 @@ defmodule HZB.Systems.View do
     """
   end
 
-  attr :class, :string, default: nil
+  attr :min, :string, default: "26rem", doc: "the least width of a column"
   slot :inner_block, required: true
 
-  @doc "A responsive grid of sections, each as high as its content."
+  @doc """
+  A grid of sections, each as high as its content, in as many columns as are
+  at least `min` wide: a page uses the width it has before the service shows
+  it smaller to fit the window.
+  """
   def grid(assigns) do
     ~H"""
-    <div class={["grid grid-cols-1 gap-3 md:grid-cols-2", @class]} style="align-items: start;">
+    <div
+      class="grid gap-3"
+      style={"align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{@min}), 1fr));"}
+    >
       {render_slot(@inner_block)}
     </div>
     """

@@ -1130,7 +1130,12 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       )
 
     ~H"""
-    <ol id={@id <> "-items"} class="flex flex-col gap-1" data-queue>
+    <ol
+      id={@id <> "-items"}
+      class="flex flex-col gap-1 overflow-y-auto"
+      style="max-height: 24rem;"
+      data-queue
+    >
       <li
         :for={{item, place} <- @rows}
         id={item_id(@id, item)}
