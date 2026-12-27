@@ -29,7 +29,6 @@ defmodule HZB.Systems.RockitGasAnalysis do
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
-  attr :plot, :boolean, default: true
 
   @doc "The analyzers at `at`."
   def panel(assigns) do
@@ -46,9 +45,9 @@ defmodule HZB.Systems.RockitGasAnalysis do
     <.grid>
       <.grid>
         <MassSpectrometer.panel sys={@sys} at={@ms} />
-        <GasChromatograph.panel sys={@sys} at={@gc} plot={@plot} />
+        <GasChromatograph.panel sys={@sys} at={@gc} />
       </.grid>
-      <FTIRGasAnalyzer.panel sys={@sys} at={@ftir} plot={@plot} />
+      <FTIRGasAnalyzer.panel sys={@sys} at={@ftir} />
     </.grid>
     """
   end

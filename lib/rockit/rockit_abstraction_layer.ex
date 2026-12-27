@@ -17,11 +17,10 @@ defmodule HZB.Systems.RockitAbstractionLayer do
 
   The view has pages. The overview is the gas operation as one drawing
   (`HZB.Systems.RockitAbstractionLayer.Overview`): the groups' mixtures,
-  the way the modes lead their gas, the reactor's readings, the sample
+  the modes, each set in its box, and the way they lead the gas, the reactor's readings, the sample
   changer and the plots of the gas analyzers, one at a time
   (`HZB.Systems.RockitGasAnalysis.Plots`). The others have the panels: the
-  modes set together, the mixtures of the groups the setup has and the
-  calibration, the reactor's parts and the sample changer, those the setup
+  mixtures of the groups the setup has and the calibration, the reactor's parts and the sample changer, those the setup
   has.
   """
   @behaviour SecantServiceWeb.SystemDefinition
@@ -69,9 +68,13 @@ defmodule HZB.Systems.RockitAbstractionLayer do
           )
       ),
       [
-        # the gas analysis is on no other page
-        %{key: "overview", title: "Overview", roles: ["gas_analysis"], body: &overview/1},
-        %{key: "gas-routing", title: "Gas routing", roles: ["gas_operation"], body: &routing/1},
+        # these are on no other page
+        %{
+          key: "overview",
+          title: "Overview",
+          roles: ["gas_operation", "gas_analysis"],
+          body: &overview/1
+        },
         %{
           key: "mfc-groups",
           title: "MFC groups",
@@ -100,9 +103,6 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   defp group_declarations(n), do: GasMixture.declarations("mfc_group_#{n}")
 
   def overview(assigns), do: ~H"<View.root><Overview.drawing sys={@sys} /></View.root>"
-
-  def routing(assigns),
-    do: ~H|<View.root><RockitGasRouting.panel sys={@sys} at="gas_operation" /></View.root>|
 
   def groups(assigns) do
     assigns =

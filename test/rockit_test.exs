@@ -368,6 +368,18 @@ defmodule HZB.Systems.RockitTest do
       refute LazyHTML.text(drawing) =~ "no MFC"
     end
 
+    test "the gas analysis page is the view of the gas analysis, with all its plots" do
+      for mode <- [:live, :historical] do
+        page =
+          load_node("rockit_hardware_sample_changer")
+          |> render_node_view("hardware_layer", mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#view-page-gas-analysis")
+
+        assert page |> LazyHTML.query(~s([id^="history-svplot-"])) |> Enum.count() == 4
+      end
+    end
+
     test "role plots of subsystems come from their definitions" do
       sys = node_context(load_node("rockit_hardware"), "hardware")
 
@@ -384,13 +396,12 @@ defmodule HZB.Systems.RockitTest do
                HZB.Systems.View.struct_members(sys, "operation", "target")
     end
 
-    test "shows the routing, the three mixtures and the calibration" do
+    test "shows the modes, the three mixtures and the calibration" do
       html =
         render_node_view(load_node("rockit_abstraction_layer"), "abstraction_layer",
           values: %{{"gas_operation.operation", "value"} => %{"experiment" => 3}}
         )
 
-      assert html =~ "Gas operation"
       assert text(html) =~ "Bypass_mode"
       assert html =~ "MFC group 3"
 
@@ -668,7 +679,7 @@ defmodule HZB.Systems.RockitTest do
         assert LazyHTML.query(drawing, ~s|path[d="M1321 -42 V0 H781 V17"]|) |> Enum.count() == 1
 
         # their panels on pages of their own
-        assert tabs(doc) == ["Overview", "Gas routing", "MFC groups", "Reactor", "Sample changer"]
+        assert tabs(doc) == ["Overview", "MFC groups", "Reactor", "Sample changer"]
         reactor = doc |> LazyHTML.query("#view-page-reactor") |> LazyHTML.text()
         assert reactor =~ "Heating"
         assert reactor =~ "Sample temperature"
@@ -740,7 +751,7 @@ defmodule HZB.Systems.RockitTest do
         assert LazyHTML.text(reactor) =~ "Heater" == (part == "Reactor")
 
         # the pages of those the setup has
-        assert tabs(doc) == ["Overview", "Gas routing", "MFC groups"] ++ List.wrap(part)
+        assert tabs(doc) == ["Overview", "MFC groups"] ++ List.wrap(part)
       end
 
       # without the heater only: no target to set, the rest as ever
