@@ -46,19 +46,56 @@ defmodule HZB.Systems.MassFlowController do
       plot={@plot}
       digits={1}
     >
-      <.field :if={reads?(@sys, @role, "_gastype")} label="Gas">
-        <.sv_value sys={@sys} role={@role} param="_gastype" />
-        <.sv_choice
-          :if={reads?(@sys, @role, "_gastype_select")}
-          sys={@sys}
-          role={@role}
-          param="_gastype_select"
-        />
+      <.field
+        :if={reads?(@sys, @role, "_gastype") or reads?(@sys, @role, "_gastype_select")}
+        label="Gas"
+      >
+        <.gas sys={@sys} role={@role} />
       </.field>
       <.field :if={reads?(@sys, @role, "_valveposition")} label="Valve">
         <.readout sys={@sys} role={@role} param="_valveposition" digits={1} width={7} />
       </.field>
     </Regulated.panel>
+    """
+  end
+
+  attr :sys, :map, required: true
+  attr :role, :string, required: true
+  attr :label, :string, default: "Gas", doc: "of the select, for screen readers"
+
+  # The gas as a coloured select that sets it (`_gastype_select`). What the
+  # controller reports (`_gastype`) is beside it only where it is another one,
+  # or there is no select.
+  defp gas(assigns) do
+    assigns =
+      View.derive(assigns, fn %{sys: sys, role: role} ->
+        select? = reads?(sys, role, "_gastype_select")
+        reported = View.current(sys, role, "_gastype")
+
+        %{
+          select?: select?,
+          reported?:
+            reads?(sys, role, "_gastype") and
+              (not select? or
+                 (reported != nil and reported != View.enum_name(sys, role, "_gastype_select")))
+        }
+      end)
+
+    ~H"""
+    <div class="flex items-center gap-2">
+      <.sv_choice
+        :if={@select?}
+        sys={@sys}
+        role={@role}
+        param="_gastype_select"
+        label={@label}
+        coloured
+        class="w-24 shrink-0"
+      />
+      <span :if={@reported?} class={@select? && "text-warning"}>
+        <.sv_value sys={@sys} role={@role} param="_gastype" />
+      </span>
+    </div>
     """
   end
 
@@ -74,7 +111,7 @@ defmodule HZB.Systems.MassFlowController do
     <tr>
       <td class="whitespace-nowrap font-semibold">{@label}</td>
       <td>
-        <.sv_value :if={reads?(@sys, @role, "_gastype")} sys={@sys} role={@role} param="_gastype" />
+        <.gas sys={@sys} role={@role} label={@label <> ": gas"} />
       </td>
       <td class="text-right font-mono tabular-nums">
         <.readout sys={@sys} role={@role} param="value" digits={1} width={13} />

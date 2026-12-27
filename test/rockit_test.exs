@@ -13,6 +13,7 @@ defmodule HZB.Systems.RockitTest do
   @overview ~s(svg[viewBox*=" 1750 "])
 
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
+  defp text_of(node), do: node |> LazyHTML.text() |> String.trim()
 
   describe "ReactorCell" do
     test "shows the overview and every part, live and recorded" do
@@ -57,6 +58,40 @@ defmodule HZB.Systems.RockitTest do
       for name <- RockitValveManifold.names(), do: assert(html =~ name)
       assert html =~ "Back pressure 2"
       assert html =~ "Flow calibrator"
+    end
+
+    test "the gas of an MFC is a coloured select, with the reported one if it is another" do
+      values = %{
+        {"mfc_1.flow", "_gastype_select"} => 6,
+        {"mfc_1.flow", "_gastype"} => "N2",
+        {"mfc_2.flow", "_gastype_select"} => 1,
+        {"mfc_2.flow", "_gastype"} => "CO"
+      }
+
+      for mode <- [:live, :historical] do
+        selects =
+          load_node("rockit_gas_dosing")
+          |> render_node_view("gas_dosing", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query(~s|td:has(select[aria-label$=": gas"])|)
+
+        assert Enum.count(selects) == 10
+        [first, second | _] = Enum.to_list(selects)
+
+        for {cell, chosen, reported} <- [{first, "N2", []}, {second, "H2", ["CO"]}] do
+          assert cell |> LazyHTML.query("option[selected]") |> text_of() == chosen
+          assert cell |> LazyHTML.query("span.text-warning") |> Enum.map(&text_of/1) == reported
+
+          assert cell |> LazyHTML.query("select[disabled]") |> Enum.count() ==
+                   if(mode == :live, do: 0, else: 1)
+        end
+
+        # each gas in its own colour
+        [one, other] =
+          Enum.map([first, second], &LazyHTML.attribute(LazyHTML.query(&1, "select"), "class"))
+
+        refute one == other
+      end
     end
 
     test "a gas dosing without the FTIR dilution's MFC leaves its row out, live and recorded" do
