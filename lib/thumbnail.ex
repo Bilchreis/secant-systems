@@ -1,7 +1,7 @@
 defmodule HZB.Systems.Thumbnail do
   @moduledoc """
   The small drawings that stand for the systems of this repository where they
-  are listed (`c:SecantServiceWeb.SystemDefinition.thumbnail/1`).
+  are listed: what the callback `thumbnail` of a definition returns.
 
   Each is a function component of the shapes on a view box of `0 0 48 36`,
   drawn as outlines in the colour of the text; `sv-thumb-fill` fills what the
