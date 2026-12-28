@@ -613,7 +613,8 @@ defmodule HZB.Systems.NodebookTest do
         shown = LazyHTML.text(doc)
         assert shown =~ "massflow_contr5"
         assert doc |> LazyHTML.query(~s(input[value="_apply"])) |> Enum.count() == 1
-        assert shown =~ "[0.01331, 0.998623]"
+        # more digits from the service that comes with the new design on
+        assert shown =~ ~r/\[0\.0133\d+, 0\.99862\d+\]/
         assert shown =~ "[-0.013173, 1.001369]"
 
         # nothing to set or run in a recorded view

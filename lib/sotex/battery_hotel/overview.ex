@@ -70,7 +70,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       id={@id}
       navigate={@href}
       title={"Open " <> @title}
-      class="sc-panel block p-3 min-w-0 transition-colors hover:border-primary/50"
+      class="sc-panel block p-3 min-w-0 transition-colors hover:border-primary"
       style="color: inherit; text-decoration: none;"
     >
       <.content sys={@sys} slot={@slot} title={@title} linked />

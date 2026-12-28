@@ -462,7 +462,7 @@ defmodule HZB.Systems.SampleChanger do
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
-  attr :key, :string, default: "drawing"
+  attr :key, :string, default: "holder"
 
   @doc """
   The holder of the measurement position of the sample changer at `at`,
