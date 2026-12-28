@@ -157,15 +157,15 @@ defmodule HZB.Systems.PotentiostatChannel do
       <details
         :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
         phx-mounted={JS.ignore_attributes(["open"])}
-        class="text-xs"
+        class="sc-dev-block space-y-1 rounded-field border border-line bg-base-200/50 px-2.5 py-1.5 text-xs"
       >
-        <summary class="opacity-60 cursor-pointer">Node values</summary>
+        <summary class="cursor-pointer font-medium text-muted">Node values</summary>
         <div
           :for={{param, label} <- @queue_info}
           :if={reads?(@sys, @queue, param)}
-          class="flex flex-wrap justify-between gap-x-3 opacity-70"
+          class="flex flex-wrap justify-between gap-x-3 text-muted"
         >
-          <span>{label} <span class="font-mono opacity-70">{@queue}:{param}</span></span>
+          <span>{label} <span class="font-mono text-muted">{@queue}:{param}</span></span>
           <.sv_value sys={@sys} role={@queue} param={param} />
         </div>
       </details>

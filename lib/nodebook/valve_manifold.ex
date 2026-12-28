@@ -82,8 +82,10 @@ defmodule HZB.Systems.ValveManifold do
         <.status sys={@sys} role={@role} />
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
-      <div :for={{heading, names, route} <- @groups} class="flex flex-col gap-1">
-        <h4 :if={heading} class="text-xs uppercase tracking-wide opacity-70">{heading}</h4>
+      <div :for={{heading, names, route} <- @groups} class="flex flex-col gap-1.5">
+        <h4 :if={heading} class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          {heading}
+        </h4>
         <%!-- a route needs more room than a valve --%>
         <div
           class="grid gap-2"
@@ -92,9 +94,9 @@ defmodule HZB.Systems.ValveManifold do
           <div
             :for={name <- names}
             :if={route}
-            class="flex items-center gap-2 rounded-box border px-2 py-1 text-sm min-w-0"
+            class="flex items-center gap-2 rounded-field border border-line bg-base-200/40 px-2.5 py-1.5 text-sm min-w-0"
           >
-            <span class="font-semibold">{name}</span>
+            <span class="font-mono text-xs font-semibold">{name}</span>
             <.sv_toggle
               sys={@sys}
               role={@role}
@@ -107,9 +109,9 @@ defmodule HZB.Systems.ValveManifold do
           <div
             :for={name <- names}
             :if={!route}
-            class="flex items-center justify-between gap-2 rounded-box border px-2 py-1 text-sm"
+            class="flex items-center justify-between gap-2 rounded-field border border-line bg-base-200/40 px-2.5 py-1.5 text-sm"
           >
-            <span class="flex items-center gap-2 font-semibold">
+            <span class="flex items-center gap-2 font-mono text-xs font-semibold">
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
                 <.sv_svg_state sys={@sys} role={@role} param="value" path={name} key="dot">
                   <circle cx="6" cy="6" r="5" class="sv-shape" />

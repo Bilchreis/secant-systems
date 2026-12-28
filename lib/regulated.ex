@@ -46,7 +46,7 @@ defmodule HZB.Systems.Regulated do
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="text-xl font-semibold font-mono tabular-nums">
+        <span class="text-2xl font-semibold font-mono tabular-nums tracking-tight text-base-content">
           <.readout sys={@sys} role={@role} param="value" digits={@digits} width={12} align={:left} />
         </span>
         <.sv_input sys={@sys} role={@role} param="target" label={@target_label} />
@@ -64,15 +64,17 @@ defmodule HZB.Systems.Regulated do
       <details
         :if={reads?(@sys, @role, "_value_uncalibrated")}
         phx-mounted={JS.ignore_attributes(["open"])}
-        class="text-sm"
+        class="sc-dev-block rounded-field border border-line bg-base-200/50 px-2.5 py-1.5 text-sm"
       >
-        <summary class="opacity-70">Calibration</summary>
-        <.field label="Uncalibrated reading">
-          <.readout sys={@sys} role={@role} param="_value_uncalibrated" digits={@digits} />
-        </.field>
-        <.field :if={reads?(@sys, @role, "_target_calibrated")} label="Calibrated setpoint">
-          <.readout sys={@sys} role={@role} param="_target_calibrated" digits={@digits} />
-        </.field>
+        <summary class="cursor-pointer text-xs font-medium text-muted">Calibration</summary>
+        <div class="mt-1.5 flex flex-col gap-1">
+          <.field label="Uncalibrated reading">
+            <.readout sys={@sys} role={@role} param="_value_uncalibrated" digits={@digits} />
+          </.field>
+          <.field :if={reads?(@sys, @role, "_target_calibrated")} label="Calibrated setpoint">
+            <.readout sys={@sys} role={@role} param="_target_calibrated" digits={@digits} />
+          </.field>
+        </div>
       </details>
       <.sv_plot :if={@plot} sys={@sys} role={@role} height={200} />
     </.section>

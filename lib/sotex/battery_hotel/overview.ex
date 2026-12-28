@@ -58,7 +58,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
 
   defp card(%{href: nil} = assigns) do
     ~H"""
-    <div id={@id} class="rounded-box border bg-base-100 p-3 min-w-0">
+    <div id={@id} class="sc-surface overflow-hidden rounded-box border border-line min-w-0">
       <.content sys={@sys} slot={@slot} title={@title} />
     </div>
     """
@@ -70,7 +70,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       id={@id}
       navigate={@href}
       title={"Open " <> @title}
-      class="block rounded-box border bg-base-100 p-3 min-w-0 transition-colors hover:bg-base-200"
+      class="sc-surface block overflow-hidden rounded-box border border-line min-w-0 transition-all hover:border-primary/60"
       style="color: inherit; text-decoration: none;"
     >
       <.content sys={@sys} slot={@slot} title={@title} linked />
@@ -91,13 +91,15 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       end)
 
     ~H"""
-    <div class="flex items-center justify-between gap-2 mb-2">
-      <h3 class="text-sm font-semibold uppercase tracking-wide whitespace-nowrap">
-        {@title}<span :if={@linked} class="opacity-50" aria-hidden="true"> ›</span>
+    <div class="flex items-center justify-between gap-2 border-b border-line/70 bg-base-200/45 px-3.5 py-2">
+      <h3 class="text-xs font-semibold uppercase tracking-wider whitespace-nowrap text-base-content">
+        {@title}<span :if={@linked} class="ml-0.5 text-muted" aria-hidden="true"> ›</span>
       </h3>
       <Widgets.sv_status :if={@queue?} sys={@sys} role={@queue} width={22} />
     </div>
-    <BatteryHotelSlot.summary sys={@sys} at={@slot} />
+    <div class="p-3.5">
+      <BatteryHotelSlot.summary sys={@sys} at={@slot} />
+    </div>
     """
   end
 end

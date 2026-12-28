@@ -132,7 +132,9 @@ defmodule HZB.Systems.MassFlowController do
           width={13}
         />
       </td>
-      <td style="width: 13rem;"><.sv_input sys={@sys} role={@role} param="target" label="Set" /></td>
+      <td style="width: 14.5rem;">
+        <.sv_input sys={@sys} role={@role} param="target" label="Set" />
+      </td>
       <td>
         <div class="flex items-center justify-end gap-2 whitespace-nowrap">
           <.status sys={@sys} role={@role} />

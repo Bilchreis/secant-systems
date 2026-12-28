@@ -217,9 +217,11 @@ defmodule HZB.Systems.View do
   @doc "A tile of an overview: a small label over a large readout."
   def tile(assigns) do
     ~H"""
-    <div class="rounded-box border px-3 py-2 min-w-0">
-      <div class="text-xs uppercase tracking-wide opacity-70">{@label}</div>
-      <div class="text-lg font-semibold">{render_slot(@inner_block)}</div>
+    <div class="sc-surface rounded-box border border-line px-3.5 py-2.5 min-w-0">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">{@label}</div>
+      <div class="mt-0.5 text-xl font-semibold font-mono tabular-nums text-base-content">
+        {render_slot(@inner_block)}
+      </div>
     </div>
     """
   end
@@ -264,7 +266,7 @@ defmodule HZB.Systems.View do
   def field(assigns) do
     ~H"""
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <span class="opacity-70">{@label}</span>
+      <span class="text-muted">{@label}</span>
       <span class="flex flex-wrap items-center gap-2 font-mono tabular-nums">
         {render_slot(@inner_block)}
       </span>
@@ -319,14 +321,15 @@ defmodule HZB.Systems.View do
   def drawing(assigns) do
     ~H"""
     <div
-      class="sv-fit overflow-x-auto rounded-box border bg-base-100 p-3"
+      class="sv-fit sc-surface overflow-x-auto rounded-box border border-line p-3"
       style={"--sv-drawing-w: #{natural_width(@viewbox)}px"}
     >
       <style>
         .hzb-box { box-sizing: border-box; min-height: 100%; }
-        .hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint); background-color: color-mix(in oklab, var(--hzb-tint) 12%, var(--color-base-100)); }
+        .hzb-box { border-color: var(--color-line); box-shadow: var(--sc-shadow-card); }
+        .hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint); background-color: color-mix(in oklab, var(--hzb-tint) 11%, var(--color-base-100)); }
         .hzb-box form { display: inline-flex; gap: 2px; margin: 0; }
-        .hzb-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
+        .hzb-box input { min-width: 0; width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
         .hzb-box button { height: 1.6em; min-height: 0; padding: 0 6px; font-size: 11px; }
         .hzb-box select { width: 100%; height: 1.7em; min-height: 0; padding: 0 20px 0 4px; font-size: 11px; }
         .hzb-box [data-status] { font-size: inherit; font-family: var(--font-sans, sans-serif); min-width: 0; max-width: 100%; }
@@ -365,7 +368,7 @@ defmodule HZB.Systems.View do
     ~H"""
     <div
       xmlns="http://www.w3.org/1999/xhtml"
-      class="hzb-box rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+      class="hzb-box rounded-box border border-line bg-base-100 px-2 py-1 text-xs leading-tight"
       style={@tint && "--hzb-tint: #{@tint}"}
     >
       <div class="flex items-center justify-between gap-1">
