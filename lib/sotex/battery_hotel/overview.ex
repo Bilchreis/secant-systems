@@ -58,7 +58,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
 
   defp card(%{href: nil} = assigns) do
     ~H"""
-    <div id={@id} class="rounded-box border bg-base-100 p-3 min-w-0">
+    <div id={@id} class="sc-panel p-3 min-w-0">
       <.content sys={@sys} slot={@slot} title={@title} />
     </div>
     """
@@ -70,7 +70,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       id={@id}
       navigate={@href}
       title={"Open " <> @title}
-      class="block rounded-box border bg-base-100 p-3 min-w-0 transition-colors hover:bg-base-200"
+      class="sc-panel block p-3 min-w-0 transition-colors hover:border-primary"
       style="color: inherit; text-decoration: none;"
     >
       <.content sys={@sys} slot={@slot} title={@title} linked />
@@ -92,7 +92,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
 
     ~H"""
     <div class="flex items-center justify-between gap-2 mb-2">
-      <h3 class="text-sm font-semibold uppercase tracking-wide whitespace-nowrap">
+      <h3 class="text-[15px] font-bold whitespace-nowrap">
         {@title}<span :if={@linked} class="opacity-50" aria-hidden="true"> ›</span>
       </h3>
       <Widgets.sv_status :if={@queue?} sys={@sys} role={@queue} width={22} />

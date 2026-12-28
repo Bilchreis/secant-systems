@@ -714,7 +714,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         class="rounded-box bg-base-200 p-2 min-w-0"
         style={inset()}
       >
-        <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide">
+        <summary class="cursor-pointer sc-label">
           Add a measurement
         </summary>
         <form
@@ -839,7 +839,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     <div id={@id} class="rounded-box bg-base-200 p-2 flex flex-col gap-2 min-w-0" style={inset()}>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <h4 class="text-xs font-semibold uppercase tracking-wide">
+          <h4 class="sc-label">
             {@title}
             <span :if={@note} class="font-normal opacity-60" style="text-transform: none;">
               · {@note}
@@ -1022,7 +1022,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       class="flex items-center gap-2 text-sm border-b border-line"
       style="padding-bottom: 0.5rem;"
     >
-      <span class="text-xs font-semibold uppercase tracking-wide opacity-70 shrink-0">{@verb}</span>
+      <span class="sc-label shrink-0">{@verb}</span>
       <span class="font-mono font-semibold">{@item.technique}</span>
       <span :if={@item.state != "queued"} class="badge badge-sm badge-soft badge-warning">
         {if(@item.state == "held", do: "paused", else: @item.state)}

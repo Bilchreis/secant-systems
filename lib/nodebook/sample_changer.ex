@@ -110,7 +110,7 @@ defmodule HZB.Systems.SampleChanger do
       <div class="flex flex-col gap-6">
         <.drawing sys={@sys} />
         <details phx-mounted={JS.ignore_attributes(["open"])}>
-          <summary class="text-sm font-semibold uppercase tracking-wide">
+          <summary class="cursor-pointer text-[15px] font-bold">
             Sample changer in detail
           </summary>
           <div class="mt-2"><.panel sys={@sys} /></div>
@@ -334,7 +334,7 @@ defmodule HZB.Systems.SampleChanger do
       <foreignObject x={@rack.x} y={@rack.y} width={@rack.width} height={@rack.height}>
         <div
           xmlns="http://www.w3.org/1999/xhtml"
-          class="rounded-box border bg-base-100 text-xs"
+          class="rounded-lg border border-line bg-base-100 text-xs"
           style={"box-sizing: border-box; height: 100%; overflow-y: auto; scrollbar-width: thin; padding: 5px; display: grid; grid-template-columns: repeat(#{@rack.columns}, minmax(0, 1fr)); grid-auto-rows: 26px; gap: 6px; align-content: start;"}
           role="list"
           aria-label="Storage slots"
@@ -462,7 +462,7 @@ defmodule HZB.Systems.SampleChanger do
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil
-  attr :key, :string, default: "drawing"
+  attr :key, :string, default: "holder"
 
   @doc """
   The holder of the measurement position of the sample changer at `at`,

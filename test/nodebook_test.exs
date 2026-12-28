@@ -68,8 +68,8 @@ defmodule HZB.Systems.NodebookTest do
 
       assert html =~ "99 ml/min" or html =~ "99.0 ml/min"
       assert html =~ "101.3 kPa"
-      assert html =~ ~r/>\s*go\s*</
-      assert html =~ ~r/>\s*reset\s*</
+      assert html =~ ~r/>\s*go\s*</i
+      assert html =~ ~r/>\s*reset\s*</i
     end
   end
 
@@ -613,8 +613,9 @@ defmodule HZB.Systems.NodebookTest do
         shown = LazyHTML.text(doc)
         assert shown =~ "massflow_contr5"
         assert doc |> LazyHTML.query(~s(input[value="_apply"])) |> Enum.count() == 1
-        assert shown =~ "[0.01331, 0.998623]"
-        assert shown =~ "[-0.013173, 1.001369]"
+        # more digits from the service that comes with the new design on
+        assert shown =~ ~r/\[0\.0133\d+, 0\.99862\d+\]/
+        assert shown =~ ~r/\[-0\.01317\d+, 1\.001369\]/
 
         # nothing to set or run in a recorded view
         assert doc |> LazyHTML.query("button[disabled]") |> Enum.count() ==

@@ -133,9 +133,10 @@ defmodule HZB.Systems.MassFlowController do
         />
       </td>
       <td style="width: 13rem;"><.sv_input sys={@sys} role={@role} param="target" label="Set" /></td>
-      <td>
+      <%!-- in view however narrow the table, except on phones: it has the stop button --%>
+      <td class="sv-keep">
         <div class="flex items-center justify-end gap-2 whitespace-nowrap">
-          <.status sys={@sys} role={@role} />
+          <.status sys={@sys} role={@role} width={12} />
           <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
         </div>
       </td>
