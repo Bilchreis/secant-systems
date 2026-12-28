@@ -40,6 +40,7 @@ defmodule HZB.Systems.PotentiostatChannelTest do
       html = render(values: %{{"queue", "_queue_length"} => 2})
       fold = "div.sv-grid > section:first-child > div > details"
       assert text(html, fold <> " > summary") =~ "Node values"
+      assert count(html, fold <> ".sc-advanced") == 1
       assert attribute(html, fold, "open") == []
       assert text(html, fold) =~ ~r/Waiting\s+queue:_queue_length\s+2/
       assert count(html, fold <> " > div.flex") == 4

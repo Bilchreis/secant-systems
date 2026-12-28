@@ -714,7 +714,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
         class="rounded-box bg-base-200 p-2 min-w-0"
         style={inset()}
       >
-        <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide">
+        <summary class="cursor-pointer text-sm font-semibold text-ink">
           Add a measurement
         </summary>
         <form
@@ -724,7 +724,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
           phx-target={@myself}
           class="flex flex-col gap-2 mt-1"
         >
-          <p class="text-xs opacity-60">
+          <p class="text-xs text-muted">
             Choose a technique and set its parameters. Add to queue puts it at the end.
           </p>
           <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -824,7 +824,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
   defp queue_hint(_queue, _can_move?, _editable?), do: nil
 
   # a panel reads as set into the section, its rows as lying on it
-  defp inset, do: "box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.14);"
+  defp inset, do: "box-shadow: inset 0 0 0 1px var(--color-line);"
 
   attr :id, :string, default: nil
   attr :title, :string, required: true
@@ -839,13 +839,13 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     <div id={@id} class="rounded-box bg-base-200 p-2 flex flex-col gap-2 min-w-0" style={inset()}>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <h4 class="text-xs font-semibold uppercase tracking-wide">
+          <h4 class="text-sm font-semibold text-ink">
             {@title}
             <span :if={@note} class="font-normal opacity-60" style="text-transform: none;">
               · {@note}
             </span>
           </h4>
-          <p :if={@hint} class="text-xs opacity-60">{@hint}</p>
+          <p :if={@hint} class="text-xs text-muted">{@hint}</p>
         </div>
         <div :if={@actions != []} class="shrink-0">{render_slot(@actions)}</div>
       </div>
@@ -1022,7 +1022,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
       class="flex items-center gap-2 text-sm border-b border-line"
       style="padding-bottom: 0.5rem;"
     >
-      <span class="text-xs font-semibold uppercase tracking-wide opacity-70 shrink-0">{@verb}</span>
+      <span class="text-sm font-semibold text-ink opacity-70 shrink-0">{@verb}</span>
       <span class="font-mono font-semibold">{@item.technique}</span>
       <span :if={@item.state != "queued"} class="badge badge-sm badge-soft badge-warning">
         {if(@item.state == "held", do: "paused", else: @item.state)}
@@ -1318,7 +1318,7 @@ defmodule HZB.Systems.PotentiostatChannel.QueueEditor do
     >
       <div class="min-w-0 flex-1">
         <label for={@id}>{@field.title}</label>
-        <p :if={@field.description} class="text-xs opacity-60">{@field.description}</p>
+        <p :if={@field.description} class="text-xs text-muted">{@field.description}</p>
         <p :if={@error} id={@id <> "-error"} class="text-xs text-error">{@error}</p>
       </div>
       <%= case @field.kind do %>

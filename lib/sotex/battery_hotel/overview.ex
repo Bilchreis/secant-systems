@@ -35,7 +35,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       <div
         :if={@slots != []}
         class="grid gap-3"
-        style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));"
+        style="grid-template-columns: repeat(auto-fit, minmax(min(100%, max(22rem, (100% - 1.5rem) / 3)), 1fr));"
       >
         <.card
           :for={{slot, title} <- @slots}
@@ -58,7 +58,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
 
   defp card(%{href: nil} = assigns) do
     ~H"""
-    <div id={@id} class="rounded-box border bg-base-100 p-3 min-w-0">
+    <div id={@id} class="sv-panel rounded-box border border-line bg-base-100 p-3 min-w-0">
       <.content sys={@sys} slot={@slot} title={@title} />
     </div>
     """
@@ -70,7 +70,7 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       id={@id}
       navigate={@href}
       title={"Open " <> @title}
-      class="block rounded-box border bg-base-100 p-3 min-w-0 transition-colors hover:bg-base-200"
+      class="sv-panel rounded-box border border-line bg-base-100 p-3 min-w-0 transition-colors hover:bg-base-200"
       style="color: inherit; text-decoration: none;"
     >
       <.content sys={@sys} slot={@slot} title={@title} linked />
@@ -91,9 +91,9 @@ defmodule HZB.Systems.BatteryHotel.Overview do
       end)
 
     ~H"""
-    <div class="flex items-center justify-between gap-2 mb-2">
-      <h3 class="text-sm font-semibold uppercase tracking-wide whitespace-nowrap">
-        {@title}<span :if={@linked} class="opacity-50" aria-hidden="true"> ›</span>
+    <div class="sv-panel-heading flex items-center justify-between gap-2 mb-2">
+      <h3 class="text-base font-semibold tracking-tight whitespace-nowrap">
+        {@title}<span :if={@linked} class="text-ink" aria-hidden="true"> ↗</span>
       </h3>
       <Widgets.sv_status :if={@queue?} sys={@sys} role={@queue} width={22} />
     </div>

@@ -334,7 +334,7 @@ defmodule HZB.Systems.SampleChanger do
       <foreignObject x={@rack.x} y={@rack.y} width={@rack.width} height={@rack.height}>
         <div
           xmlns="http://www.w3.org/1999/xhtml"
-          class="rounded-box border bg-base-100 text-xs"
+          class="rounded-box border border-line bg-base-100 text-xs"
           style={"box-sizing: border-box; height: 100%; overflow-y: auto; scrollbar-width: thin; padding: 5px; display: grid; grid-template-columns: repeat(#{@rack.columns}, minmax(0, 1fr)); grid-auto-rows: 26px; gap: 6px; align-content: start;"}
           role="list"
           aria-label="Storage slots"

@@ -157,9 +157,9 @@ defmodule HZB.Systems.PotentiostatChannel do
       <details
         :if={Enum.any?(@queue_info, fn {param, _} -> reads?(@sys, @queue, param) end)}
         phx-mounted={JS.ignore_attributes(["open"])}
-        class="text-xs"
+        class="sc-advanced text-xs"
       >
-        <summary class="opacity-60 cursor-pointer">Node values</summary>
+        <summary class="text-muted cursor-pointer">Node values</summary>
         <div
           :for={{param, label} <- @queue_info}
           :if={reads?(@sys, @queue, param)}

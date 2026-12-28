@@ -127,6 +127,7 @@ defmodule HZB.Systems.SotexTest do
         refute html =~ ~r/>\s*missing\s*</
         assert Enum.map(titles(html), &String.trim/1) == for(n <- 1..6, do: "Slot #{n}")
 
+        assert count(html, ".sv-panel > .sv-panel-heading") == 6
         card = text(html, "[id$='-slot2']")
         assert card =~ "running"
         assert card =~ ~r/Runs\s+GCPL\s+·\s+2\s+waiting/

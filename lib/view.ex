@@ -217,8 +217,8 @@ defmodule HZB.Systems.View do
   @doc "A tile of an overview: a small label over a large readout."
   def tile(assigns) do
     ~H"""
-    <div class="rounded-box border px-3 py-2 min-w-0">
-      <div class="text-xs uppercase tracking-wide opacity-70">{@label}</div>
+    <div class="rounded-box border border-line bg-base-200 px-3 py-2 min-w-0">
+      <div class="text-xs font-semibold tracking-wide text-muted">{@label}</div>
       <div class="text-lg font-semibold">{render_slot(@inner_block)}</div>
     </div>
     """
@@ -264,7 +264,7 @@ defmodule HZB.Systems.View do
   def field(assigns) do
     ~H"""
     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <span class="opacity-70">{@label}</span>
+      <span class="text-muted">{@label}</span>
       <span class="flex flex-wrap items-center gap-2 font-mono tabular-nums">
         {render_slot(@inner_block)}
       </span>
@@ -319,7 +319,7 @@ defmodule HZB.Systems.View do
   def drawing(assigns) do
     ~H"""
     <div
-      class="sv-fit overflow-x-auto rounded-box border bg-base-100 p-3"
+      class="sv-fit overflow-x-auto rounded-box border border-line bg-base-100 p-3"
       style={"--sv-drawing-w: #{natural_width(@viewbox)}px"}
     >
       <style>
@@ -365,12 +365,12 @@ defmodule HZB.Systems.View do
     ~H"""
     <div
       xmlns="http://www.w3.org/1999/xhtml"
-      class="hzb-box rounded-box border bg-base-100 px-2 py-1 text-xs leading-tight"
+      class="hzb-box rounded-box border border-line bg-base-100 px-2 py-1 text-xs leading-tight"
       style={@tint && "--hzb-tint: #{@tint}"}
     >
       <div class="flex items-center justify-between gap-1">
         <span style="flex: none; white-space: nowrap;">
-          <span class="font-semibold">{@title}</span> {render_slot(@note)}
+          <span class="font-semibold text-ink">{@title}</span> {render_slot(@note)}
         </span>
         {render_slot(@status)}
       </div>

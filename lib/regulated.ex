@@ -46,7 +46,7 @@ defmodule HZB.Systems.Regulated do
         <.sv_command :if={runs?(@sys, @role, "stop")} sys={@sys} role={@role} command="stop" />
       </:actions>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="text-xl font-semibold font-mono tabular-nums">
+        <span class="text-xl font-semibold font-mono tabular-nums text-ink">
           <.readout sys={@sys} role={@role} param="value" digits={@digits} width={12} align={:left} />
         </span>
         <.sv_input sys={@sys} role={@role} param="target" label={@target_label} />
@@ -64,9 +64,9 @@ defmodule HZB.Systems.Regulated do
       <details
         :if={reads?(@sys, @role, "_value_uncalibrated")}
         phx-mounted={JS.ignore_attributes(["open"])}
-        class="text-sm"
+        class="sc-advanced text-sm"
       >
-        <summary class="opacity-70">Calibration</summary>
+        <summary class="text-muted">Calibration</summary>
         <.field label="Uncalibrated reading">
           <.readout sys={@sys} role={@role} param="_value_uncalibrated" digits={@digits} />
         </.field>

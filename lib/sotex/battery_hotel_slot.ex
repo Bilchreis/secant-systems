@@ -197,19 +197,19 @@ defmodule HZB.Systems.BatteryHotelSlot do
       end)
 
     ~H"""
-    <div class="flex flex-col gap-1 text-sm">
+    <div class="flex flex-col gap-2 text-sm">
       <div
         :if={present?(@sys, @queue)}
         class="flex flex-wrap items-baseline justify-between gap-x-2"
       >
-        <span class="opacity-70">Runs</span>
+        <span class="text-muted">Runs</span>
         <span class="font-semibold">
           <.sv_value
             :if={reads?(@sys, @queue, "_current_technique")}
             sys={@sys}
             role={@queue}
             param="_current_technique"
-            blank="nothing"
+            blank="No active run"
           />
           <span :if={reads?(@sys, @queue, "_queue_length")} class="font-normal opacity-70">
             · <.sv_value sys={@sys} role={@queue} param="_queue_length" /> waiting
@@ -218,18 +218,18 @@ defmodule HZB.Systems.BatteryHotelSlot do
       </div>
       <div :for={{label, role} <- @cell} :if={present?(@sys, role)} class="flex flex-col">
         <div class="flex flex-wrap items-baseline justify-between gap-x-2">
-          <span class="opacity-70">{label}</span>
-          <span class="text-base font-semibold font-mono tabular-nums">
+          <span class="text-muted">{label}</span>
+          <span class="text-lg font-semibold font-mono tabular-nums text-ink">
             <.readout sys={@sys} role={role} param="value" digits={4} width={12} />
           </span>
         </div>
-        <.sv_sparkline sys={@sys} role={role} height={28} />
+        <.sv_sparkline sys={@sys} role={role} height={42} />
       </div>
       <div
         :for={{label, shown, control, digits} <- @environment}
         class="flex flex-wrap items-baseline justify-between gap-x-2"
       >
-        <span class="opacity-70">{label}</span>
+        <span class="text-muted">{label}</span>
         <span class="font-mono tabular-nums">
           <.readout sys={@sys} role={shown} param="value" digits={digits} width={8} />
           <span :if={reads?(@sys, control, "target")} class="opacity-70">

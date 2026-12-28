@@ -23,7 +23,7 @@ defmodule HZB.Systems.Sensor do
     ~H"""
     <.section title={@title}>
       <:actions><.status sys={@sys} role={@role} /></:actions>
-      <span class="text-xl font-semibold font-mono tabular-nums">
+      <span class="text-xl font-semibold font-mono tabular-nums text-ink">
         <.readout sys={@sys} role={@role} param="value" digits={@digits} width={12} align={:left} />
       </span>
       <.sv_plot :if={@plot} sys={@sys} role={@role} height={200} />
