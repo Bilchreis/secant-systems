@@ -17,7 +17,6 @@ defmodule HZB.Systems.RockitValveManifold do
   def system, do: "RockitValveManifold"
   def versions, do: [0]
   def roles(0), do: %{}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.valve/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "The valves and switches, in the order shown."

@@ -8,7 +8,6 @@ defmodule HZB.Systems.PressureSensor do
   def system, do: "PressureSensor"
   def versions, do: [0]
   def roles(0), do: %{}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.gauge/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads, under the subsystem role path `at`."

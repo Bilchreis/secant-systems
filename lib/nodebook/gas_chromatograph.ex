@@ -15,7 +15,6 @@ defmodule HZB.Systems.GasChromatograph do
   def system, do: "GasChromatograph"
   def versions, do: [0]
   def roles(0), do: %{"concentration" => HZB.Systems.GasChromatograph.Concentration}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.peaks/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

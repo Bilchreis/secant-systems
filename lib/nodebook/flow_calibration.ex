@@ -33,7 +33,6 @@ defmodule HZB.Systems.FlowCalibration do
   def system, do: "FlowCalibration"
   def versions, do: [0]
   def roles(0), do: %{}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.calibration/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

@@ -20,7 +20,6 @@ defmodule HZB.Systems.RockitHardware do
   def system, do: "RockitHardware"
   def versions, do: [0]
   def roles(0), do: %{}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.piping/1
 
   def view(0) do
     View.view(

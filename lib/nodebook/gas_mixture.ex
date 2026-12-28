@@ -25,7 +25,6 @@ defmodule HZB.Systems.GasMixture do
   def system, do: "GasMixture"
   def versions, do: [0]
   def roles(0), do: %{"composition" => HZB.Systems.GasMixture.Composition}
-  def thumbnail(0), do: &HZB.Systems.Thumbnail.mixture/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."
