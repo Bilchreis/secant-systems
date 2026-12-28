@@ -15,6 +15,7 @@ defmodule HZB.Systems.RockitGasRouting do
   def system, do: "RockitGasRouting"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Thumbnail.routing/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "The domains, in the order shown."

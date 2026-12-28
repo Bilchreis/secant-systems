@@ -15,6 +15,7 @@ defmodule HZB.Systems.ReactorCell do
   def system, do: "ReactorCell"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Thumbnail.reactor/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

@@ -49,6 +49,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   def system, do: "RockitAbstractionLayer"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Thumbnail.layers/1
 
   def view(0) do
     View.view(

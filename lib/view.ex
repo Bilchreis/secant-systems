@@ -325,6 +325,7 @@ defmodule HZB.Systems.View do
     >
       <style>
         .hzb-box { box-sizing: border-box; min-height: 100%; }
+        .hzb-box { border-color: var(--color-edge, currentColor); }
         .hzb-box[style*="--hzb-tint"] { border-color: var(--hzb-tint); background-color: color-mix(in oklab, var(--hzb-tint) 12%, var(--color-base-100)); }
         .hzb-box form { display: inline-flex; gap: 2px; margin: 0; }
         .hzb-box input { width: 6.5em; padding: 0 4px; height: 1.6em; font-size: 11px; }
