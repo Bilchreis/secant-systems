@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="SECant systems v0.1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Secant Systems v0.1.0">
 
 
-    <title>Overview — SECant systems v0.1.0</title>
+    <title>Overview — Secant Systems v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-1B60A600.js"></script>
+    <script defer src="dist/sidebar_items-24B58506.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -32,9 +32,13 @@
   <div class="sidebar-header">
     <div class="sidebar-projectInfo">
 
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="Secant Systems" />
+        </a>
+
       <div>
         <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
-SECant systems
+Secant Systems
         </a>
         <div class="sidebar-projectVersion" translate="no">
           v0.1.0
@@ -53,7 +57,7 @@ SECant systems
       <div class="search-settings">
         <form class="search-bar" action="search.html">
           <label class="search-label">
-            <span class="sr-only">Search documentation of SECant systems</span>
+            <span class="sr-only">Search documentation of Secant Systems</span>
             <div class="search-input-wrapper">
               <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
               <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
@@ -92,7 +96,7 @@ SECant systems
 
 <div id="top-content">
   <div class="heading-with-actions top-heading">
-    <h1>secant-systems</h1>
+    <h1><img src="assets/secant-systems.svg" alt="secant-systems"/></h1>
 
 <a href="readme.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
@@ -115,16 +119,18 @@ dashboard cards and plots per role, and a live and historical view of the
 whole system.</p><p>Documentation: <a rel="nofollow" href="https://bilchreis.github.io/secant-systems/">https://bilchreis.github.io/secant-systems/</a>, with the
 <a rel="nofollow" href="https://bilchreis.github.io/secant-systems/writing-systems.html">Writing systems</a>
 guide and the API reference of the definitions here and of the test helpers
-(<a href="https://ex-doc.hexdocs.pm/0.40.4/Mix.Tasks.Docs.html"><code class="inline">mix docs</code></a> builds it locally into <code class="inline">doc/</code>).</p><p>How definitions and views are written is documented in secant-service:</p><ul><li><a rel="nofollow" href="https://github.com/Bilchreis/secant-service/blob/main/guides/system-definitions.md">System definitions</a></li><li><a rel="nofollow" href="https://github.com/Bilchreis/secant-service/blob/main/guides/system-views.md">System views</a></li></ul><h2 id="layout" class="section-heading"><a href="#layout" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Layout</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">lib</span><span class="o">/</span><span class="w">
+(<a href="https://ex-doc.hexdocs.pm/0.40.5/Mix.Tasks.Docs.html"><code class="inline">mix docs</code></a> builds it locally into <code class="inline">doc/</code>).</p><p>How definitions and views are written is documented in secant-service:</p><ul><li><a rel="nofollow" href="https://github.com/Bilchreis/secant-service/blob/main/guides/system-definitions.md">System definitions</a></li><li><a rel="nofollow" href="https://github.com/Bilchreis/secant-service/blob/main/guides/system-views.md">System views</a></li></ul><h2 id="layout" class="section-heading"><a href="#layout" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Layout</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">lib</span><span class="o">/</span><span class="w">
   </span><span class="n">view</span><span class="o">.</span><span class="n">ex</span><span class="p">,</span><span class="w"> </span><span class="n">regulated</span><span class="o">.</span><span class="n">ex</span><span class="p">,</span><span class="w">    </span><span class="n">building</span><span class="w"> </span><span class="n">blocks</span><span class="w"> </span><span class="n">shared</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">definitions</span><span class="w">
   </span><span class="n">sensor</span><span class="o">.</span><span class="n">ex</span><span class="w">
+  </span><span class="n">logo</span><span class="o">.</span><span class="n">ex</span><span class="w">                   </span><span class="n">the</span><span class="w"> </span><span class="n">systems</span><span class="sc">&#39; logos, for the service&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">lists</span><span class="w">
   </span><span class="n">nodebook</span><span class="o">/</span><span class="o">&lt;</span><span class="n">system</span><span class="o">&gt;</span><span class="o">.</span><span class="n">ex</span><span class="w">      </span><span class="n">nodebook</span><span class="sc">&#39;s device systems (one file per schema)
   nodebook/&lt;system&gt;/&lt;role&gt;  their role definitions (dashboard plots)
-  rockit/&lt;system&gt;.ex        ROCK-IT&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">systems</span><span class="p">,</span><span class="w"> </span><span class="n">built</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">nodebook</span><span class="err">&#39;</span><span class="n">s</span><span class="w">
+  rockit/&lt;system&gt;.ex        ROCK-IT&#39;</span><span class="n">s</span><span class="w"> </span><span class="n">systems</span><span class="p">,</span><span class="w"> </span><span class="n">built</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">nodebook</span><span class="sc">&#39;s
+  sotex/&lt;system&gt;.ex         the SOTEX battery hotel&#39;</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">built</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">nodebook</span><span class="err">&#39;</span><span class="n">s</span><span class="w">
 </span><span class="n">test</span><span class="o">/</span><span class="w">
   </span><span class="n">fixtures</span><span class="o">/</span><span class="n">nodes</span><span class="o">/</span><span class="w">           </span><span class="n">descriptions</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">sim</span><span class="w"> </span><span class="n">nodes</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">views</span><span class="w"> </span><span class="n">are</span><span class="w"> </span><span class="n">tested</span><span class="w"> </span><span class="n">against</span></code></pre><p>Only <code class="inline">lib/</code> is loaded by the service. Every <code class="inline">.ex</code> file below it is compiled;
 files and directories starting with a dot are skipped. Modules live under
-the <code class="inline">HZB.Systems</code> namespace (any name the service does not use itself works).</p><h3 id="systems" class="section-heading"><a href="#systems" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Systems</span></h3><table><thead><tr><th style="text-align: left;">Repository</th><th style="text-align: left;">Systems</th></tr></thead><tbody><tr><td style="text-align: left;"><a rel="nofollow" href="https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/tree/main/schema">nodebook</a></td><td style="text-align: left;"><code class="inline">MassFlowController</code>, <code class="inline">GasFlowCalibrator</code>, <code class="inline">PressureController</code>, <code class="inline">PressureSensor</code>, <code class="inline">TemperatureController</code>, <code class="inline">TemperatureSensor</code>, <code class="inline">ValveManifold</code>, <code class="inline">MassSpectrometer</code>, <code class="inline">GasChromatograph</code>, <code class="inline">FTIRGasAnalyzer</code>, <code class="inline">SampleChanger</code>, <code class="inline">GasMixture</code>, <code class="inline">GasRouting</code>, <code class="inline">FlowCalibration</code>, <code class="inline">PotentiostatChannel</code></td></tr><tr><td style="text-align: left;"><a rel="nofollow" href="https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/tree/main/schema">rock-it</a></td><td style="text-align: left;"><code class="inline">RockitHardware</code>, <code class="inline">RockitAbstractionLayer</code>, <code class="inline">RockitGasDosing</code>, <code class="inline">ReactorCell</code>, <code class="inline">RockitGasAnalysis</code>, <code class="inline">RockitGasRouting</code>, <code class="inline">RockitValveManifold</code></td></tr></tbody></table><p>Each device definition exposes <code class="inline">declarations(at)</code> and a <code class="inline">panel/1</code> component
+the <code class="inline">HZB.Systems</code> namespace (any name the service does not use itself works).</p><h3 id="systems" class="section-heading"><a href="#systems" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Systems</span></h3><table><thead><tr><th style="text-align: left;">Repository</th><th style="text-align: left;">Systems</th></tr></thead><tbody><tr><td style="text-align: left;"><a rel="nofollow" href="https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/tree/main/schema">nodebook</a></td><td style="text-align: left;"><code class="inline">MassFlowController</code>, <code class="inline">GasFlowCalibrator</code>, <code class="inline">PressureController</code>, <code class="inline">PressureSensor</code>, <code class="inline">TemperatureController</code>, <code class="inline">TemperatureSensor</code>, <code class="inline">ValveManifold</code>, <code class="inline">MassSpectrometer</code>, <code class="inline">GasChromatograph</code>, <code class="inline">FTIRGasAnalyzer</code>, <code class="inline">SampleChanger</code>, <code class="inline">GasMixture</code>, <code class="inline">GasRouting</code>, <code class="inline">FlowCalibration</code>, <code class="inline">PotentiostatChannel</code></td></tr><tr><td style="text-align: left;"><a rel="nofollow" href="https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/tree/main/schema">rock-it</a></td><td style="text-align: left;"><code class="inline">RockitHardware</code>, <code class="inline">RockitAbstractionLayer</code>, <code class="inline">RockitGasDosing</code>, <code class="inline">ReactorCell</code>, <code class="inline">RockitGasAnalysis</code>, <code class="inline">RockitGasRouting</code>, <code class="inline">RockitValveManifold</code></td></tr><tr><td style="text-align: left;"><a rel="nofollow" href="https://codebase.helmholtz.cloud/hzb/secop/se-deployments/sotex-potentiostats/-/tree/main/schema">sotex-potentiostats</a></td><td style="text-align: left;"><code class="inline">BatteryHotel</code>, <code class="inline">BatteryHotelSlot</code></td></tr></tbody></table><p>Each device definition exposes <code class="inline">declarations(at)</code> and a <code class="inline">panel/1</code> component
 taking the role path <code class="inline">at</code> of a subsystem, so systems of systems reuse the
 panels of their parts (see <a href="HZB.Systems.View.html"><code class="inline">HZB.Systems.View</code></a>).</p><h2 id="using-it" class="section-heading"><a href="#using-it" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Using it</span></h2><p>Point the service at <code class="inline">lib/</code> with <code class="inline">SECANT_SYSTEMS_DIR</code>. With Docker, mount
 the parent read-only and name the subdirectory, e.g. this repository at
@@ -213,7 +219,7 @@ Writing systems
               </a>
 
 
-              <a href="SECant systems.epub">
+              <a href="Secant Systems.epub">
                 Download ePub version
               </a>
 
@@ -222,7 +228,7 @@ Writing systems
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

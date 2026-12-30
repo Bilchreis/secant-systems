@@ -1,7 +1,7 @@
 defmodule HZB.Systems.Logo do
   @moduledoc """
   The logos of the systems: the small drawing that stands for a system in the
-  service's lists (`c:SecantServiceWeb.SystemDefinition.thumbnail/1`), one
+  service's lists (the optional `thumbnail/1` of a definition), one
   function component per system, named like it.
 
   They are shapes on a view box of `0 0 48 36`, shown about that many pixels
