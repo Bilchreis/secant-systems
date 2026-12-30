@@ -16,12 +16,14 @@ service itself reads nothing but `lib/`. So code in `lib/` may use only other
   `lib/<repository of the schema>/` (`lib/nodebook/`, `lib/rockit/`,
   `lib/sotex/`), role
   modules in `lib/<repository>/<system>/`. Shared building blocks
-  (`HZB.Systems.View`, `Regulated`, `Sensor`, `Compounds`)
+  (`HZB.Systems.View`, `Logo`, `Regulated`, `Sensor`, `Compounds`)
   sit in `lib/`.
 - Device definitions expose `declarations(at)` and `panel/1` (with `at`, the
   subsystem role path) so systems of systems reuse them; keep that pattern.
   Require only what a panel cannot do without (value, target, status), make
   the rest optional and hide its rows with `View.reads?/3`.
+- Every definition has a logo, `thumbnail/1`, drawn in `HZB.Systems.Logo`
+  (`lib/logo.ex`): see its moduledoc for the colours and the size.
 - Test views against real node descriptions where there are any
   (`test/fixtures/nodes/`, `load_node/1`, `render_node_view/3`);
   `test/nodes_test.exs` checks that every saved node's systems match and

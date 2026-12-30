@@ -29,6 +29,7 @@ defmodule HZB.Systems.RockitGasDosing do
   def system, do: "RockitGasDosing"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Logo.rockit_gas_dosing/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

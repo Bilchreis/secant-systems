@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="SECant systems v0.1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Secant Systems v0.1.0">
 
 
-    <title>API Reference — SECant systems v0.1.0</title>
+    <title>API Reference — Secant Systems v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-1B60A600.js"></script>
+    <script defer src="dist/sidebar_items-24B58506.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -32,9 +32,13 @@
   <div class="sidebar-header">
     <div class="sidebar-projectInfo">
 
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="Secant Systems" />
+        </a>
+
       <div>
         <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
-SECant systems
+Secant Systems
         </a>
         <div class="sidebar-projectVersion" translate="no">
           v0.1.0
@@ -53,7 +57,7 @@ SECant systems
       <div class="search-settings">
         <form class="search-bar" action="search.html">
           <label class="search-label">
-            <span class="sr-only">Search documentation of SECant systems</span>
+            <span class="sr-only">Search documentation of Secant Systems</span>
             <div class="search-input-wrapper">
               <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
               <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
@@ -92,7 +96,7 @@ SECant systems
 
 <div id="top-content">
   <div class="heading-with-actions top-heading">
-    <h1>API Reference <small class="app-vsn">SECant systems v#0.1.0</small></h1>
+    <h1>API Reference <small class="app-vsn">Secant Systems v#0.1.0</small></h1>
 <a href="api-reference.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
@@ -109,6 +113,54 @@ SECant systems
     <section class="details-list">
       <h2 id="modules" class="section-heading">Modules</h2>
       <div class="summary">
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.BatteryHotel.html" translate="no">HZB.<wbr />Systems.<wbr />BatteryHotel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>SOTEX's <code class="inline">BatteryHotel:0</code>: the battery hotel, a system of its six slots
+(<code class="inline">slot1</code> … <code class="inline">slot6</code>, each a <code class="inline">BatteryHotelSlot</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.BatteryHotel.Overview.html" translate="no">HZB.<wbr />Systems.<wbr />BatteryHotel.<wbr />Overview</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The slots of the battery hotel side by side: a card per slot with what its
+queue does and the cell's potential, current, pressure and temperature
+(<a href="HZB.Systems.BatteryHotelSlot.html#summary/1"><code class="inline">HZB.Systems.BatteryHotelSlot.summary/1</code></a>). Nothing is operated here: a
+card is a link to the view of its slot, live from a live view and in the
+same recording, at the same time, from a historical one. The card of a slot
+without a view is no link.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.BatteryHotelSlot.html" translate="no">HZB.<wbr />Systems.<wbr />BatteryHotelSlot</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>SOTEX's <code class="inline">BatteryHotelSlot:0</code>: one slot of the battery hotel, a system of
+systems: the potentiostat channel of the cell in it (<code class="inline">potentiostat</code>), and
+the control of the pressure on the cell and of its temperature, each with
+a controller (<code class="inline">pressure_control</code>, <code class="inline">temperature_control</code>) and a separate
+sensor at the cell (<code class="inline">pressure</code>, <code class="inline">temperature</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.BatteryHotelSlot.Synoptic.html" translate="no">HZB.<wbr />Systems.<wbr />BatteryHotelSlot.<wbr />Synoptic</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The drawing of one slot of the SOTEX battery hotel: the cell between the
+press above it and the heater under it, and beside each of the three a
+box for what acts there. It is narrow, for one column of a view.</p></div>
+
+</div>
 <div class="summary-row">
   <div class="summary-signature">
     <a href="HZB.Systems.Compounds.html" translate="no">HZB.<wbr />Systems.<wbr />Compounds</a>
@@ -146,8 +198,11 @@ numbers, a second array parameter names its elements. Used by
   </div>
 
     <div class="summary-synopsis"><p>nodebook's <code class="inline">FlowCalibration:0</code>: an automated calibration of flow
-controllers against a reference flow meter (<code class="inline">calibration</code>). <code class="inline">go</code> runs it
-with <code class="inline">_calibration_setting</code>, <code class="inline">value</code> holds the result.</p></div>
+controllers, and of others such as a heating, against a reference that
+measures the same quantity (<code class="inline">calibration</code>). <code class="inline">go</code> calibrates the <code class="inline">_device</code>
+at its <code class="inline">_targets</code>; the device decides which reference is used. <code class="inline">value</code>
+holds the result: the reference's measurement at each target and the
+coefficients fitted to them.</p></div>
 
 </div>
 <div class="summary-row">
@@ -197,8 +252,10 @@ optionally chosen from stored mixtures (<code class="inline">preset</code>).</p>
 
   </div>
 
-    <div class="summary-synopsis"><p>The <code class="inline">composition</code> role of <a href="HZB.Systems.GasMixture.html"><code class="inline">HZB.Systems.GasMixture</code></a>: the fraction of each
-gas (labelled from <code class="inline">gas_list</code>) and, on the second axis, the total flow.</p></div>
+    <div class="summary-synopsis"><p>The <code class="inline">composition</code> role of <a href="HZB.Systems.GasMixture.html"><code class="inline">HZB.Systems.GasMixture</code></a>: a plot of two panels,
+the fraction of each gas (labelled from <code class="inline">gas_list</code>) as stacked areas, so
+the mixture shows at a glance, and below it the total flow with its
+target.</p></div>
 
 </div>
 <div class="summary-row">
@@ -213,12 +270,38 @@ one enum member of the <code class="inline">value</code>/<code class="inline">ta
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="HZB.Systems.Logo.html" translate="no">HZB.<wbr />Systems.<wbr />Logo</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The logos of the systems: the small drawing that stands for a system in the
+service's lists (the optional <code class="inline">thumbnail/1</code> of a definition), one
+function component per system, named like it.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="HZB.Systems.MassFlowController.html" translate="no">HZB.<wbr />Systems.<wbr />MassFlowController</a>
 
   </div>
 
     <div class="summary-synopsis"><p>nodebook's <code class="inline">MassFlowController:0</code>: one regulated gas flow (<code class="inline">flow</code>), with
-its gas (<code class="inline">_gastype</code>, selected by <code class="inline">_gastype_select</code>) and control valve.</p></div>
+its gas (<code class="inline">_gastype</code>, selected by <code class="inline">_gastype_select</code>) and control valve.
+The role (<a href="HZB.Systems.MassFlowController.Flow.html"><code class="inline">HZB.Systems.MassFlowController.Flow</code></a>) gives the flow module a
+dashboard card with its gas and a plot with the valve opening.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.MassFlowController.Flow.html" translate="no">HZB.<wbr />Systems.<wbr />MassFlowController.<wbr />Flow</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">flow</code> role of <a href="HZB.Systems.MassFlowController.html"><code class="inline">HZB.Systems.MassFlowController</code></a>, for the dashboard: a
+card with the selected gas as its coloured badge beside the status, the flow, the target and
+the setpoint the controller regulates to now, and a module plot of flow, target and
+setpoint, with the control valve's opening on a second axis (hidden at
+first).</p></div>
 
 </div>
 <div class="summary-row">
@@ -237,7 +320,10 @@ its gas (<code class="inline">_gastype</code>, selected by <code class="inline">
 
   </div>
 
-    <div class="summary-synopsis"><p>The <code class="inline">spectrum</code> role of <a href="HZB.Systems.MassSpectrometer.html"><code class="inline">HZB.Systems.MassSpectrometer</code></a>: the spectrum plotted against <code class="inline">_mass</code>.</p></div>
+    <div class="summary-synopsis"><p>The <code class="inline">spectrum</code> role of <a href="HZB.Systems.MassSpectrometer.html"><code class="inline">HZB.Systems.MassSpectrometer</code></a>, for the dashboard:
+a card with the vacuum pressure, the scan cycle and mode as readback, the
+latest spectrum as a small chart, and go/stop; and the spectrum plotted
+against <code class="inline">_mass</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -249,7 +335,72 @@ its gas (<code class="inline">_gastype</code>, selected by <code class="inline">
     <div class="summary-synopsis"><p>nodebook's <code class="inline">PotentiostatChannel:0</code>: one channel of a potentiostat. A
 queue of techniques (<code class="inline">queue</code>, an <code class="inline">AcquisitionController</code>) records the
 channels <code class="inline">t</code>, <code class="inline">potential</code>, <code class="inline">current</code>, <code class="inline">cycle</code>, <code class="inline">sequence</code> and optionally
-<code class="inline">frequency</code>; two monitors show the present potential and current.</p></div>
+<code class="inline">frequency</code>; two monitors show the present potential and current.
+The cell's plots show the recorded potential and current while the queue
+runs and the monitors otherwise, or either as the user fixes it
+(<a href="HZB.Systems.PotentiostatChannel.CellPlots.html"><code class="inline">HZB.Systems.PotentiostatChannel.CellPlots</code></a>): on some potentiostats the
+monitors do not read all the time while a technique runs.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.CellPlots.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel.<wbr />CellPlots</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The cell's potential and current over time, from one of two sources: the
+monitors (<code class="inline">potential_monitor</code>, <code class="inline">current_monitor</code>), which read while the
+queue is idle but, on some potentiostats, not all the time while a
+technique runs, or the recorded channels (<code class="inline">potential</code>, <code class="inline">current</code>), which
+have data only while one runs.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.Controls.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel.<wbr />Controls</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Starting, pausing and stopping the queue of a potentiostat channel: the
+queue's <code class="inline">go</code>, <code class="inline">hold</code> and <code class="inline">stop</code> as buttons that say what they do, with a
+line beside them saying what the queue waits for.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.Cycle.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel.<wbr />Cycle</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Which cycle of the running item runs, as &quot;cycle x / n&quot;: x from the <code class="inline">cycle</code>
+channel (0-based, shown from 1, at most n), n from the item's <code class="inline">cycles</code>
+parameter or, when the item leaves it out, its technique's default in
+<code class="inline">_item_schema</code>. A sample of an earlier run (the <code class="inline">sequence</code> channel behind
+the queue's <code class="inline">_current_sequence</code>) counts as the first cycle. Nothing for a
+technique without cycles or without the <code class="inline">cycle</code> channel.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.ItemSchema.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel.<wbr />ItemSchema</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Reads the JSON Schema of a queue item that nodebook's potentiostat queue
+publishes in <code class="inline">_item_schema</code>, as far as the technique form needs it: the
+techniques, and for each the fields of its parameters.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.PotentiostatChannel.QueueEditor.html" translate="no">HZB.<wbr />Systems.<wbr />PotentiostatChannel.<wbr />QueueEditor</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The queue of a potentiostat channel: the items of <code class="inline">_queue</code> as a list that
+can be reordered, edited and pruned, the finished runs of <code class="inline">_history</code>, one
+of which can be queued again, and a form for a new item generated from
+<code class="inline">_item_schema</code> (<a href="HZB.Systems.PotentiostatChannel.ItemSchema.html"><code class="inline">HZB.Systems.PotentiostatChannel.ItemSchema</code></a>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -302,9 +453,33 @@ calibration readings, <code class="inline">stop</code>, and its plot. <code clas
 
     <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitAbstractionLayer:0</code>: the abstraction layer over the gas
 dosing, a system of systems: the gas operation modes (<code class="inline">gas_operation</code>, a
-<code class="inline">RockitGasRouting</code>), and for each of the three MFC groups its gas mixture
-(<code class="inline">mfc_group_&lt;n&gt;</code>) and its automated flow calibration
-(<code class="inline">mfc_group_&lt;n&gt;_calibration</code>).</p></div>
+<code class="inline">RockitGasRouting</code>), and for each of the MFC groups its gas mixture
+(<code class="inline">mfc_group_&lt;n&gt;</code>). Groups 1 to 3 are required; group 4, the FTIR
+dilution, is there only in a setup that has its MFC. One <code class="inline">calibration</code> (a
+<code class="inline">FlowCalibration</code>) calibrates the MFCs of groups 1 and 2 and the heating;
+the view does without it, for nodes from before it, which had a
+calibration per group. The reactor's
+heating (<code class="inline">heating</code>, a <code class="inline">TemperatureController</code>), the temperature at the
+sample (<code class="inline">sample_temperature</code>, a <code class="inline">TemperatureSensor</code>), the pressure in the
+reactor (<code class="inline">reactor_pressure</code>, a <code class="inline">PressureSensor</code>), the sample changer
+(<code class="inline">sample_changer</code>) and the gas analysis (<code class="inline">gas_analysis</code>, a
+<code class="inline">RockitGasAnalysis</code>, each of its analyzers by itself) are optional: a
+setup may be without them.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="HZB.Systems.RockitAbstractionLayer.Overview.html" translate="no">HZB.<wbr />Systems.<wbr />RockitAbstractionLayer.<wbr />Overview</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The gas operation of the ROCK-IT setup as one drawing, at the level of the
+abstraction layer: the MFC groups with their mixtures on the left,
+and the way the operation modes (<code class="inline">gas_operation</code>, a <code class="inline">RockitGasRouting</code>)
+lead their gas: gas supply 1 and 2 to the reactor side or to the exhaust,
+through the reactor or past it, through the flow calibrator, and on to the
+pump, the ambient exhaust or the FTIR; below them the MS dilution and the
+FTIR dilution (1750 × 640).</p></div>
 
 </div>
 <div class="summary-row">
@@ -320,14 +495,29 @@ required.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="HZB.Systems.RockitGasAnalysis.Plots.html" translate="no">HZB.<wbr />Systems.<wbr />RockitGasAnalysis.<wbr />Plots</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The plots of the gas analyzers of a <code class="inline">RockitGasAnalysis</code>, one at a time:
+the mass spectrometer's spectrum, the gas chromatograph's
+concentrations, the FTIR's concentrations and its spectrum. A tab for
+each of them the setup has (each analyzer is optional), and the status of
+the analyzer shown beside them.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="HZB.Systems.RockitGasDosing.html" translate="no">HZB.<wbr />Systems.<wbr />RockitGasDosing</a>
 
   </div>
 
     <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitGasDosing:0</code>: the gas dosing hardware, a system of
-systems: ten mass flow controllers (<code class="inline">mfc_1</code> … <code class="inline">mfc_10</code>), two back pressure
+systems: the mass flow controllers (<code class="inline">mfc_1</code> … <code class="inline">mfc_10</code>), two back pressure
 controllers, the valve terminal (<code class="inline">valves</code>, a <code class="inline">RockitValveManifold</code>) and the
-reference flow meter (<code class="inline">flow_calibrator</code>). Every part is required.</p></div>
+reference flow meter (<code class="inline">flow_calibrator</code>). Every part is required but
+<code class="inline">mfc_10</code>, the MFC of the FTIR dilution, which a setup may be without: its
+row is left out then.</p></div>
 
 </div>
 <div class="summary-row">
@@ -348,8 +538,9 @@ datainfo.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>ROCK-IT's <code class="inline">RockitHardware:0</code>: all devices of the setup, as the hardware
-node declares them over its proxies: the gas dosing, the reactor cell and
-the gas analysis.</p></div>
+node declares them over its proxies: the gas dosing, the reactor cell, the
+gas analysis and, where the setup has one, the sample changer
+(<code class="inline">sample_changer</code>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -359,8 +550,8 @@ the gas analysis.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>The piping of the ROCK-IT setup as a graph, for the synoptic
-(<a href="HZB.Systems.RockitHardware.Synoptic.html"><code class="inline">HZB.Systems.RockitHardware.Synoptic</code></a>): which pipe sections carry flow for
-the current valve, switch and MFC readings.</p></div>
+(<a href="HZB.Systems.RockitHardware.Synoptic.html"><code class="inline">HZB.Systems.RockitHardware.Synoptic</code></a>): which pipe sections are open to
+gas for the current valve and switch readings.</p></div>
 
 </div>
 <div class="summary-row">
@@ -476,7 +667,7 @@ database.</p></div>
               </a>
 
 
-              <a href="SECant systems.epub">
+              <a href="Secant Systems.epub">
                 Download ePub version
               </a>
 
@@ -485,7 +676,7 @@ database.</p></div>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

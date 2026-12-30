@@ -24,6 +24,7 @@ How definitions and views are written is documented in secant-service:
 lib/
   view.ex, regulated.ex,    building blocks shared by the definitions
   sensor.ex
+  logo.ex                   the systems' logos, for the service's lists
   nodebook/<system>.ex      nodebook's device systems (one file per schema)
   nodebook/<system>/<role>  their role definitions (dashboard plots)
   rockit/<system>.ex        ROCK-IT's systems, built from nodebook's

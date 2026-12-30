@@ -16,6 +16,7 @@ defmodule HZB.Systems.GasFlowCalibrator do
   def system, do: "GasFlowCalibrator"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Logo.gas_flow_calibrator/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

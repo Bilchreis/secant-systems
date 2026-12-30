@@ -39,6 +39,7 @@ defmodule HZB.Systems.FlowController do
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
 
+  import SecantServiceWeb.SystemView.Layout
   import SecantServiceWeb.SystemView.Widgets
 
   def system, do: "FlowController"
@@ -56,13 +57,15 @@ defmodule HZB.Systems.FlowController do
 
   def body(assigns) do
     ~H"""
-    <div class="flex flex-col gap-2">
-      <.sv_status sys={@sys} role="flow" />
+    <.sv_panel title="Flow">
+      <:actions>
+        <.sv_status sys={@sys} role="flow" />
+        <.sv_command sys={@sys} role="flow" command="stop" />
+      </:actions>
       <span class="text-2xl"><.sv_value sys={@sys} role="flow" param="value" /></span>
       <.sv_input sys={@sys} role="flow" param="target" label="Set flow" />
-      <.sv_command sys={@sys} role="flow" command="stop" />
       <.sv_plot sys={@sys} role="flow" />
-    </div>
+    </.sv_panel>
     """
   end
 end
@@ -102,15 +105,27 @@ end
 
 def body(assigns) do
   ~H"""
-  <TemperatureController.panel sys={@sys} at="heating" />
-  <PressureSensor.panel sys={@sys} at="inlet_pressure" />
+  <View.grid>
+    <TemperatureController.panel sys={@sys} at="heating" />
+    <PressureSensor.panel sys={@sys} at="inlet_pressure" />
+  </View.grid>
   """
 end
 ```
 
-`HZB.Systems.View` has these helpers and the layout components (`section`,
-`field`, `grid`); `HZB.Systems.ReactorCell` and `HZB.Systems.RockitGasDosing`
-are complete examples.
+`HZB.Systems.View` has these helpers and the layout components: `section`,
+`grid` and `stack` are `sv_panel`, `sv_grid` and `sv_stack` of
+`SecantServiceWeb.SystemView.Layout`, and `field` is a labelled line. What can
+grow goes into `sv_scroll`. `HZB.Systems.ReactorCell` and
+`HZB.Systems.RockitGasDosing` are complete examples.
+
+### Make it look like the others
+
+The service fits every page to the window, without scrolling, and fills it.
+Follow the checklist under *Designing a view* in the
+[system views guide](https://bilchreis.github.io/secant-service/system-views.html#designing-a-view).
+The tests refuse breakpoint classes in `lib/`, and pages that have neither a
+grid, a panel nor a fitted drawing.
 
 ### What `lib/` may use
 

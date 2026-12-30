@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="SECant systems v0.1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Secant Systems v0.1.0">
 
 
-    <title>SecantSystems.ViewCase — SECant systems v0.1.0</title>
+    <title>SecantSystems.ViewCase — Secant Systems v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-1B60A600.js"></script>
+    <script defer src="dist/sidebar_items-24B58506.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -32,9 +32,13 @@
   <div class="sidebar-header">
     <div class="sidebar-projectInfo">
 
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="Secant Systems" />
+        </a>
+
       <div>
         <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
-SECant systems
+Secant Systems
         </a>
         <div class="sidebar-projectVersion" translate="no">
           v0.1.0
@@ -53,7 +57,7 @@ SECant systems
       <div class="search-settings">
         <form class="search-bar" action="search.html">
           <label class="search-label">
-            <span class="sr-only">Search documentation of SECant systems</span>
+            <span class="sr-only">Search documentation of Secant Systems</span>
             <div class="search-input-wrapper">
               <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
               <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
@@ -94,7 +98,7 @@ SECant systems
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">SecantSystems.<wbr />ViewCase</span> 
-      <small class="app-vsn" translate="no">(SECant systems v0.1.0)</small>
+      <small class="app-vsn" translate="no">(Secant Systems v0.1.0)</small>
 
     </h1>
 
@@ -136,7 +140,11 @@ database.</p><pre><code class="makeup elixir" translate="no"><span class="kn">us
 </span><span class="k" data-group-id="group-8">end</span></code></pre><p>A module is keyed by its role path (<code class="inline">&quot;current&quot;</code>, <code class="inline">&quot;mfc_1.flow&quot;</code>). Values
 are keyed by <code class="inline">{role_path, parameter}</code> and given as plain values (a status
 as <code class="inline">[code, text]</code>), as <code class="inline">{:error, class, message}</code> for an error report, or
-as <code class="inline">{:error, class, message, value}</code> for an error after a reading.</p><h2 id="module-against-a-node-description" class="section-heading"><a href="#module-against-a-node-description" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Against a node description</span></h2><p><a href="#load_node/1"><code class="inline">load_node/1</code></a> reads a node description (<code class="inline">test/fixtures/nodes/</code>), with its
+as <code class="inline">{:error, class, message, value}</code> for an error after a reading. Name the
+members of a struct value with strings: a live view gets them as atoms, the
+way the service's client decodes a reading, and a historical view as
+strings, the way readings are stored, so a body that reads a struct by
+itself is tested with both.</p><h2 id="module-against-a-node-description" class="section-heading"><a href="#module-against-a-node-description" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Against a node description</span></h2><p><a href="#load_node/1"><code class="inline">load_node/1</code></a> reads a node description (<code class="inline">test/fixtures/nodes/</code>), with its
 <code class="inline">systems</code> property. <a href="#match_node_view/2"><code class="inline">match_node_view/2</code></a>, <a href="#node_context/3"><code class="inline">node_context/3</code></a> and
 <a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> then pick the definition of a system entry from
 <a href="#definitions/0"><code class="inline">definitions/0</code></a> and resolve its role paths with the service's own
@@ -180,6 +188,19 @@ final check.</p>
         <a href="#bool/1" data-no-tooltip="" translate="no">bool(opts \\ [])</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check_layout!/1" data-no-tooltip="" translate="no">check_layout!(html)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Fails the test when a page of the rendered view <code class="inline">html</code>, on screen or not, has
+neither a grid, a panel nor a fitted drawing: the service cannot lay it out
+to fill the window then. <a href="#render_view/4"><code class="inline">render_view/4</code></a> and <a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> check every
+view of <code class="inline">lib/</code>.</p></div>
 
     </div>
 
@@ -349,7 +370,7 @@ returns the HTML. Fails the test when the view does not match.</p></div>
 
       </div>
 
-        <div class="summary-synopsis"><p>The <a href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html"><code class="inline">SecantServiceWeb.SystemView.Context</code></a> <a href="#render_view/4"><code class="inline">render_view/4</code></a> renders with.</p></div>
+        <div class="summary-synopsis"><p>The <code class="inline"><a href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html">SecantServiceWeb.SystemView.Context</a> <a href="#render_view/4">render_view/4</a></code> renders with.</p></div>
 
     </div>
 
@@ -390,7 +411,7 @@ without that optional part declares it.</p></div>
       <h1 class="signature" translate="no">array_of(members, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -414,7 +435,7 @@ without that optional part declares it.</p></div>
       <h1 class="signature" translate="no">bool(opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -424,6 +445,31 @@ without that optional part declares it.</p></div>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="check_layout!/1">
+
+  <div class="detail-header">
+    <a href="#check_layout!/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_layout!(html)</h1>
+
+
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L483" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Fails the test when a page of the rendered view <code class="inline">html</code>, on screen or not, has
+neither a grid, a panel nor a fitted drawing: the service cannot lay it out
+to fill the window then. <a href="#render_view/4"><code class="inline">render_view/4</code></a> and <a href="#render_node_view/3"><code class="inline">render_node_view/3</code></a> check every
+view of <code class="inline">lib/</code>.</p>
   </section>
 </section>
 <section class="detail" id="definitions/0">
@@ -436,7 +482,7 @@ without that optional part declares it.</p></div>
       <h1 class="signature" translate="no">definitions()</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -461,7 +507,7 @@ definitions directory.</p>
       <h1 class="signature" translate="no">double(opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -485,7 +531,7 @@ definitions directory.</p>
       <h1 class="signature" translate="no">enum(members, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -509,7 +555,7 @@ definitions directory.</p>
       <h1 class="signature" translate="no">int(opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -531,7 +577,7 @@ definitions directory.</p>
       <h1 class="signature" translate="no">load_node(name)</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -554,7 +600,7 @@ holds it: its modules and its <code class="inline">systems</code> property.</p>
       <h1 class="signature" translate="no">match_node_view(node, local_name)</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L300" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -579,7 +625,7 @@ not match.</p>
       <h1 class="signature" translate="no">match_view(definition, version, modules)</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -607,7 +653,7 @@ of missing required roles and parameters.</p>
       <h1 class="signature" translate="no">module(name, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -633,7 +679,7 @@ datainfo (nil for none).</p>
       <h1 class="signature" translate="no">node_context(node, local_name, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L309" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -656,7 +702,7 @@ datainfo (nil for none).</p>
       <h1 class="signature" translate="no">node_from_description(description)</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L221" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -680,7 +726,7 @@ datainfo (nil for none).</p>
       <h1 class="signature" translate="no">render_node_view(node, local_name, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L340" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -705,7 +751,7 @@ HTML; fails the test when it does not match. Options as for <a href="#render_vie
       <h1 class="signature" translate="no">render_view(definition, version, modules, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L412" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L420" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -731,7 +777,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
       <h1 class="signature" translate="no">status(extra \\ %{})</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -755,7 +801,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
       <h1 class="signature" translate="no">string(opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -779,7 +825,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
       <h1 class="signature" translate="no">struct_of(members, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -803,7 +849,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
       <h1 class="signature" translate="no">view_context(definition, version, modules, opts \\ [])</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L419" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -812,7 +858,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
 
   <section class="docstring">
 
-<p>The <a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html"><code class="inline">SecantServiceWeb.SystemView.Context</code></a> <a href="#render_view/4"><code class="inline">render_view/4</code></a> renders with.</p>
+<p>The <code class="inline"><a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Context.html">SecantServiceWeb.SystemView.Context</a> <a href="#render_view/4">render_view/4</a></code> renders with.</p>
   </section>
 </section>
 <section class="detail" id="without_role/3">
@@ -825,7 +871,7 @@ of the subsystems that role paths lead into, for their role plots;</li><li><code
       <h1 class="signature" translate="no">without_role(node, local_name, role)</h1>
 
 
-        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/Bilchreis/secant-systems/blob/main/test/support/view_case.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -856,7 +902,7 @@ without that optional part declares it.</p>
               </a>
 
 
-              <a href="SECant systems.epub">
+              <a href="Secant Systems.epub">
                 Download ePub version
               </a>
 
@@ -865,7 +911,7 @@ without that optional part declares it.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

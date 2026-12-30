@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="SECant systems v0.1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Secant Systems v0.1.0">
 
 
-    <title>Writing systems — SECant systems v0.1.0</title>
+    <title>Writing systems — Secant Systems v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-1B60A600.js"></script>
+    <script defer src="dist/sidebar_items-24B58506.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -32,9 +32,13 @@
   <div class="sidebar-header">
     <div class="sidebar-projectInfo">
 
+        <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="Secant Systems" />
+        </a>
+
       <div>
         <a href="https://bilchreis.github.io/secant-systems/" class="sidebar-projectName" translate="no">
-SECant systems
+Secant Systems
         </a>
         <div class="sidebar-projectVersion" translate="no">
           v0.1.0
@@ -53,7 +57,7 @@ SECant systems
       <div class="search-settings">
         <form class="search-bar" action="search.html">
           <label class="search-label">
-            <span class="sr-only">Search documentation of SECant systems</span>
+            <span class="sr-only">Search documentation of Secant Systems</span>
             <div class="search-input-wrapper">
               <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
               <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
@@ -125,6 +129,7 @@ want to show or use. Parameters a schema adds carry a leading <code class="inlin
   </span><span class="na">@behaviour</span><span class="w"> </span><span class="nc">SecantServiceWeb.SystemDefinition</span><span class="w">
   </span><span class="kn">use</span><span class="w"> </span><span class="nc">Phoenix.Component</span><span class="w">
 
+  </span><span class="kn">import</span><span class="w"> </span><span class="nc">SecantServiceWeb.SystemView.Layout</span><span class="w">
   </span><span class="kn">import</span><span class="w"> </span><span class="nc">SecantServiceWeb.SystemView.Widgets</span><span class="w">
 
   </span><span class="kd">def</span><span class="w"> </span><span class="nf">system</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;FlowController&quot;</span><span class="w">
@@ -142,13 +147,15 @@ want to show or use. Parameters a schema adds carry a leading <code class="inlin
 
   </span><span class="kd">def</span><span class="w"> </span><span class="nf">body</span><span class="p" data-group-id="group-14">(</span><span class="n">assigns</span><span class="p" data-group-id="group-14">)</span><span class="w"> </span><span class="k" data-group-id="group-15">do</span><span class="w">
     </span><span class="sx">~H&quot;&quot;&quot;
-    &lt;div class=&quot;flex flex-col gap-2&quot;&gt;
-      &lt;.sv_status sys={@sys} role=&quot;flow&quot; /&gt;
+    &lt;.sv_panel title=&quot;Flow&quot;&gt;
+      &lt;:actions&gt;
+        &lt;.sv_status sys={@sys} role=&quot;flow&quot; /&gt;
+        &lt;.sv_command sys={@sys} role=&quot;flow&quot; command=&quot;stop&quot; /&gt;
+      &lt;/:actions&gt;
       &lt;span class=&quot;text-2xl&quot;&gt;&lt;.sv_value sys={@sys} role=&quot;flow&quot; param=&quot;value&quot; /&gt;&lt;/span&gt;
       &lt;.sv_input sys={@sys} role=&quot;flow&quot; param=&quot;target&quot; label=&quot;Set flow&quot; /&gt;
-      &lt;.sv_command sys={@sys} role=&quot;flow&quot; command=&quot;stop&quot; /&gt;
       &lt;.sv_plot sys={@sys} role=&quot;flow&quot; /&gt;
-    &lt;/div&gt;
+    &lt;/.sv_panel&gt;
     &quot;&quot;&quot;</span><span class="w">
   </span><span class="k" data-group-id="group-15">end</span><span class="w">
 </span><span class="k" data-group-id="group-1">end</span></code></pre><p>(<code class="inline">FlowController</code> is a made-up schema; the definitions in <code class="inline">lib/</code> are the
@@ -171,12 +178,20 @@ under the subsystem path <code class="inline">at</code> (nil for the device's ow
 
 </span><span class="kd">def</span><span class="w"> </span><span class="nf">body</span><span class="p" data-group-id="group-8">(</span><span class="n">assigns</span><span class="p" data-group-id="group-8">)</span><span class="w"> </span><span class="k" data-group-id="group-9">do</span><span class="w">
   </span><span class="sx">~H&quot;&quot;&quot;
-  &lt;TemperatureController.panel sys={@sys} at=&quot;heating&quot; /&gt;
-  &lt;PressureSensor.panel sys={@sys} at=&quot;inlet_pressure&quot; /&gt;
+  &lt;View.grid&gt;
+    &lt;TemperatureController.panel sys={@sys} at=&quot;heating&quot; /&gt;
+    &lt;PressureSensor.panel sys={@sys} at=&quot;inlet_pressure&quot; /&gt;
+  &lt;/View.grid&gt;
   &quot;&quot;&quot;</span><span class="w">
-</span><span class="k" data-group-id="group-9">end</span></code></pre><p><a href="HZB.Systems.View.html"><code class="inline">HZB.Systems.View</code></a> has these helpers and the layout components (<code class="inline">section</code>,
-<code class="inline">field</code>, <code class="inline">grid</code>); <a href="HZB.Systems.ReactorCell.html"><code class="inline">HZB.Systems.ReactorCell</code></a> and <a href="HZB.Systems.RockitGasDosing.html"><code class="inline">HZB.Systems.RockitGasDosing</code></a>
-are complete examples.</p><h3 id="what-lib-may-use" class="section-heading"><a href="#what-lib-may-use" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">What <code class="inline">lib/</code> may use</span></h3><p>The service compiles <code class="inline">lib/</code> on its own, without this mix project. Code there
+</span><span class="k" data-group-id="group-9">end</span></code></pre><p><a href="HZB.Systems.View.html"><code class="inline">HZB.Systems.View</code></a> has these helpers and the layout components: <code class="inline">section</code>,
+<code class="inline">grid</code> and <code class="inline">stack</code> are <code class="inline">sv_panel</code>, <code class="inline">sv_grid</code> and <code class="inline">sv_stack</code> of
+<a rel="nofollow" href="https://bilchreis.github.io/secant-service/SecantServiceWeb.SystemView.Layout.html"><code class="inline">SecantServiceWeb.SystemView.Layout</code></a>, and <code class="inline">field</code> is a labelled line. What can
+grow goes into <code class="inline">sv_scroll</code>. <a href="HZB.Systems.ReactorCell.html"><code class="inline">HZB.Systems.ReactorCell</code></a> and
+<a href="HZB.Systems.RockitGasDosing.html"><code class="inline">HZB.Systems.RockitGasDosing</code></a> are complete examples.</p><h3 id="make-it-look-like-the-others" class="section-heading"><a href="#make-it-look-like-the-others" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Make it look like the others</span></h3><p>The service fits every page to the window, without scrolling, and fills it.
+Follow the checklist under <em>Designing a view</em> in the
+<a rel="nofollow" href="https://bilchreis.github.io/secant-service/system-views.html#designing-a-view">system views guide</a>.
+The tests refuse breakpoint classes in <code class="inline">lib/</code>, and pages that have neither a
+grid, a panel nor a fitted drawing.</p><h3 id="what-lib-may-use" class="section-heading"><a href="#what-lib-may-use" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">What <code class="inline">lib/</code> may use</span></h3><p>The service compiles <code class="inline">lib/</code> on its own, without this mix project. Code there
 may use other files in <code class="inline">lib/</code> and secant-service's modules, and nothing else:</p><ul><li>nothing from <code class="inline">test/</code>, no test-only dependencies, no <a href="https://mix.hexdocs.pm/Mix.html"><code class="inline">Mix</code></a>;</li><li>no protocol implementations (<code class="inline">defimpl</code>): the service's release
 consolidates its protocols, so they have no effect there;</li><li>no application module, supervised processes, Ash resources or
 migrations;</li><li>for styling, only classes secant-service already uses, inline styles,
@@ -287,7 +302,7 @@ Overview
               </a>
 
 
-              <a href="SECant systems.epub">
+              <a href="Secant Systems.epub">
                 Download ePub version
               </a>
 
@@ -296,7 +311,7 @@ Overview
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

@@ -27,7 +27,11 @@ database.
 A module is keyed by its role path (`"current"`, `"mfc_1.flow"`). Values
 are keyed by `{role_path, parameter}` and given as plain values (a status
 as `[code, text]`), as `{:error, class, message}` for an error report, or
-as `{:error, class, message, value}` for an error after a reading.
+as `{:error, class, message, value}` for an error after a reading. Name the
+members of a struct value with strings: a live view gets them as atoms, the
+way the service's client decodes a reading, and a historical view as
+strings, the way readings are stored, so a body that reads a struct by
+itself is tested with both.
 
 ## Against a node description
 
@@ -56,6 +60,13 @@ final check.
 An array datainfo of `members`; `minlen`, `maxlen`.
 
 # `bool`
+
+# `check_layout!`
+
+Fails the test when a page of the rendered view `html`, on screen or not, has
+neither a grid, a panel nor a fitted drawing: the service cannot lay it out
+to fill the window then. `render_view/4` and `render_node_view/3` check every
+view of `lib/`.
 
 # `definitions`
 
