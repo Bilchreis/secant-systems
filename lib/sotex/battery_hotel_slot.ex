@@ -53,6 +53,7 @@ defmodule HZB.Systems.BatteryHotelSlot do
   def system, do: "BatteryHotelSlot"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Logo.battery_hotel_slot/1
 
   def view(0) do
     View.view(declarations(nil), [

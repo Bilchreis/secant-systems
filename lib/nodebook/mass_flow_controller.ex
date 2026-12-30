@@ -19,6 +19,7 @@ defmodule HZB.Systems.MassFlowController do
   def system, do: "MassFlowController"
   def versions, do: [0]
   def roles(0), do: %{"flow" => HZB.Systems.MassFlowController.Flow}
+  def thumbnail(0), do: &HZB.Systems.Logo.mass_flow_controller/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel and the row read and run, under the subsystem role path `at`."

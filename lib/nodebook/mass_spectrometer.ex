@@ -29,6 +29,7 @@ defmodule HZB.Systems.MassSpectrometer do
   def system, do: "MassSpectrometer"
   def versions, do: [0]
   def roles(0), do: %{"spectrum" => HZB.Systems.MassSpectrometer.Spectrum}
+  def thumbnail(0), do: &HZB.Systems.Logo.mass_spectrometer/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads and runs, under the subsystem role path `at`."

@@ -8,6 +8,7 @@ defmodule HZB.Systems.TemperatureSensor do
   def system, do: "TemperatureSensor"
   def versions, do: [0]
   def roles(0), do: %{}
+  def thumbnail(0), do: &HZB.Systems.Logo.temperature_sensor/1
   def view(0), do: View.view(declarations(nil), &body/1)
 
   @doc "What the panel reads, under the subsystem role path `at`."
