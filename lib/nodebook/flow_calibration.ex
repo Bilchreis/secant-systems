@@ -15,8 +15,11 @@ defmodule HZB.Systems.FlowCalibration do
   The status has a line of its own, uncut: it tells how far a run is, and
   what went wrong.
 
+  Beside the panel, the system's own view has a plot of the deviations and
+  the fit (`HZB.Systems.FlowCalibration.Deviation`).
+
   `_gas_path`, the way of the gas to the flow calibrator, is a setting of
-  ROCK-IT's calibrator only.
+  ROCK-IT's calibrator only (`HZB.Systems.RockitFlowCalibration`).
   """
   @behaviour SecantServiceWeb.SystemDefinition
   use Phoenix.Component
@@ -26,8 +29,9 @@ defmodule HZB.Systems.FlowCalibration do
   import SecantServiceWeb.SystemView.Widgets
 
   import HZB.Systems.View,
-    only: [drawing_box: 1, section: 1, field: 1, readout: 1, reads?: 3, runs?: 3]
+    only: [drawing_box: 1, section: 1, field: 1, grid: 1, readout: 1, reads?: 3, runs?: 3]
 
+  alias HZB.Systems.FlowCalibration.Deviation
   alias HZB.Systems.View
 
   def system, do: "FlowCalibration"
@@ -45,7 +49,16 @@ defmodule HZB.Systems.FlowCalibration do
     })
   end
 
-  def body(assigns), do: ~H"<View.root><.panel sys={@sys} /></View.root>"
+  def body(assigns) do
+    ~H"""
+    <View.root>
+      <.grid>
+        <.panel sys={@sys} />
+        <Deviation.panel sys={@sys} role="calibration" />
+      </.grid>
+    </View.root>
+    """
+  end
 
   attr :sys, :map, required: true
   attr :at, :string, default: nil

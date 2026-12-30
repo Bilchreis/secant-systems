@@ -5,7 +5,7 @@ defmodule HZB.Systems.RockitAbstractionLayer do
   `RockitGasRouting`), and for each of the MFC groups its gas mixture
   (`mfc_group_<n>`). Groups 1 to 3 are required; group 4, the FTIR
   dilution, is there only in a setup that has its MFC. One `calibration` (a
-  `FlowCalibration`) calibrates the MFCs of groups 1 and 2 and the heating;
+  `RockitFlowCalibration`, or a `FlowCalibration` in older nodes) calibrates the MFCs of groups 1 and 2 and the heating;
   the view does without it, for nodes from before it, which had a
   calibration per group. The reactor's
   heating (`heating`, a `TemperatureController`), the temperature at the

@@ -528,6 +528,43 @@ defmodule HZB.Systems.RockitTest do
       end
     end
 
+    test "the calibration has a view of its own, live and recorded" do
+      node = load_node("rockit_abstraction_layer_reactor")
+
+      assert {:ok, HZB.Systems.RockitFlowCalibration, _match} =
+               match_node_view(node, "calibration_system")
+
+      values = %{
+        {"calibration", "_gas_path"} => 1,
+        {"calibration", "value"} => %{
+          "device" => "massflow_contr5",
+          "targets" => [5.0, 15.0, 25.0],
+          "measurement" => [4.98, 15.04, 25.0],
+          "forward_calib_coeff" => [0.013, 0.9986],
+          "inverse_calib_coeff" => [-0.013, 1.0014]
+        }
+      }
+
+      for mode <- [:live, :historical] do
+        doc =
+          node
+          |> render_node_view("calibration_system", values: values, mode: mode)
+          |> LazyHTML.from_fragment()
+
+        assert doc
+               |> LazyHTML.query(~s(select[aria-label="Gas path"] option[selected]))
+               |> LazyHTML.text()
+               |> String.trim() == "bypass"
+
+        assert doc
+               |> LazyHTML.query(~s(input[name="command"]))
+               |> LazyHTML.attribute("value")
+               |> Enum.sort() == ~w(_apply go stop)
+
+        assert doc |> LazyHTML.query(~s(svg[role="img"] circle)) |> Enum.count() == 3
+      end
+    end
+
     test "a node from before the one calibration still has its view, without it" do
       node =
         without_role(load_node("rockit_abstraction_layer"), "abstraction_layer", "calibration")

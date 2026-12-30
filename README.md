@@ -42,7 +42,7 @@ the `HZB.Systems` namespace (any name the service does not use itself works).
 | Repository | Systems |
 |---|---|
 | [nodebook](https://codebase.helmholtz.cloud/hzb/secop/nodebook/-/tree/main/schema) | `MassFlowController`, `GasFlowCalibrator`, `PressureController`, `PressureSensor`, `TemperatureController`, `TemperatureSensor`, `ValveManifold`, `MassSpectrometer`, `GasChromatograph`, `FTIRGasAnalyzer`, `SampleChanger`, `GasMixture`, `GasRouting`, `FlowCalibration`, `PotentiostatChannel` |
-| [rock-it](https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/tree/main/schema) | `RockitHardware`, `RockitAbstractionLayer`, `RockitGasDosing`, `ReactorCell`, `RockitGasAnalysis`, `RockitGasRouting`, `RockitValveManifold` |
+| [rock-it](https://codebase.helmholtz.cloud/hzb/secop/se-deployments/rock-it/-/tree/main/schema) | `RockitHardware`, `RockitAbstractionLayer`, `RockitGasDosing`, `ReactorCell`, `RockitGasAnalysis`, `RockitGasRouting`, `RockitValveManifold`, `RockitFlowCalibration` |
 | [sotex-potentiostats](https://codebase.helmholtz.cloud/hzb/secop/se-deployments/sotex-potentiostats/-/tree/main/schema) | `BatteryHotel`, `BatteryHotelSlot` |
 
 Each device definition exposes `declarations(at)` and a `panel/1` component
