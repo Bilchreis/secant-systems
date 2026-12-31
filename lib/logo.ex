@@ -375,6 +375,20 @@ defmodule HZB.Systems.Logo do
     """
   end
 
+  @doc "`flow_calibration/1` with the rings of ROCK-IT's logo."
+  def rockit_flow_calibration(assigns) do
+    ~H"""
+    <path d="M8 4V31H42" />
+    <path d="M11 28L38 8" stroke={colour(:rockit_blue)} stroke-width="2.5" />
+    <g stroke-width="2">
+      <.ring x={15} y={21.5} r={2.5} colour={:rockit_green} />
+      <.ring x={23} y={22.5} r={2.5} colour={:rockit_orange} />
+      <.ring x={28} y={12.5} r={2.5} colour={:rockit_orange} />
+      <.ring x={36} y={13} r={2.5} colour={:rockit_green} />
+    </g>
+    """
+  end
+
   @doc "`valve_manifold/1` with the rings of ROCK-IT's logo."
   def rockit_valve_manifold(assigns) do
     ~H"""

@@ -6,6 +6,8 @@ defmodule HZB.Systems.NodebookTest do
   """
   use SecantSystems.ViewCase, async: true
 
+  alias HZB.Systems.FlowCalibration.Deviation
+
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
 
   describe "MassFlowController" do
@@ -630,6 +632,51 @@ defmodule HZB.Systems.NodebookTest do
         refute LazyHTML.text(doc) =~ "coefficients"
         refute LazyHTML.text(doc) =~ "missing"
       end
+    end
+
+    test "plots the deviation at each target and the fit, live and recorded" do
+      for mode <- [:live, :historical] do
+        plot =
+          calibration(%{{"calibration", "value"} => @result}, mode: mode)
+          |> LazyHTML.query(~s(svg[role="img"]))
+
+        assert texts(plot, "circle title") ==
+                 ["Target 5.0: -0.0249", "Target 15.0: +0.0445", "Target 25.0: +0.0025"]
+
+        assert plot |> LazyHTML.query("[data-fit]") |> Enum.count() == 1
+      end
+
+      doc = calibration(%{{"calibration", "value"} => @no_result})
+      assert doc |> LazyHTML.query(~s(svg[role="img"])) |> Enum.empty?()
+      assert LazyHTML.text(doc) =~ "No result yet."
+    end
+
+    test "the plot has the points in its frame and the fit through them" do
+      # exact: measured = 1 + 1.1 * target - 0.01 * target²
+      measure = &(1 + 1.1 * &1 - 0.01 * &1 * &1)
+      targets = [0.0, 10.0, 40.0]
+      plot = Deviation.plot(targets, Enum.map(targets, measure), [1.0, 1.1, -0.01])
+
+      line =
+        for point <- String.split(plot.line, " ") do
+          [x, y] = String.split(point, ",")
+          {String.to_float(x), String.to_float(y)}
+        end
+
+      # 0, 10 and 40 of 40 are samples 0, 15 and 60 of the line
+      assert for({x, y, _title} <- plot.points, do: {x, y}) ==
+               for(n <- [0, 15, 60], do: Enum.at(line, n))
+
+      assert Enum.all?(line, fn {x, y} -> x >= 74 and x <= 546 and y >= 14 and y <= 288 end)
+      assert Enum.map(plot.x_ticks, &elem(&1, 1)) == ~w(0 10 20 30 40)
+      assert "0" in Enum.map(plot.y_ticks, &elem(&1, 1))
+    end
+
+    test "the plot copes with one target, no deviation and no coefficients" do
+      assert %{points: [_], line: nil} = Deviation.plot([5.0], [5.0], [])
+      assert %{points: [_, _]} = Deviation.plot([5, 10], [5, 10], [0, 1])
+      assert %{points: [_, _]} = Deviation.plot([5.0, 5.0], [4.0, 6.0], [0.0, 1.0])
+      assert Deviation.plot([], [], [0.0, 1.0]) == nil
     end
 
     test "leaves out the settings a calibrator does not have" do
